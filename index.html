@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DeskEra — every desktop era in your browser</title>
+<meta name="description" content="DeskEra is a free desktop in your browser. Switch between five classic desktop eras, from 1995 grey bevels to 2021 rounded glass, with Notepad, Paint, Calculator, Mines, a terminal and more. Works on phones.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='18' rx='3' fill='%234f8cff'/%3E%3Crect x='11' y='26' width='10' height='2' rx='1' fill='%234f8cff'/%3E%3Ccircle cx='16' cy='15' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="era-2021">
+
+<!-- Era picker / boot screen -->
+<section id="picker" class="picker" aria-labelledby="picker-title">
+  <div class="picker-inner">
+    <h1 id="picker-title" class="split" data-text="DeskEra"></h1>
+    <p class="picker-sub">Thirty years of screens, free in your browser. Pick a desktop or a phone to start. You can switch any time in Settings.</p>
+    <h2 class="picker-h">Desktops</h2>
+    <div class="era-grid" id="era-grid"></div>
+    <h2 class="picker-h">Phones</h2>
+    <div class="era-grid" id="phone-grid"></div>
+    <p class="picker-note">An independent fan project. Not affiliated with or endorsed by any operating-system maker.</p>
+  </div>
+</section>
+
+<div id="boot" class="boot" hidden>
+  <div class="boot-logo"></div>
+  <div class="boot-bar"><span></span></div>
+  <p class="boot-text">Starting…</p>
+</div>
+
+<!-- Desktop -->
+<main id="desktop" class="desktop" hidden>
+  <div class="wallpaper" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+  <header id="menubar" class="menubar">
+    <button id="mb-logo" class="mb-logo" type="button" aria-label="Main menu"></button>
+    <strong id="mb-app">Finder</strong>
+    <span class="mb-menus"><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></span>
+    <span class="mb-right"><span id="mb-era"></span><time id="mb-clock"></time></span>
+  </header>
+  <div id="icons" class="icons" role="list" aria-label="Desktop"></div>
+  <div id="windows" class="windows"></div>
+
+  <nav id="start-menu" class="start-menu" hidden aria-label="Start menu">
+    <div class="sm-side"><span>DeskEra</span></div>
+    <div class="sm-main">
+      <input id="sm-search" class="sm-search" type="search" placeholder="Search apps" aria-label="Search apps">
+      <div id="sm-apps" class="sm-apps"></div>
+      <div class="sm-foot">
+        <button id="sm-era" class="sm-foot-btn" type="button">Change era</button>
+        <button id="sm-off" class="sm-foot-btn" type="button">Shut down</button>
+      </div>
+    </div>
+  </nav>
+
+  <footer id="taskbar" class="taskbar">
+    <button id="start-btn" class="start-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="start-menu">
+      <span class="start-logo" aria-hidden="true"></span><span class="start-label">Start</span>
+    </button>
+    <div id="dock-pins" class="dock-pins"></div>
+    <div id="tasks" class="tasks"></div>
+    <div class="tray">
+      <span id="tray-era" class="tray-era"></span>
+      <time id="clock" class="clock"></time>
+    </div>
+  </footer>
+</main>
+
+<!-- Phone eras: built by app.js -->
+<main id="phonestage" class="phonestage" hidden></main>
+
+<canvas id="sparks" class="sparks" aria-hidden="true"></canvas>
+
+<div id="shutdown" class="shutdown" hidden>
+  <p>It's now safe to close this tab.</p>
+  <button id="power-on" type="button">Turn back on</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
