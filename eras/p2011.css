@@ -22,7 +22,7 @@ body.phone-p2011 #sparks { display: none !important; }
 .phonestage.p2011 .screen::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
 
 /* ---------- wallpaper: original navy field with glowing blue light trails ---------- */
-.phonestage.p2011 .p-wall { background: #020814 url("p2011-wall.svg") center / cover no-repeat; }
+.phonestage.p2011 .p-wall { background: #020814 url("p2011-wall.webp") center / cover no-repeat; }
 
 /* ---------- status bar: 24px, pure black ---------- */
 .phonestage.p2011 .p-status { height: 24px; padding: 0 3px 0 6px; background: #000; color: var(--holo); font-size: 15.5px; font-weight: 400; letter-spacing: 0; }

@@ -76,7 +76,7 @@ body.era-2001 .boot::after {
 /* =====================================================================
    DESKTOP: wallpaper and the lone Recycle Bin in the bottom-right corner
    ===================================================================== */
-body.era-2001 .wallpaper { background: #3f84e5 url("2001-hills.svg") 50% 50% / cover no-repeat; }
+body.era-2001 .wallpaper { background: #3f84e5 url("2001-hills.webp") 50% 50% / cover no-repeat; }
 body.era-2001 .wallpaper::after { display: none; }
 body.era-2001 .icons {
   top: 4px; left: auto; right: 2px; bottom: calc(var(--task-h) + 4px);

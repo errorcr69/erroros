@@ -855,14 +855,21 @@ const Desk = (() => {
       bar.setPointerCapture(e.pointerId);
       let zone = null;
       w.el.classList.add('dragging');
-      const move = ev => {
-        w.el.style.left = Math.max(-w.el.offsetWidth + 80, Math.min(layer.clientWidth - 80, ev.clientX - sx)) + 'px';
-        w.el.style.top = Math.max(0, Math.min(layer.clientHeight - 30, ev.clientY - sy)) + 'px';
-        zone = zoneAt(ev.clientX, ev.clientY - lr.top);
-        preview.hidden = !zone;
-        if (zone) Object.assign(preview.style, { left: zone.x + lr.left + 'px', top: zone.y + lr.top + 'px', width: zone.w + 'px', height: zone.h + 'px' });
+      const ww = w.el.offsetWidth, lw = layer.clientWidth, lh = layer.clientHeight;
+      let pend = null, raf = 0;
+      const apply = () => {
+        raf = 0; const ev = pend; if (!ev) return;
+        w.el.style.left = Math.max(-ww + 80, Math.min(lw - 80, ev.clientX - sx)) + 'px';
+        w.el.style.top = Math.max(0, Math.min(lh - 30, ev.clientY - sy)) + 'px';
+        const nz = zoneAt(ev.clientX, ev.clientY - lr.top);
+        if (nz !== zone && JSON.stringify(nz) !== JSON.stringify(zone)) {
+          zone = nz; preview.hidden = !zone;
+          if (zone) Object.assign(preview.style, { left: zone.x + lr.left + 'px', top: zone.y + lr.top + 'px', width: zone.w + 'px', height: zone.h + 'px' });
+        }
       };
+      const move = ev => { pend = ev; if (!raf) raf = requestAnimationFrame(apply); };
       const up = () => {
+        if (raf) { cancelAnimationFrame(raf); apply(); }
         bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up);
         w.el.classList.remove('dragging'); preview.hidden = true;
         if (zone) { if (zone.max) { w.prev = null; toggleMax(w.id); } else setRect(w, zone, true); }

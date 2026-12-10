@@ -7,7 +7,7 @@
 .phonestage.p2014 .stage-glow { background: conic-gradient(from 0deg, #009688, #3f51b5, #7e57c2, #009688); }
 
 /* ---------- wallpaper: original flat facets (teal, indigo, purple) ---------- */
-.phonestage.p2014 .p-wall { background: #283593 url("p2014-wall.svg") center / cover no-repeat; }
+.phonestage.p2014 .p-wall { background: #283593 url("p2014-wall.webp") center / cover no-repeat; }
 
 /* ---------- status bar: 24px, translucent tint, white icons, time at the right ---------- */
 .phonestage.p2014 .p-status { height: 24px; padding: 0 8px 0 10px; justify-content: flex-start; gap: 0; font-size: 14px; font-weight: 500; background: rgba(0,0,0,.2); transition: background-color .3s var(--p14-ease); }

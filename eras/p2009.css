@@ -39,7 +39,7 @@
 .phonestage.p2009 .p9-key:focus-visible { outline: 2px solid #ffa500; outline-offset: -2px; }
 
 /* ======================= wallpaper (original art) ======================= */
-.phonestage.p2009 .p-wall { background: #020807 url("p2009-wall.svg") center / cover no-repeat; }
+.phonestage.p2009 .p-wall { background: #020807 url("p2009-wall.webp") center / cover no-repeat; }
 .phonestage.p2009[data-p9wall="1"] .p-wall { background: radial-gradient(70% 45% at 70% 30%, rgba(80,190,255,.32), transparent 70%), radial-gradient(60% 40% at 20% 80%, rgba(40,120,200,.3), transparent 70%), repeating-radial-gradient(circle at 70% 30%, rgba(255,255,255,.035) 0 2px, transparent 2px 16px), linear-gradient(#030a16, #020511); }
 .phonestage.p2009[data-p9wall="2"] .p-wall { background: radial-gradient(90% 40% at 50% 100%, rgba(150,230,90,.45), transparent 70%), repeating-linear-gradient(100deg, rgba(150,255,120,.06) 0 1px, transparent 1px 9px), linear-gradient(#020502, #061206 60%, #0d260a); }
 

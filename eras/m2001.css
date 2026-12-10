@@ -25,7 +25,7 @@ body.era-m2001 {
 body.era-m2001 button, body.era-m2001 input, body.era-m2001 textarea, body.era-m2001 select { font-family: var(--font); }
 
 /* ================= wallpaper ================= */
-body.era-m2001 .wallpaper { background: #0d3f9e url(m2001-wall.svg) center / cover no-repeat; }
+body.era-m2001 .wallpaper { background: #0d3f9e url(m2001-wall.webp) center / cover no-repeat; }
 body.era-m2001 .blob, body.era-m2001 .wp-art { display: none; }
 
 /* ================= boot: grey screen, grey mark, spinner, then the blue Welcome panel ================= */

@@ -1385,3 +1385,6 @@ html.perf-lite .p-app-ic, html.perf-lite .p-home.in .p-app-ic { animation-durati
 #picker-title, .boot-name, .picker h1 { font-family: var(--font-brand, system-ui); letter-spacing: -.02em; }
 .picker-links { text-align: center; margin: 18px 0 4px; font: 600 15px var(--font-ui, system-ui); }
 .picker-links a { color: #fff; background: linear-gradient(90deg, #7c5cff, #00d4ff); padding: 9px 16px; border-radius: 999px; text-decoration: none; display: inline-block; margin: 4px; }
+/* Performance: a moving window skips live blur and transitions. */
+.window.dragging, .window.dragging * { transition: none !important; }
+.window.dragging { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; will-change: left, top; }

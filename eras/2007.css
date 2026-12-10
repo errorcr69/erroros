@@ -28,7 +28,7 @@ body.era-2007 {
 }
 
 /* ===================== wallpaper ===================== */
-body.era-2007 .wallpaper { background: #0a3c8a url(2007-wall.svg) center / cover no-repeat; }
+body.era-2007 .wallpaper { background: #0a3c8a url(2007-wall.webp) center / cover no-repeat; }
 body.era-2007 .blob { display: none; }
 body.era-2007 .wallpaper::after { opacity: .04; }
 

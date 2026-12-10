@@ -1,6 +1,6 @@
 /* ErrorOS era m2020 "Dockside 2020": the 2020-2021 desktop. Loaded on top of style.css.
    Translucent 24px menu bar, floating dock, app grid, Control Centre, Notification Centre.
-   All artwork is original (eras/m2020-wall.svg, inline drawings). */
+   All artwork is original (eras/m2020-wall.webp, inline drawings). */
 
 body.era-m2020 {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
@@ -19,7 +19,7 @@ body.era-m2020 {
 }
 
 /* ---------- wallpaper ---------- */
-body.era-m2020 .wallpaper { background: #4b3a8c url("m2020-wall.svg") center / cover no-repeat; }
+body.era-m2020 .wallpaper { background: #4b3a8c url("m2020-wall.webp") center / cover no-repeat; }
 body.era-m2020 .blob { display: none; }
 body.era-m2020 .wallpaper::after { opacity: .04; }
 
@@ -300,7 +300,7 @@ body.era-m2020 .start-menu {
 }
 body.era-m2020 .start-menu::before {
   content: ""; position: absolute; inset: -120px; z-index: 0; padding: 0; border-radius: 0; pointer-events: none;
-  background: #3a2c6e url("m2020-wall.svg") center / cover no-repeat;
+  background: #3a2c6e url("m2020-wall.webp") center / cover no-repeat;
   -webkit-mask: none; mask: none; filter: blur(30px) saturate(1.25) brightness(.84);
 }
 body.era-m2020 .start-menu::after {
@@ -739,3 +739,5 @@ html.perf-lite body.era-m2020 .menu-list.m20-dockmenu::after { border-top-color:
   body.era-m2020 .m20-sp-bar .m20-tb:nth-child(3), body.era-m2020 .m20-sp-title { display: none; }
 }
 body.era-m2020 .pin.menu-open .pin-label { opacity: 0 !important; }
+/* Performance: dock tooltips are tiny; a solid tint looks the same as live blur. */
+body.era-m2020 .pin-label { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(36,36,40,.92); }

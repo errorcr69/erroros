@@ -46,7 +46,7 @@ body.era-2027 * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) 
 
 /* --------------------------------------------------------------- wallpaper */
 body.era-2027 .wallpaper { z-index: 0; background: #05060f; }
-body.era-2027 .wp-art { position: absolute; inset: 0; background: url(2027-wall.svg) 50% 50% / cover no-repeat; }
+body.era-2027 .wp-art { position: absolute; inset: 0; background: url(2027-wall.webp) 50% 50% / cover no-repeat; }
 /* the aurora breathes: two slow glows drift under the art */
 body.era-2027 .blob { display: block; position: absolute; border-radius: 50%; filter: blur(80px); animation: x27-drift 38s ease-in-out infinite alternate; mix-blend-mode: screen; }
 body.era-2027 .b1 { width: 46vmax; height: 16vmax; left: -6vmax; top: 8vh; background: #16d8c0; opacity: .16; transform: rotate(-12deg); }
@@ -546,7 +546,7 @@ body.era-2027 .tv-x:hover { background: #e3313f; }
 body.era-2027 .tv-x svg { width: 12px; height: 12px; }
 body.era-2027 .tv-thumb { height: 158px; background: radial-gradient(80% 90% at 50% 0, rgba(130,150,255,.14), transparent 70%), rgba(255,255,255,.03); }
 body.era-2027 .tv-desks { gap: 12px; padding: 12px; border-radius: 16px; background: var(--x-glass); border: 1px solid rgba(255,255,255,.1); box-shadow: var(--x-pop-shadow); }
-body.era-2027 .tv-mini { width: 132px; height: 76px; border-radius: 10px; background: url(2027-wall.svg) center / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); color: #fff; }
+body.era-2027 .tv-mini { width: 132px; height: 76px; border-radius: 10px; background: url(2027-wall.webp) center / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); color: #fff; }
 body.era-2027 .tv-new .tv-mini { background: rgba(255,255,255,.07); }
 body.era-2027 .tv-desk.on .tv-mini { outline: 2px solid rgba(165,188,255,.95); outline-offset: 2px; }
 body.era-2027 .toast {
@@ -1049,3 +1049,8 @@ html.perf-lite body.era-2027 .tv-card { background: #272838; }
 html.perf-lite body.era-2027 .term { background: #0b0c13; }
 html.perf-lite body.era-2027 .x27-widgets { background: #262735 !important; }
 html.perf-lite body.era-2027 .x27-calc-hist { background: #26273a; }
+/* Performance: the wallpaper image already carries the glow, so the live blurred blobs and the looping taskbar sweep are off. */
+body.era-2027 .blob { display: none !important; }
+body.era-2027 .taskbar::after { animation: none !important; }
+/* Performance: windows use a solid Mica-style tint instead of a live 70px blur (looks the same at this opacity). */
+body.era-2027 .window { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: linear-gradient(180deg, rgba(38,39,54,.96), rgba(29,30,42,.97)); }

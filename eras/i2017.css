@@ -7,7 +7,7 @@
   --x17-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", Roboto, Arial, sans-serif;
   --x17-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Inter Display", Inter, "Segoe UI", Roboto, Arial, sans-serif;
   --x17-blue: #007aff;
-  --x17-wall: #0b0a22 url("i2017-wall.svg") center / cover no-repeat;
+  --x17-wall: #0b0a22 url("i2017-wall.webp") center / cover no-repeat;
 }
 .phonestage.i2017 .screen { --p-accent: #007aff; font-family: var(--x17-text); -webkit-font-smoothing: antialiased; --x17-hair: 1px; }
 @media (min-resolution: 2dppx) { .phonestage.i2017 .screen { --x17-hair: .5px; } }

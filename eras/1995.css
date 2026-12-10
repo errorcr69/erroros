@@ -49,7 +49,7 @@ body.era-1995 u { text-decoration: underline; text-underline-offset: 1px; text-d
    ===================================================================== */
 body.era-1995 .boot { background: #000; display: block; color: #aaa; }
 body.era-1995 .boot::before {
-  content: ""; position: absolute; inset: 0; background: #5f93e6 url("1995-sky.svg") center / cover no-repeat;
+  content: ""; position: absolute; inset: 0; background: #5f93e6 url("1995-sky.webp") center / cover no-repeat;
   opacity: 0; animation: w95show 0s .65s forwards;
 }
 body.era-1995 .boot-text {
@@ -607,7 +607,7 @@ body.era-1995 .tasks::-webkit-scrollbar { display: none; }
    ===================================================================== */
 body.era-1995 .w95-wait {
   position: fixed; inset: 0; z-index: 7000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vh;
-  background: #5f93e6 url("1995-sky.svg") center / cover no-repeat; color: #000; cursor: wait;
+  background: #5f93e6 url("1995-sky.webp") center / cover no-repeat; color: #000; cursor: wait;
 }
 body.era-1995 .w95-wait img { width: min(460px, 82vw); height: auto; }
 body.era-1995 .w95-wait p { margin: 0; font: bold clamp(16px, 3.2vw, 26px)/1.2 Arial, "Liberation Sans", sans-serif; color: #fff; text-shadow: 2px 2px 0 #000080; }

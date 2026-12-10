@@ -31,7 +31,7 @@ body.era-2015 {
 }
 
 /* ---------------- wallpaper ---------------- */
-body.era-2015 .wallpaper { background: #01102a url("2015-wall.svg") center / cover no-repeat; }
+body.era-2015 .wallpaper { background: #01102a url("2015-wall.webp") center / cover no-repeat; }
 body.era-2015 .blob, body.era-2015 .wp-art { display: none; }
 
 /* ---------------- desktop icons ---------------- */

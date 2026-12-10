@@ -63,7 +63,7 @@
 /* ================= lock screen ================= */
 .phonestage.i2007 .p-wall { background: #000; }
 .phonestage.i2007 .p-wall::before { display: none; }
-.phonestage.i2007 .p-lock { padding: 0; justify-content: space-between; color: #fff; background: #000 url("i2007-earth.svg") center / cover no-repeat;
+.phonestage.i2007 .p-lock { padding: 0; justify-content: space-between; color: #fff; background: #000 url("i2007-earth.webp") center / cover no-repeat;
   transition: opacity .35s .2s; }
 .phonestage.i2007 .p-lock.gone { transform: none !important; opacity: 0; }
 .phonestage.i2007 .p-lock-top, .phonestage.i2007 .p-lock-notifs, .phonestage.i2007 .p-lock-hint { display: none !important; }
