@@ -238,7 +238,7 @@ body.era-m2001 .btn:active, body.era-m2001 .btn.m01-default, body.era-m2001 .cal
   background: radial-gradient(70% 55% at 50% 100%, rgba(190,235,255,.95), rgba(190,235,255,0)), linear-gradient(#cbe1ff, #8ab8f6 40%, #4f8fec 52%, #6ea9f4 75%, #a6d0ff);
 }
 body.era-m2001 .btn:active { filter: brightness(.88); }
-body.era-m2001 .btn.m01-default { animation: m01pulse 1.6s ease-in-out infinite alternate; }
+body.era-m2001 .btn.m01-default { animation: m01pulse .8s ease-in-out 12 alternate; }
 @keyframes m01pulse { from { filter: brightness(1.12) saturate(.8); } to { filter: brightness(.92) saturate(1.1); } }
 body.no-motion.era-m2001 .btn.m01-default, html.perf-lite body.era-m2001 .btn.m01-default { animation: none; }
 @media (prefers-reduced-motion: reduce) { body.era-m2001 .btn.m01-default { animation: none; } }

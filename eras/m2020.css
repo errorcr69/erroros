@@ -595,8 +595,8 @@ body.era-m2020.m20-fullscreen .windows { inset: 0; z-index: 930; }
 body.era-m2020.m20-fullscreen .window:not(.m20-fs) { visibility: hidden; }
 body.era-m2020 .window.m20-fs { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; box-shadow: none; }
 body.era-m2020 .window.m20-fs .resize { display: none; }
-body.era-m2020 .window.m20-fs-anim { animation: m20fsIn .42s cubic-bezier(.2,.8,.2,1); }
-@keyframes m20fsIn { from { transform: scale(.94); opacity: .6; } }
+body.era-m2020 .window.m20-fs-anim { animation: m20fsIn .5s cubic-bezier(.22,.9,.25,1); }
+@keyframes m20fsIn { from { transform: translateX(100%); } }
 body.era-m2020 .window.m20-fs .wbtn[data-act="max"] i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M5.6 5.6H1.9l3.7-3.7zM6.4 6.4h3.7L6.4 10.1z' fill='%230b650d'/%3E%3C/svg%3E"); }
 /* hidden dock (and the dock in full screen) slides up at the bottom edge */
 body.era-m2020.m20-autohide { --task-h: 0px; }
@@ -771,3 +771,12 @@ body.era-m2020 .m20-fx .explorer aside { background: #ebe8ef; -webkit-backdrop-f
 body.era-m2020 .window.m20-fx { background: linear-gradient(90deg, #ebe8ef 180px, #fff 180px); }
 @media (max-width: 700px) { body.era-m2020 .window.m20-fx { background: #fff; } }
 body.era-m2020 .window.m20-calc { background: #2c2c2e; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* search panel: calculator, conversion and document previews */
+body.era-m2020 .m20-spot-prev.m20-pv-calc { gap: 10px; }
+body.era-m2020 .m20-pv-expr { font: 300 20px/1.2 var(--font); color: rgba(0,0,0,.55) !important; max-width: 100%; overflow-wrap: anywhere; }
+body.era-m2020 .m20-pv-val { font: 300 34px/1.15 var(--font) !important; letter-spacing: -.02em; color: #000; max-width: 100%; overflow-wrap: anywhere; }
+body.era-m2020 .m20-spot-prev.m20-pv-file { justify-content: flex-start; gap: 8px; }
+body.era-m2020 .m20-pv-txt { align-self: stretch; height: 190px; margin: 0; padding: 12px 14px; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.08); font: 11px/1.5 ui-monospace, Menlo, monospace; text-align: left; white-space: pre-wrap; word-break: break-word; color: #222; }
+body.era-m2020 .m20-pv-img { max-width: 100%; height: 190px; object-fit: contain; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+body.era-m2020 .m20-spot-ic svg { width: 100%; height: 100%; }

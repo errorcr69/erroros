@@ -322,3 +322,36 @@ html.perf-lite .phonestage.p2014 .p-shade { background: rgba(0,0,0,.7); }
 html.perf-lite .phonestage.p2014 .p-recents { background: #212121; }
 html.perf-lite .phonestage.p2014 .p-app-ic .ic .ls svg { filter: drop-shadow(2px 2px 0 rgba(0,0,0,.12)); }
 html.perf-lite body.phone-p2014 #boot .boot-logo::before, html.perf-lite body.phone-p2014 #boot .boot-logo::after { animation-duration: 1.6s; }
+
+/* ---------- frame keys, screen off, and the volume panel (eras/droid-keys.js) ---------- */
+.phonestage.p2014 .side-btns { display: block; position: absolute; inset: 0; pointer-events: none; }
+.phonestage.p2014 .side-btns i { position: absolute; display: block; pointer-events: auto; cursor: pointer; transition: transform .1s; }
+.phonestage.p2014 .side-btns .sb-action { display: none; }
+.phonestage.p2014 .dk-off { position: absolute; inset: 0; z-index: 120; background: #000; animation: dkOff .25s linear; outline: none; cursor: pointer; }
+.phonestage.p2014 .dk-off.out { opacity: 0; transition: opacity .25s linear; }
+@keyframes dkOff { from { opacity: 0; } }
+.phonestage.p2014 .dvol { position: absolute; z-index: 95; opacity: 0; transition: opacity .18s linear, transform .18s ease-out; touch-action: none; }
+.phonestage.p2014 .dvol.in { opacity: 1; transform: none; }
+.phonestage.p2014 .dvol.out { opacity: 0; transition: opacity .25s linear; }
+.phonestage.p2014 .dvol .dv-row { display: flex; align-items: center; gap: 14px; }
+.phonestage.p2014 .dvol .dv-ic svg { width: 24px; height: 24px; display: block; }
+.phonestage.p2014 .dvol .dv-track { position: relative; flex: 1; height: 30px; cursor: pointer; outline: none; }
+.phonestage.p2014 .dvol .dv-track::before, .phonestage.p2014 .dvol .dv-fill { content: ""; position: absolute; left: 0; right: 0; top: 50%; }
+.phonestage.p2014 .dvol .dv-fill { transform-origin: 0 50%; transform: scaleX(var(--v, .6)); transition: transform .12s; }
+.phonestage.p2014 .dvol .dv-thumb { position: absolute; inset: 0; transform: translateX(calc((var(--v, .6) - 1) * 100%)); transition: transform .12s; pointer-events: none; }
+.phonestage.p2014 .dvol.drag .dv-fill, .phonestage.p2014 .dvol.drag .dv-thumb { transition: none; }
+.phonestage.p2014 .dvol .dv-thumb::after { content: ""; position: absolute; top: 50%; right: 0; }
+@media (max-width: 700px), (max-height: 640px) { .phonestage.p2014 .side-btns { display: none; } }
+/* 2014: a white card at the top, grey speaker, teal slider with a round thumb */
+.phonestage.p2014 .side-btns .sb-vol-up, .phonestage.p2014 .side-btns .sb-vol-down { left: -4px; width: 4px; height: 36px; background: linear-gradient(90deg, #15171a, #4b4f55 55%, #22252a); }
+.phonestage.p2014 .side-btns .sb-vol-up { top: 190px; border-radius: 3px 0 0 0; } .phonestage.p2014 .side-btns .sb-vol-down { top: 227px; border-radius: 0 0 0 3px; }
+.phonestage.p2014 .side-btns .sb-power { right: -4px; top: 150px; width: 4px; height: 42px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #22252a, #4b4f55 45%, #15171a); }
+.phonestage.p2014 .side-btns i.press { transform: translateX(1.5px); } .phonestage.p2014 .side-btns .sb-power:active { transform: translateX(-1.5px); }
+.phonestage.p2014 .dvol { left: 8px; right: 8px; top: 34px; padding: 10px 18px 10px 20px; border-radius: 2px; background: #fafafa; color: #757575; box-shadow: 0 8px 17px rgba(0, 0, 0, .2), 0 6px 20px rgba(0, 0, 0, .19); transform: translateY(-10px); }
+.phonestage.p2014 .dvol .dv-row { gap: 18px; }
+.phonestage.p2014 .dvol .dv-track { height: 36px; }
+.phonestage.p2014 .dvol .dv-track::before { height: 2px; margin-top: -1px; background: #bdbdbd; }
+.phonestage.p2014 .dvol .dv-fill { height: 2px; margin-top: -1px; background: #009688; }
+.phonestage.p2014 .dvol .dv-thumb::after { width: 12px; height: 12px; margin: -6px -6px 0 0; border-radius: 50%; background: #009688; transition: transform .15s; }
+.phonestage.p2014 .dvol.drag .dv-thumb::after { transform: scale(1.5); }
+.phonestage.p2014 .dvol.zero .dv-thumb::after { background: #fafafa; box-shadow: inset 0 0 0 2px #bdbdbd; }

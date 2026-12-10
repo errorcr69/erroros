@@ -650,4 +650,16 @@
     boot() {},
     phone,
   };
+  /* hardware keys + volume panel (shared by the Robot eras): eras/droid-keys.js, loaded once */
+  {
+    const hk = window.DeskEraHooks[ID], inner = hk.phone;
+    hk.phone = function (api, era) {
+      inner.call(this, api, era);
+      const go = () => window.ErrorOSDroidKeys && window.ErrorOSDroidKeys.install(api);
+      if (window.ErrorOSDroidKeys) return go();
+      let s = document.getElementById('droid-keys-js');
+      if (!s) { s = document.createElement('script'); s.id = 'droid-keys-js'; s.src = 'eras/droid-keys.js'; document.body.append(s); }
+      s.addEventListener('load', go, { once: true });
+    };
+  }
 })();

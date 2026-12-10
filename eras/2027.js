@@ -971,3 +971,205 @@
   (window.ErrorOSHooks = window.ErrorOSHooks || {})[ID] = hook;
   void booted;
 })();
+
+/* ===================================================================== Liquid Glass (2027)
+   Small glass surfaces refract what is behind them at the edges (an SVG feDisplacementMap used as a
+   backdrop-filter, one lens map per surface size, drawn once to a canvas), with a light blur in the middle,
+   a specular rim that turns towards the pointer, a slight chromatic fringe, adaptive tint from the wallpaper
+   luminance, a springy press that glows from the touch point, panels that morph out of their buttons and a
+   liquid running indicator on the taskbar. Chromium only (others keep the frosted glass); off in perf-lite,
+   reduced motion and body.no-motion keep the static parts. Big panels and windows never refract. */
+(() => {
+  if (window.__x27lg) return; window.__x27lg = true;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const on = () => document.body.classList.contains('era-2027') && !$('#desktop').hidden;
+  const lite = () => root.classList.contains('perf-lite');
+  const calm = () => lite() || document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ua = navigator.userAgentData;
+  const chromium = ua && ua.brands ? ua.brands.some(b => /Chromium/i.test(b.brand)) : /Chrome\/\d/.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent);
+  const canRefract = chromium && CSS.supports('backdrop-filter', 'url(#x) blur(2px)');
+  const SEL = '#taskbar, .x27-top .x27-pill, #start-btn, #tb-search, #x27-ai-btn, #qs-panel .qs-tile .qs-ic';
+  const SMALL = '.x27-top .x27-pill, #start-btn, #tb-search, #x27-ai-btn, #qs-panel .qs-tile .qs-ic';
+  const NS = 'http://www.w3.org/2000/svg';
+  let defs = null; const made = new Map();
+
+  /* lens map: inward normal near the rounded edge, squared fall-off over the rim */
+  function lensMap(w, h, r, rim) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+    const hw = w / 2, hh = h / 2, rr = Math.min(r, hw, hh);
+    const sdf = (x, y) => { const ax = Math.abs(x - hw) - (hw - rr), ay = Math.abs(y - hh) - (hh - rr); return Math.min(Math.max(ax, ay), 0) + Math.hypot(Math.max(ax, 0), Math.max(ay, 0)) - rr; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, px = x + .5, py = y + .5, s = sdf(px, py), depth = -s;
+      let ox = 0, oy = 0;
+      if (depth < rim && depth > -1) {
+        const nx = sdf(px + 1, py) - sdf(px - 1, py), ny = sdf(px, py + 1) - sdf(px, py - 1), l = Math.hypot(nx, ny) || 1;
+        const m = Math.pow(1 - Math.max(0, depth) / rim, 2);
+        ox = -nx / l * m; oy = -ny / l * m;
+      }
+      d[i] = 128 + ox * 127; d[i + 1] = 128 + oy * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    return c.toDataURL();
+  }
+  function filterFor(w, h, r) {
+    w = Math.max(8, Math.round(w)); h = Math.max(8, Math.round(h)); r = Math.round(r);
+    const key = `${w}x${h}r${r}`; if (made.has(key)) return made.get(key);
+    if (!defs) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; defs = document.createElementNS(NS, 'defs'); s.append(defs); document.body.append(s); }
+    const id = 'x27lg-' + key, rim = Math.min(18, Math.min(w, h) * .42), S = Math.min(34, Math.min(w, h) * .55);
+    const f = document.createElementNS(NS, 'filter');
+    f.id = id; ['x', 'y'].forEach(a => f.setAttribute(a, 0)); f.setAttribute('width', w); f.setAttribute('height', h);
+    f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = `<feImage href="${lensMap(w, h, r, rim)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>`
+      + `<feDisplacementMap in="SourceGraphic" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G"/>`; // one pass: the colour fringe is drawn by the rim (x-lg), which costs nothing per frame
+    defs.append(f); made.set(key, id); return id;
+  }
+
+  /* dress each surface: rim + press glow children, its own lens filter */
+  function dress() {
+    if (!on()) return;
+    root.classList.toggle('x27-lg', !lite());
+    root.classList.toggle('x27-lg-refract', canRefract && !lite());
+    $$(SEL).forEach(el => {
+      if (!el.querySelector(':scope > x-lg')) { const rimEl = document.createElement('x-lg'); rimEl.setAttribute('aria-hidden', 'true'); el.append(rimEl); el.classList.add('x27-lgs'); }
+      if (!canRefract || lite()) return;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const sz = `${Math.round(r.width)}x${Math.round(r.height)}`; if (el.dataset.lgSz === sz) return;
+      el.dataset.lgSz = sz;
+      const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 12;
+      el.style.setProperty('--lg-f', `url(#${filterFor(r.width, r.height, rad)})`);
+    });
+    tint(); indicator(true);
+  }
+
+  /* adaptive tint: sample the wallpaper under each pill once (per theme / resize) */
+  let wallImg = null, wallSrc = '';
+  function tint() {
+    const art = $('.wallpaper .wp-art'); if (!art) return;
+    const m = /url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(art).backgroundImage); if (!m) return;
+    if (m[1] !== wallSrc) { wallSrc = m[1]; wallImg = new Image(); wallImg.onload = () => tint(); wallImg.src = wallSrc; return; }
+    if (!wallImg || !wallImg.complete || !wallImg.naturalWidth) return;
+    const W = 96, H = Math.max(1, Math.round(96 * innerHeight / innerWidth));
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+    const s = Math.max(W / wallImg.naturalWidth, H / wallImg.naturalHeight), dw = wallImg.naturalWidth * s, dh = wallImg.naturalHeight * s;
+    g.drawImage(wallImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    $$('.x27-top .x27-pill, #taskbar').forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.width) return;
+      const x = Math.max(0, Math.floor(r.left / innerWidth * W)), y = Math.max(0, Math.floor(r.top / innerHeight * H));
+      const w = Math.max(1, Math.min(W - x, Math.ceil(r.width / innerWidth * W))), h = Math.max(1, Math.min(H - y, Math.ceil(r.height / innerHeight * H)));
+      let d; try { d = g.getImageData(x, y, w, h).data; } catch { return; } // file:// pages cannot read the wallpaper back
+      let L = 0;
+      for (let i = 0; i < d.length; i += 4) L += (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255;
+      L /= d.length / 4;
+      el.classList.toggle('lg-dk', L < .42); el.classList.toggle('lg-lt', L >= .42);
+    });
+  }
+
+  /* specular rim faces the pointer: one quantised angle per surface, read-all-then-write in a frame */
+  let raf = 0, pe = null;
+  addEventListener('pointermove', e => {
+    if (!on() || lite() || e.buttons || e.pointerType === 'touch') return;
+    pe = e; if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0; const els = $$('.x27-lgs'), rs = els.map(el => el.getBoundingClientRect());
+      els.forEach((el, i) => {
+        const r = rs[i]; if (!r.width) return;
+        const a = Math.round((Math.atan2(pe.clientY - (r.top + r.height / 2), pe.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90) / 15) * 15;
+        const near = Math.max(0, 1 - Math.hypot(Math.max(r.left - pe.clientX, 0, pe.clientX - r.right), Math.max(r.top - pe.clientY, 0, pe.clientY - r.bottom)) / 260);
+        const k = (Math.round(near * 4) / 4).toFixed(2);
+        if (k === '0.00' && el._lgk === k) return; // far away: leave it as it was
+        if (el._lga !== a) { el._lga = a; el.style.setProperty('--lg-a', a + 'deg'); }
+        if (el._lgk !== k) { el._lgk = k; el.style.setProperty('--lg-k', k); }
+      });
+    });
+  }, { passive: true });
+
+  /* press: glow from the touch point, squish, spring back */
+  addEventListener('pointerdown', e => {
+    if (!on() || lite()) return;
+    const el = e.target.closest && e.target.closest(SMALL); if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--px', (e.clientX - r.left) + 'px'); el.style.setProperty('--py', (e.clientY - r.top) + 'px');
+    el.classList.remove('lg-rel'); el.classList.add('lg-press');
+    const up = () => { removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); el.classList.remove('lg-press'); if (calm()) return; void el.offsetWidth; el.classList.add('lg-rel'); setTimeout(() => el.classList.remove('lg-rel'), 620); };
+    addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+  }, true);
+
+  /* morph: panels grow out of the button that opened them and shrink back into it */
+  const PANELS = { '#start-menu': () => $('#start-btn'), '#qs-panel': () => $('.x27-pill-qs.on-open, #tray-icons.on-open') || $('.x27-pill-qs'), '#cal-panel': () => $('.x27-time.on-open, .x27-notif-pill.on-open, #clock.on-open') || $('.x27-time') };
+  const last = new Map();
+  function originOf(panel, btn) {
+    const p = panel.getBoundingClientRect(), b = btn.getBoundingClientRect();
+    if (!p.width || !b.width) return null;
+    return { p, b, ox: b.left + b.width / 2 - p.left, oy: b.top + b.height / 2 - p.top, sx: Math.max(.08, b.width / p.width), sy: Math.max(.05, b.height / p.height) };
+  }
+  function morphIn(panel, btn) {
+    if (!btn || calm()) return;
+    const o = originOf(panel, btn); if (!o) return;
+    last.set(panel, { rect: o.p, btn });
+    panel.style.setProperty('--mo-x', o.ox + 'px'); panel.style.setProperty('--mo-y', o.oy + 'px');
+    panel.style.setProperty('--mo-sx', o.sx); panel.style.setProperty('--mo-sy', o.sy);
+    busy();
+    panel.classList.remove('x27-morph'); void panel.offsetWidth; panel.classList.add('x27-morph');
+    clearTimeout(panel._mt); panel._mt = setTimeout(() => panel.classList.remove('x27-morph'), 600);
+  }
+  // while a panel springs open or closed, the lenses hold still as plain frosted glass (saves the filter work for the frames that move)
+  let busyT = 0;
+  function busy() { root.classList.add('x27-lg-busy'); clearTimeout(busyT); busyT = setTimeout(() => root.classList.remove('x27-lg-busy'), 560); }
+  function morphOut(panel) {
+    const L = last.get(panel); last.delete(panel);
+    if (!L || calm() || !L.btn.isConnected) return;
+    const b = L.btn.getBoundingClientRect(), p = L.rect; if (!b.width) return;
+    const cs = getComputedStyle(panel);
+    const gh = document.createElement('div'); gh.className = 'x27-ghost'; gh.setAttribute('aria-hidden', 'true');
+    gh.style.cssText = `left:${p.left}px;top:${p.top}px;width:${p.width}px;height:${p.height}px;border-radius:${cs.borderTopLeftRadius};transform-origin:${b.left + b.width / 2 - p.left}px ${b.top + b.height / 2 - p.top}px;--mo-sx:${Math.max(.08, b.width / p.width)};--mo-sy:${Math.max(.05, b.height / p.height)}`;
+    busy(); document.body.append(gh); setTimeout(() => gh.remove(), 380);
+  }
+  Object.keys(PANELS).forEach(sel => {
+    const el = $(sel); if (!el) return;
+    let shown = !el.hidden;
+    new MutationObserver(() => {
+      const now = !el.hidden; if (now === shown) return; shown = now;
+      if (!on() || lite()) return;
+      if (!now) { if (last.has(el)) morphOut(el); }
+      else requestAnimationFrame(() => { if (!el.hidden) morphIn(el, PANELS[sel]()); });
+    }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  });
+  // the Assistant panel is created and removed by the era: morph it from and back into its button
+  new MutationObserver(recs => {
+    if (!on()) return;
+    recs.forEach(r => r.addedNodes.forEach(n => { if (n.id === 'x27-ai' && !lite()) { requestAnimationFrame(() => morphIn(n, $('#x27-ai-btn'))); new MutationObserver((_, ob) => { if (n.classList.contains('x27-out')) { ob.disconnect(); n.classList.remove('x27-morph'); if (!calm()) { n.classList.add('x27-morph-out'); } } }).observe(n, { attributes: true, attributeFilter: ['class'] }); } }));
+  }).observe(document.body, { childList: true });
+
+  /* liquid running indicator: one drop that stretches as it slides to the active app */
+  let ind = null, indX = null;
+  function indicator(jump) {
+    const bar = $('#taskbar'); if (!bar || !on()) return;
+    if (!ind || !ind.isConnected) { ind = document.createElement('x-lg-ind'); ind.setAttribute('aria-hidden', 'true'); bar.append(ind); indX = null; }
+    const act = $('#dock-pins .pin.active') || $('#tasks .task.active:not(.pinned-app)');
+    if (!act || lite()) { ind.style.opacity = 0; indX = null; return; }
+    const br = bar.getBoundingClientRect(), ar = act.getBoundingClientRect();
+    const x = ar.left + ar.width / 2 - br.left - bar.clientLeft;
+    ind.style.opacity = 1;
+    if (indX == null || jump || calm()) { ind.style.transform = `translateX(${x}px)`; indX = x; return; }
+    if (Math.abs(x - indX) < 1) return;
+    const mid = (x + indX) / 2, st = Math.min(5, 1 + Math.abs(x - indX) / 22);
+    ind.animate([{ transform: `translateX(${indX}px) scaleX(1)` }, { transform: `translateX(${mid}px) scaleX(${st}) scaleY(.7)`, offset: .45 }, { transform: `translateX(${x}px) scaleX(.85)`, offset: .8 }, { transform: `translateX(${x}px) scaleX(1)` }],
+      { duration: 460, easing: 'cubic-bezier(.3,.9,.3,1)' });
+    ind.style.transform = `translateX(${x}px)`; indX = x;
+  }
+  let indT = 0;
+  const pinsObs = new MutationObserver(() => { cancelAnimationFrame(indT); indT = requestAnimationFrame(() => indicator(false)); });
+  const watchPins = () => { const dp = $('#dock-pins'), t = $('#tasks'); if (dp) pinsObs.observe(dp, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); if (t) pinsObs.observe(t, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); };
+  watchPins();
+
+  /* (re)dress when the era starts, the theme flips, the qs panel opens or the window resizes */
+  new MutationObserver(() => { if (on()) { setTimeout(dress, 60); setTimeout(dress, 700); } else { root.classList.remove('x27-lg', 'x27-lg-refract'); } }).observe($('#boot'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (on()) requestAnimationFrame(tint); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { if (!$('#qs-panel').hidden && on()) requestAnimationFrame(dress); }).observe($('#qs-panel'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if (on()) setTimeout(dress, 50); }).observe(root, { attributes: true, attributeFilter: ['class'], attributeOldValue: false });
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (on()) { $$('.x27-lgs').forEach(e => delete e.dataset.lgSz); dress(); } }, 200); });
+  if (on()) setTimeout(dress, 60);
+  window.ErrorOSLiquidGlass = { dress, filterFor, canRefract };
+})();

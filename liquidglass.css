@@ -1,0 +1,107 @@
+/* ErrorOS Liquid Glass (liquidglass.js). Used by i2025 and i2027 through #phonestage.lg-stage.
+   The lens (an SVG displacement backdrop filter) runs only on small surfaces, only in Chromium (html.lg-ok),
+   never in Smooth mode (html.perf-lite) and never while an app zooms. */
+
+/* ---------- 1. the lens ---------- */
+html.lg-ok:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg {
+  -webkit-backdrop-filter: var(--lg-f) blur(.8px) saturate(1.9) brightness(1.07) !important;
+  backdrop-filter: var(--lg-f) blur(.8px) saturate(1.9) brightness(1.07) !important;
+}
+/* with real lensing the centre can be clearer: lighten the frosting a little */
+html.lg-ok:not(.perf-lite) #phonestage.lg-stage .p-dock.lg { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); }
+html.lg-ok:not(.perf-lite) #phonestage.lg-stage .p-search.lg { background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.16)); }
+
+/* ---------- 2. specular rims (top-left and bottom-right) that follow the pointer and tilt; 5. the press glow ---------- */
+#phonestage.lg-stage .lg { isolation: isolate; }
+#phonestage.lg-stage .lg:not(.p-dock):not(.ap-tabs):not(.cc-mod):not(.p-lock-act) { position: relative; }
+#phonestage.lg-stage .lg-spec { position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; }
+#phonestage.lg-stage .lg-spec::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.3px;
+  background:
+    radial-gradient(48% 62% at calc(14% + var(--lx, 0) * 26%) calc(6% + var(--ly, 0) * 24%), rgba(255,255,255,.98), rgba(255,255,255,.18) 55%, transparent 72%),
+    radial-gradient(44% 58% at calc(86% + var(--lx, 0) * 26%) calc(94% + var(--ly, 0) * 24%), rgba(255,255,255,.75), rgba(255,255,255,.1) 55%, transparent 72%),
+    linear-gradient(rgba(255,255,255,.12), rgba(255,255,255,.12));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+#phonestage.lg-stage .lg-spec::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .55s ease;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,.5), rgba(255,255,255,.12) 38%, transparent 66%); }
+#phonestage.lg-stage .lg.lg-press .lg-spec::after { opacity: 1; transition: opacity .12s ease; }
+#phonestage.lg-stage .p-search.lg:active { transform: none; }
+html.perf-lite #phonestage.lg-stage .lg-spec::before { background: linear-gradient(135deg, rgba(255,255,255,.8), rgba(255,255,255,.1) 40%, rgba(255,255,255,.05) 60%, rgba(255,255,255,.5)); }
+
+/* ---------- 3. adaptive tint ---------- */
+#phonestage.lg-stage .p-appview .p-appbar .lg { background: rgba(255,255,255,.62); color: #111; box-shadow: 0 6px 18px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.06); }
+#phonestage.lg-stage .p-appview.lg-over-dark .p-appbar .lg { background: rgba(58,58,66,.5); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.14); }
+#phonestage.lg-stage.lg-wall-light .p-search.lg { color: #1c1c1e; background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.42)); }
+#phonestage.lg-stage.lg-wall-light .p-dock.lg { background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.24)); }
+html.perf-lite #phonestage.lg-stage .p-appview .p-appbar .lg { background: #f2f2f6; }
+html.perf-lite #phonestage.lg-stage .p-appview.lg-over-dark .p-appbar .lg { background: #2c2c33; }
+
+/* ---------- 4. the floating tab bar with a liquid blob ---------- */
+#phonestage.lg-stage .ap-phone { position: relative; }
+#phonestage.lg-stage .ap-phone .ph-pane { padding-bottom: 96px; }
+#phonestage.lg-stage .ap-phone .ap-tabs.lg { position: absolute; z-index: 6; left: 14px; right: 14px; bottom: 24px; display: flex; gap: 0; padding: 4px; border: 0; border-radius: 32px;
+  background: rgba(250,250,252,.55); box-shadow: 0 10px 30px rgba(0,0,0,.16), inset 0 0 0 .5px rgba(0,0,0,.05);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  transform-origin: 0 100%; transition: transform .55s var(--lg-spring), opacity .3s; touch-action: none; }
+#phonestage.i2027.lg-stage .ap-phone .ap-tabs.lg, #phonestage.lg-stage .lg-over-dark .ap-phone .ap-tabs.lg { background: rgba(40,38,54,.55); box-shadow: 0 10px 30px rgba(0,0,0,.4), inset 0 0 0 .5px rgba(255,255,255,.12); }
+html.perf-lite #phonestage.lg-stage .ap-phone .ap-tabs.lg { background: #f4f4f7; }
+html.perf-lite #phonestage.i2027.lg-stage .ap-phone .ap-tabs.lg { background: #26243a; }
+#phonestage.lg-stage .ap-phone .ap-tabs.lg .ap-tab { position: relative; z-index: 1; min-height: 54px; border-radius: 27px; background: none; transition: opacity .3s, color .3s; }
+#phonestage.lg-stage .ap-phone .ap-tabs.lg .ap-tab.on { color: var(--p-accent, #0a84ff); }
+#phonestage.lg-stage .lg-blob { position: absolute; z-index: 0; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 28px; background: rgba(120,120,128,.16); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.5); transform-origin: 50% 50%; transition: transform .5s var(--lg-spring); pointer-events: none; }
+#phonestage.i2027.lg-stage .lg-blob { background: rgba(255,255,255,.14); }
+#phonestage.lg-stage .ap-tabs.lg-drag .lg-blob { background: rgba(255,255,255,.55); box-shadow: 0 6px 18px rgba(0,0,0,.18), inset 0 0 0 .5px rgba(255,255,255,.8); }
+#phonestage.lg-stage .ap-tabs.lg-mini { transform: translate(6px, 8px) scale(.8); }
+#phonestage.lg-stage .ap-tabs.lg-mini .ap-tab:not(.on) { opacity: .25; }
+
+/* ---------- 6. scroll-edge fades under the floating controls ---------- */
+#phonestage.lg-stage .p-appview > .lg-edge { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+#phonestage.lg-stage .p-appview > .lg-top { top: 0; height: 64px; background: linear-gradient(var(--lg-bg, #fff) 52%, color-mix(in srgb, var(--lg-bg, #fff) 0%, transparent)); opacity: .92; }
+#phonestage.lg-stage .p-appview > .lg-bot { bottom: 0; height: 30px; background: linear-gradient(color-mix(in srgb, var(--lg-bg, #fff) 0%, transparent), var(--lg-bg, #fff)); opacity: .85; }
+#phonestage.lg-stage .p-appview:is([data-app="calc"], [data-app="camera"], [data-app="paint"], [data-app="maps"], [data-app="terminal"], [data-app="browser"]) > .lg-edge { display: none; }
+#phonestage.lg-stage .p-appview .p-appbar { z-index: 3; }
+
+/* ---------- the glass lock-screen clock: thick glass digits that refract (magnify) the wallpaper ---------- */
+#phonestage.lg-stage .p-lock-time.lg-clock {
+  background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.28) 55%, rgba(255,255,255,.44)), var(--lg-wall) 50% 34% / 135% auto no-repeat;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  -webkit-text-stroke: 1.2px rgba(255,255,255,.55); animation: none;
+  filter: drop-shadow(0 1px 0 rgba(255,255,255,.35)) drop-shadow(0 8px 20px rgba(10,0,40,.28)); }
+#phonestage.lg-stage .p-lock-time.lg-clock::after { content: attr(data-text); position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-text-fill-color: transparent; -webkit-text-stroke: 0; color: transparent;
+  background: radial-gradient(40% 60% at calc(30% + var(--lx, 0) * 30%) 18%, rgba(255,255,255,.9), transparent 60%);
+  -webkit-background-clip: text; background-clip: text; filter: none; opacity: .55; }
+html.perf-lite #phonestage.lg-stage .p-lock-time.lg-clock { filter: none; }
+
+/* ---------- Home Screen icon styles: Clear and Tinted layered glass ---------- */
+body:is(.lg-icons-clear, .lg-icons-tinted) #phonestage.lg-stage .p-app-ic .ic {
+  background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.07) 60%, rgba(255,255,255,.14)) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.7) brightness(1.08); backdrop-filter: blur(8px) saturate(1.7) brightness(1.08);
+  box-shadow: inset 0 0 0 .6px rgba(255,255,255,.42), inset 0 1.2px 1px rgba(255,255,255,.55), inset 0 -8px 14px -10px rgba(255,255,255,.5), 0 5px 14px rgba(10,0,40,.16) !important; }
+body:is(.lg-icons-clear, .lg-icons-tinted) #phonestage.lg-stage .p-app-ic .ic > .art { display: none !important; }
+body:is(.lg-icons-clear, .lg-icons-tinted) #phonestage.lg-stage .p-app-ic .ic > .gl { display: contents !important; }
+body.lg-icons-clear #phonestage.lg-stage .p-app-ic .ic { color: color-mix(in oklab, var(--c, #fff) 45%, #fff) !important; }
+body.lg-icons-clear #phonestage.lg-stage .p-app-ic .ic svg { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); }
+body.lg-icons-tinted #phonestage.lg-stage .p-app-ic .ic { color: #ffcf7a !important; background: linear-gradient(180deg, rgba(40,30,20,.62), rgba(20,14,8,.72)) !important; }
+html.perf-lite body:is(.lg-icons-clear, .lg-icons-tinted) #phonestage.lg-stage .p-app-ic .ic { background: rgba(255,255,255,.22) !important; }
+html.perf-lite body.lg-icons-tinted #phonestage.lg-stage .p-app-ic .ic { background: #241a10 !important; }
+#phonestage.lg-stage .lg-iconset { margin: 4px 0 18px; padding: 14px 14px 12px; border-radius: 26px; background: var(--ap-card, rgba(127,127,140,.12)); }
+#phonestage.lg-stage .lg-iconset h3 { margin: 0 4px 12px; font: 600 15px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; }
+#phonestage.lg-stage .lg-iconset p { margin: 10px 4px 0; font-size: 12.5px; opacity: .65; }
+#phonestage.lg-stage .lg-irow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#phonestage.lg-stage .lg-iopt { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 0 8px; border: 0; border-radius: 18px; background: none; color: inherit; font: 500 13px/1 -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif; box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .2s; }
+#phonestage.lg-stage .lg-iopt.on { box-shadow: inset 0 0 0 2px var(--p-accent, #0a84ff); }
+#phonestage.lg-stage .lg-iprev { width: 46px; height: 46px; border-radius: 12px; }
+#phonestage.lg-stage .lg-iprev-default { background: linear-gradient(160deg, #5ac8fa, #007aff); }
+#phonestage.lg-stage .lg-iprev-clear { background: linear-gradient(160deg, rgba(255,255,255,.75), rgba(200,210,230,.35)), linear-gradient(160deg, #a99bff, #ff8ac0); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+#phonestage.lg-stage .lg-iprev-tinted { background: linear-gradient(180deg, #3a2a18, #1a120a); box-shadow: inset 0 0 0 1px rgba(255,207,122,.5); }
+
+/* concentric shapes: the selection blob sits inside the tab bar with radius = outer radius - padding */
+
+/* reduced motion: no swelling or stretching */
+body.no-motion #phonestage.lg-stage :is(.lg-blob, .ap-tabs.lg) { transition: none; }
+@media (prefers-reduced-motion: reduce) { #phonestage.lg-stage :is(.lg-blob, .ap-tabs.lg) { transition: none; } }
+
+/* Chromium rasterises a 3D-tilted layer at a lower scale on high-density screens, which misplaces the lens maps:
+   on those screens the glass phones keep a flat device (the wallpaper parallax and the moving rims stay). */
+html.lg-ok.lg-hidpi:not(.perf-lite) #phonestage.lg-stage .device { transform: none !important; }

@@ -289,11 +289,12 @@
     if (!shut || m.querySelector('.m20-lock')) return;
     const mk = (label, key, target, cls) => {
       const b = h('button', { class: 'menu-item ' + cls, type: 'button', role: 'menuitem', html: '<span class="mi-ic"></span>' }, h('span', { class: 'mi-label' }, label), h('span', { class: 'mi-key' }, key));
-      b.addEventListener('click', e => { e.stopPropagation(); if (target) target.click(); });
+      b.addEventListener('click', e => { e.stopPropagation(); if (typeof target === 'function') { api.Menu.closeAll(); target(); } else if (target) target.click(); });
       return b;
     };
     const user = api.store.get('userName', 'User');
-    shut.after(h('div', { class: 'menu-sep', role: 'separator' }), mk('Lock Screen', '⌃⌘Q', sleep, 'm20-lock'), mk(`Log Out ${user}...`, '⇧⌘Q', shut, 'm20-logout'));
+    const MW = window.MacWow;
+    shut.after(h('div', { class: 'menu-sep', role: 'separator' }), mk('Lock Screen', '⌃⌘Q', MW ? () => MW.lock(false) : sleep, 'm20-lock'), mk(`Log Out ${user}...`, '⇧⌘Q', MW ? () => MW.lock(true) : shut, 'm20-logout'));
     const r = m.getBoundingClientRect();
     if (r.bottom > innerHeight - 4) m.style.top = Math.max(4, innerHeight - r.height - 4) + 'px';
   }
@@ -317,29 +318,87 @@
     document.getElementById('desktop').append(s);
     return s;
   }
+  /* calculator maths and unit conversions for the search panel */
+  function spotCalc(q) {
+    let e = q.replace(/=\s*$/, '').replace(/×/g, '*').replace(/(\d)\s*x\s*(?=[\d(])/gi, '$1*').replace(/÷/g, '/').replace(/,/g, '').replace(/\^/g, '**');
+    e = e.replace(/\bpi\b/gi, String(Math.PI)).replace(/\bsqrt\s*\(/gi, 'S(');
+    if (!/^[\d\s.+\-*/%()S]+$/.test(e) || !/\d/.test(e) || /S(?!\()/.test(e)) return null;
+    if (!/[-+*/%]|S\(/.test(e.replace(/^\s*-/, ''))) return null;
+    try { const v = Function('S', '"use strict";return (' + e + ')')(Math.sqrt); return typeof v === 'number' && isFinite(v) ? +v.toPrecision(12) : null; } catch { return null; }
+  }
+  const UNITS = {
+    mm: ['len', .001, 'millimetres'], cm: ['len', .01, 'centimetres'], m: ['len', 1, 'metres'], km: ['len', 1000, 'kilometres'], in: ['len', .0254, 'inches'], inch: ['len', .0254, 'inches'], inches: ['len', .0254, 'inches'],
+    ft: ['len', .3048, 'feet'], feet: ['len', .3048, 'feet'], foot: ['len', .3048, 'feet'], yd: ['len', .9144, 'yards'], mi: ['len', 1609.344, 'miles'], mile: ['len', 1609.344, 'miles'], miles: ['len', 1609.344, 'miles'],
+    g: ['mass', 1, 'grams'], kg: ['mass', 1000, 'kilograms'], lb: ['mass', 453.59237, 'pounds'], lbs: ['mass', 453.59237, 'pounds'], oz: ['mass', 28.349523, 'ounces'], st: ['mass', 6350.293, 'stone'],
+    ml: ['vol', .001, 'millilitres'], l: ['vol', 1, 'litres'], gal: ['vol', 3.785412, 'US gallons'], cup: ['vol', .2365882, 'cups'], cups: ['vol', .2365882, 'cups'], pt: ['vol', .4731765, 'US pints'],
+    'km/h': ['spd', 1 / 3.6, 'km/h'], kmh: ['spd', 1 / 3.6, 'km/h'], mph: ['spd', .44704, 'mph'], 'm/s': ['spd', 1, 'm/s'], kn: ['spd', .514444, 'knots'],
+    c: ['tmp', 0, '°C'], '°c': ['tmp', 0, '°C'], f: ['tmp', 0, '°F'], '°f': ['tmp', 0, '°F'], k: ['tmp', 0, 'K'],
+    b: ['data', 1, 'bytes'], kb: ['data', 1e3, 'kilobytes'], mb: ['data', 1e6, 'megabytes'], gb: ['data', 1e9, 'gigabytes'], tb: ['data', 1e12, 'terabytes'],
+    s: ['time', 1, 'seconds'], sec: ['time', 1, 'seconds'], min: ['time', 60, 'minutes'], h: ['time', 3600, 'hours'], hr: ['time', 3600, 'hours'], day: ['time', 86400, 'days'], days: ['time', 86400, 'days'], week: ['time', 604800, 'weeks'], weeks: ['time', 604800, 'weeks'],
+  };
+  const DEF_TO = { len: { m: 'ft', km: 'mi', mi: 'km', miles: 'km', mile: 'km', ft: 'm', feet: 'm', foot: 'm', in: 'cm', inch: 'cm', inches: 'cm', cm: 'in', mm: 'in', yd: 'm' }, mass: { kg: 'lb', lb: 'kg', lbs: 'kg', g: 'oz', oz: 'g', st: 'kg' }, vol: { l: 'gal', gal: 'l', ml: 'oz', cup: 'ml', cups: 'ml', pt: 'l' }, spd: { mph: 'km/h', 'km/h': 'mph', kmh: 'mph', 'm/s': 'km/h', kn: 'km/h' }, tmp: { c: 'f', '°c': 'f', f: 'c', '°f': 'c', k: 'c' }, data: { b: 'kb', kb: 'mb', mb: 'gb', gb: 'mb', tb: 'gb' }, time: { s: 'min', sec: 'min', min: 'h', h: 'min', hr: 'min', day: 'h', days: 'h', week: 'days', weeks: 'days' } };
+  function spotConvert(q) {
+    const m = /^(-?[\d.,]+)\s*([a-z°/]+)\s*(?:(?:to|in|as|=|->|→)\s*([a-z°/]+))?$/i.exec(q.trim());
+    if (!m) return null;
+    const v = parseFloat(m[1].replace(/,/g, '')), a = m[2].toLowerCase(), A = UNITS[a]; if (!A || isNaN(v)) return null;
+    let b = (m[3] || '').toLowerCase(); if (!b) b = (DEF_TO[A[0]] || {})[a]; if (b === 'oz' && A[0] === 'vol') b = 'cup';
+    const B = UNITS[b]; if (!B || B[0] !== A[0]) return null;
+    let out;
+    if (A[0] === 'tmp') { const toC = { c: x => x, '°c': x => x, f: x => (x - 32) * 5 / 9, '°f': x => (x - 32) * 5 / 9, k: x => x - 273.15 }, fromC = { c: x => x, '°c': x => x, f: x => x * 9 / 5 + 32, '°f': x => x * 9 / 5 + 32, k: x => x + 273.15 }; out = fromC[b](toC[a](v)); }
+    else out = v * A[1] / B[1];
+    const fmt = x => (+x.toPrecision(6)).toLocaleString(undefined, { maximumFractionDigits: 6 });
+    return { text: `${fmt(v)} ${A[2]} = ${fmt(out)} ${B[2]}`, value: fmt(out) + ' ' + B[2], from: `${fmt(v)} ${A[2]}` };
+  }
   function spotDraw(api) {
-    const s = spotEl(api), { h, APPS, sortedApps, Desk } = api;
-    const q = s.querySelector('.m20-spot-in').value.trim().toLowerCase();
+    const s = spotEl(api), { h, APPS, sortedApps, Desk, FS } = api;
+    const raw = s.querySelector('.m20-spot-in').value.trim(), q = raw.toLowerCase();
     const res = s.querySelector('.m20-spot-res');
     s.classList.toggle('has-res', !!q);
     if (!q) { res.replaceChildren(); return; }
-    const ids = sortedApps().filter(id => APPS[id].name.toLowerCase().includes(q)).sort((a, b) => APPS[a].name.toLowerCase().indexOf(q) - APPS[b].name.toLowerCase().indexOf(q));
     const rows = [];
     const go = fn => () => { closeSpot(); fn(); };
+    const copy = text => () => { closeSpot(); try { navigator.clipboard.writeText(text); } catch { /* no clipboard */ } api.toast('Copied ' + text); };
+    const row = (kind, data, label, icon, act) => h('button', { class: 'm20-spot-row', type: 'button', 'data-kind': kind, 'data-app': data, onclick: act, html: `<span class="m20-spot-ic">${icon}</span>` }, h('span', {}, label));
+    const CALC_IC = tile('calc');
+    const calc = spotCalc(raw), conv = calc == null ? spotConvert(raw) : null;
+    if (calc != null) { rows.push(h('div', { class: 'm20-spot-sec' }, 'Calculator')); const r = row('calc', 'calc', `${raw.replace(/=\s*$/, '')} = ${calc.toLocaleString(undefined, { maximumFractionDigits: 10 })}`, CALC_IC, copy(String(calc))); r._calc = { expr: raw.replace(/=\s*$/, ''), val: calc.toLocaleString(undefined, { maximumFractionDigits: 10 }) }; rows.push(r); }
+    if (conv) { rows.push(h('div', { class: 'm20-spot-sec' }, 'Conversion')); const r = row('calc', 'calc', conv.text, CALC_IC, copy(conv.value)); r._calc = { expr: conv.from, val: conv.value }; rows.push(r); }
+    const ids = sortedApps().filter(id => APPS[id].name.toLowerCase().includes(q)).sort((a, b) => APPS[a].name.toLowerCase().indexOf(q) - APPS[b].name.toLowerCase().indexOf(q));
     if (ids.length) {
-      rows.push(h('div', { class: 'm20-spot-sec' }, 'Top Hit'));
+      rows.push(h('div', { class: 'm20-spot-sec' }, rows.length ? 'Applications' : 'Top Hit'));
       ids.forEach((id, i) => {
-        if (i === 1) rows.push(h('div', { class: 'm20-spot-sec' }, 'Applications'));
-        rows.push(h('button', { class: 'm20-spot-row', type: 'button', 'data-app': id, onclick: go(() => Desk.open(id)), html: `<span class="m20-spot-ic">${tile(id)}</span>` }, h('span', {}, APPS[id].name)));
+        if (i === 1 && rows.length === 2) rows.push(h('div', { class: 'm20-spot-sec' }, 'Applications'));
+        rows.push(row('app', id, APPS[id].name, tile(id), go(() => Desk.open(id))));
       });
     }
+    const files = FS.all();
+    const fl = Object.keys(files).filter(n => n.toLowerCase().includes(q) || (files[n].type === 'text' && String(files[n].data || '').toLowerCase().includes(q))).slice(0, 8);
+    if (fl.length) {
+      rows.push(h('div', { class: 'm20-spot-sec' }, 'Documents'));
+      fl.forEach(n => { const img = files[n].type === 'image'; const r = row('file', img ? 'paint' : 'notepad', n, api.ICON[img ? 'pic' : 'doc'] || '', go(() => Desk.open(img ? 'paint' : 'notepad', n))); r._file = n; rows.push(r); });
+    }
     rows.push(h('div', { class: 'm20-spot-sec' }, 'Search the Web'));
-    rows.push(h('button', { class: 'm20-spot-row', type: 'button', 'data-app': 'browser', onclick: go(() => Desk.open('browser')), html: `<span class="m20-spot-ic">${tile('browser')}</span>` }, h('span', {}, `Search the web for “${q}”`)));
+    rows.push(row('web', 'browser', `Search the web for “${raw}”`, tile('browser'), go(() => Desk.open('browser'))));
     const btns = rows.filter(r => r.classList.contains('m20-spot-row'));
     spotSel = Math.min(spotSel, btns.length - 1);
-    btns.forEach((b, i) => { b.classList.toggle('sel', i === spotSel); b.addEventListener('pointerenter', () => { spotSel = i; btns.forEach((x, j) => x.classList.toggle('sel', j === i)); prev(); }); });
     const pv = h('div', { class: 'm20-spot-prev' });
-    const prev = () => { const b = btns[spotSel]; if (!b) return; pv.innerHTML = `<span class="m20-spot-big">${tile(b.dataset.app)}</span>`; pv.append(h('b', {}, b.textContent), h('span', {}, b.dataset.app === 'browser' && b.textContent.startsWith('Search') ? 'Web search' : 'Application')); };
+    const prev = () => {
+      const b = btns[spotSel]; if (!b) return;
+      pv.replaceChildren(); pv.className = 'm20-spot-prev';
+      const k = b.dataset.kind;
+      if (k === 'calc') { pv.classList.add('m20-pv-calc'); pv.append(h('span', { class: 'm20-pv-expr' }, b._calc.expr), h('b', { class: 'm20-pv-val' }, '= ' + b._calc.val), h('span', {}, 'Press Return to copy')); }
+      else if (k === 'file') {
+        const f = files[b._file] || {};
+        pv.classList.add('m20-pv-file');
+        if (f.type === 'image') { const im = h('img', { src: f.data, alt: b._file, class: 'm20-pv-img' }); pv.append(im); }
+        else pv.append(h('pre', { class: 'm20-pv-txt' }, String(f.data || '').slice(0, 600) || '(empty document)'));
+        pv.append(h('b', {}, b._file), h('span', {}, f.type === 'image' ? 'PNG image' : `Plain text · ${String(f.data || '').length} characters`));
+      } else {
+        pv.innerHTML = `<span class="m20-spot-big">${tile(b.dataset.app)}</span>`;
+        pv.append(h('b', {}, k === 'web' ? raw : b.textContent), h('span', {}, k === 'web' ? 'Web search' : 'Application'));
+      }
+    };
+    btns.forEach((b, i) => { b.classList.toggle('sel', i === spotSel); b.addEventListener('pointerenter', () => { spotSel = i; btns.forEach((x, j) => x.classList.toggle('sel', j === i)); prev(); }); });
     prev();
     res.replaceChildren(h('div', { class: 'm20-spot-list' }, rows), pv);
   }
@@ -503,6 +562,9 @@
       { sep: true },
       { label: 'Position on Screen', sub: [{ label: 'Left', disabled: true }, { label: 'Bottom', check: true }, { label: 'Right', disabled: true }] },
       { label: 'Minimise Using', sub: [{ label: 'Genie Effect', check: !scale, act: () => set('m20.scale', 'm20-scale', false) }, { label: 'Scale Effect', check: scale, act: () => set('m20.scale', 'm20-scale', true) }] },
+      { sep: true },
+      { label: 'Hot Corners', check: store.get('m20.hotCorners', true), act: () => store.set('m20.hotCorners', !store.get('m20.hotCorners', true)) },
+      { label: 'Restore Default Dock', act: () => window.MacWow && window.MacWow.resetDock() },
       { sep: true },
       { label: 'Dock Preferences...', act: () => Dk().open('settings') },
     ];
@@ -706,11 +768,16 @@
           if (!on()) return;
           if (!e.target.closest('#m20-spot .m20-spot-box, .mb-spot')) closeSpot();
         }, true);
-        document.addEventListener('keydown', e => { if (on() && e.key === 'Escape') closeSpot(); });
+        document.addEventListener('keydown', e => {
+          if (!on()) return;
+          if (e.key === 'Escape') closeSpot();
+          if ((e.code === 'Space' || e.key === ' ') && (e.ctrlKey || e.metaKey) && !e.altKey && !document.getElementById('desktop').hidden) { e.preventDefault(); toggleSpot(window.ErrorOS); }
+        });
       });
       /* windows already open (none on a fresh start, but keep it safe) */
       api.$$('#windows .window:not(.m20-w)').forEach(el => { const d = { el, body: el.querySelector('.body'), app: el.dataset.app, id: (winOf(el) || {}).id }; dressWindow(api, d); dressWindow2(api, d); });
       void whenOff;
+      if (window.MacWow) window.MacWow.desk(api);
     },
   };
 })();

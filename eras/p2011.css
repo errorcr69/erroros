@@ -461,3 +461,33 @@ body.phone-p2011 #boot .boot-bar, body.phone-p2011 #boot .boot-text { display: n
 body.no-motion .phonestage.p2011 .ring-knob, body.no-motion .phonestage.p2011 .p11-chev svg, body.no-motion .phonestage.p2011 .p11-track i { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .phonestage.p2011 .ring-knob, .phonestage.p2011 .p11-chev svg, body.phone-p2011 #boot .boot-logo::before { animation: none !important; } }
 html.perf-lite .phonestage.p2011 .ring-unlock:not(.drag) .ring-knob { animation: none; }
+
+/* ---------- frame keys, screen off, and the volume panel (eras/droid-keys.js) ---------- */
+.phonestage.p2011 .side-btns { display: block; position: absolute; inset: 0; pointer-events: none; }
+.phonestage.p2011 .side-btns i { position: absolute; display: block; pointer-events: auto; cursor: pointer; transition: transform .1s; }
+.phonestage.p2011 .side-btns .sb-action { display: none; }
+.phonestage.p2011 .dk-off { position: absolute; inset: 0; z-index: 120; background: #000; animation: dkOff .25s linear; outline: none; cursor: pointer; }
+.phonestage.p2011 .dk-off.out { opacity: 0; transition: opacity .25s linear; }
+@keyframes dkOff { from { opacity: 0; } }
+.phonestage.p2011 .dvol { position: absolute; z-index: 95; opacity: 0; transition: opacity .18s linear, transform .18s ease-out; touch-action: none; }
+.phonestage.p2011 .dvol.in { opacity: 1; transform: none; }
+.phonestage.p2011 .dvol.out { opacity: 0; transition: opacity .25s linear; }
+.phonestage.p2011 .dvol .dv-row { display: flex; align-items: center; gap: 14px; }
+.phonestage.p2011 .dvol .dv-ic svg { width: 24px; height: 24px; display: block; }
+.phonestage.p2011 .dvol .dv-track { position: relative; flex: 1; height: 30px; cursor: pointer; outline: none; }
+.phonestage.p2011 .dvol .dv-track::before, .phonestage.p2011 .dvol .dv-fill { content: ""; position: absolute; left: 0; right: 0; top: 50%; }
+.phonestage.p2011 .dvol .dv-fill { transform-origin: 0 50%; transform: scaleX(var(--v, .6)); transition: transform .12s; }
+.phonestage.p2011 .dvol .dv-thumb { position: absolute; inset: 0; transform: translateX(calc((var(--v, .6) - 1) * 100%)); transition: transform .12s; pointer-events: none; }
+.phonestage.p2011 .dvol.drag .dv-fill, .phonestage.p2011 .dvol.drag .dv-thumb { transition: none; }
+.phonestage.p2011 .dvol .dv-thumb::after { content: ""; position: absolute; top: 50%; right: 0; }
+@media (max-width: 700px), (max-height: 640px) { .phonestage.p2011 .side-btns { display: none; } }
+/* 2011: a dark panel across the top, white speaker and a Holo blue seek bar with a glowing thumb */
+.phonestage.p2011 .side-btns .sb-vol-up, .phonestage.p2011 .side-btns .sb-vol-down { left: -4px; width: 4px; height: 34px; background: linear-gradient(90deg, #0c0d0e, #44474c 55%, #1b1c1e); }
+.phonestage.p2011 .side-btns .sb-vol-up { top: 170px; border-radius: 3px 0 0 0; } .phonestage.p2011 .side-btns .sb-vol-down { top: 205px; border-radius: 0 0 0 3px; }
+.phonestage.p2011 .side-btns .sb-power { right: -4px; top: 190px; width: 4px; height: 40px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #1b1c1e, #44474c 45%, #0c0d0e); }
+.phonestage.p2011 .side-btns i.press { transform: translateX(1.5px); } .phonestage.p2011 .side-btns .sb-power:active { transform: translateX(-1.5px); }
+.phonestage.p2011 .dvol { left: 0; right: 0; top: 24px; padding: 14px 18px; background: rgba(24, 24, 24, .96); border-bottom: 1px solid #333; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .5); transform: translateY(-6px); }
+.phonestage.p2011 .dvol .dv-ic { color: #f0f0f0; }
+.phonestage.p2011 .dvol .dv-track::before { height: 2px; margin-top: -1px; background: #555; }
+.phonestage.p2011 .dvol .dv-fill { height: 3px; margin-top: -1.5px; background: #33b5e5; box-shadow: 0 0 4px rgba(51, 181, 229, .7); }
+.phonestage.p2011 .dvol .dv-thumb::after { width: 10px; height: 10px; margin: -5px -5px 0 0; border-radius: 50%; background: #33b5e5; box-shadow: 0 0 0 7px rgba(51, 181, 229, .3), 0 0 10px 6px rgba(51, 181, 229, .35); }

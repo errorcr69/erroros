@@ -235,3 +235,5 @@ phone(api);
 },
 };
 })();
+/* the shared iOS feel pack (ioswow.js) and Liquid Glass (liquidglass.js) run after this era has dressed the phone */
+(H => { const o = H['i2025'], f = o && o.phone; if (!f || f.__iw) return; o.phone = function (api, e) { const r = f.apply(this, arguments); try { if (window.ErrorOSiOS) window.ErrorOSiOS.attach(api, e || api.era); if (window.ErrorOSGlass) window.ErrorOSGlass.attach(api, e); } catch (err) { console.warn('iOS pack failed', err); } return r; }; o.phone.__iw = true; })(window.DeskEraHooks || {});

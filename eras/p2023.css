@@ -401,14 +401,14 @@ body.phone-p2023 #sparks, body.phone-p2023 .sparks { display: none !important; }
 .phonestage.p2023 .screen input, .phonestage.p2023 .screen textarea, .phonestage.p2023 .screen [contenteditable] { -webkit-user-select: text; user-select: text; }
 
 /* lock screen with notifications: the clock collapses to one small line at top-left, date and weather under it */
-.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p-lock-time { order: 1; flex-direction: row; align-self: flex-start; margin: 3.2cqh 0 0 26px; font-size: 50px; line-height: 1; letter-spacing: 0; }
-.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p-lock-time .colon { display: inline; }
-.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p23-lglance { order: 2; margin: 10px 26px 0; font-size: 15px; }
-.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p23-lglance .p23-wx svg { width: 19px; height: 19px; }
-.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p-lock-notifs { order: 3; margin-top: 3.6cqh; }
+.phonestage.p2023 .p-lock.p23-small .p-lock-time { order: 1; flex-direction: row; align-self: flex-start; margin: 3.2cqh 0 0 26px; font-size: 50px; line-height: 1; letter-spacing: 0; }
+.phonestage.p2023 .p-lock.p23-small .p-lock-time .colon { display: inline; }
+.phonestage.p2023 .p-lock.p23-small .p23-lglance { order: 2; margin: 10px 26px 0; font-size: 15px; }
+.phonestage.p2023 .p-lock.p23-small .p23-lglance .p23-wx svg { width: 19px; height: 19px; }
+.phonestage.p2023 .p-lock.p23-small .p-lock-notifs { order: 3; margin-top: 3.6cqh; }
 .phonestage.p2023 .p-lock .p-lock-top { order: 0; }
 .phonestage.p2023 .p-lock .p-lock-bottom { order: 9; }
-.phonestage.p2023 .p-lock-time { transition: font-size .5s var(--emph-decel), margin .5s var(--emph-decel); }
+.phonestage.p2023 .p-lock-time { transition: none; }
 /* the shared lock drag is replaced in the hook; these only keep the hint and its tap target small */
 .phonestage.p2023 .p-lock-hint { touch-action: none; }
 /* lock to home: the lock glance fades fast, the home glance arrives a beat later so they never overlap */
@@ -492,3 +492,168 @@ html.perf-lite .phonestage.p2023 .p-recents { backdrop-filter: none !important; 
 /* camera: white status icons over the full-bleed viewfinder */
 .phonestage.p2023 .screen:has(.p-appview[data-app="camera"]:not(.closing)) .p-status { color: #fff; }
 .phonestage.p2023 .p-appview[data-app="calc"] .calc { padding-top: 0; }
+
+/* =====================================================================
+   MATERIAL YOU (eras/p2023.js → YOU): every surface below reads the dynamic tokens, so a new
+   wallpaper or colour choice re-themes the shade, lock screen, home, drawer, overview and apps live.
+   ===================================================================== */
+.phonestage.p2023 .screen { background: var(--p23-bg, #f3ecff); }
+.phonestage.p2023 .p-wall { background-color: var(--p23-bg, #f3ecff); }
+.phonestage.p2023 .p-notif, .phonestage.p2023 .p23-nfoot button, .phonestage.p2023 .pn-clear { background: var(--md-surface); }
+.phonestage.p2023 .p-lock-notifs .p-notif { background: var(--p23-glass, rgba(254, 251, 255, .88)); }
+.phonestage.p2023 .p-lock-act { background: var(--p23-act, rgba(243, 237, 247, .9)); }
+.phonestage.p2023 .p-search { background: var(--p23-pill, rgba(238, 230, 250, .92)); }
+.phonestage.p2023 .p-shade, html.perf-lite .phonestage.p2023 .p-shade { background: var(--md-sc) !important; }
+.phonestage.p2023 .p-recents .rc-clear, .phonestage.p2023 .p23-ovact button { background: var(--p23-glass, rgba(254, 251, 255, .92)); }
+.phonestage.p2023 .p-notif::after { background-color: var(--md-sch); }
+.phonestage.p2023 .p-drawer { background: var(--md-surface); }
+/* the colour change itself: the old wallpaper fades out over the new one, and a wash of the new colour spreads from the finger */
+.phonestage.p2023 .p23-wallx { position: absolute; inset: -20px; z-index: 0; background: center / cover no-repeat; pointer-events: none; transition: opacity .6s var(--emph); }
+.phonestage.p2023 .p23-wallx.out { opacity: 0; }
+.phonestage.p2023 .p23-wash { position: absolute; z-index: 200; border-radius: 50%; pointer-events: none; opacity: 0; animation: p23Wash .75s var(--emph-decel); }
+@keyframes p23Wash { 0% { transform: scale(0); opacity: .55; } 60% { opacity: .35; } 100% { transform: scale(1); opacity: 0; } }
+
+/* themed icons: tonal circle + one-colour glyph over the full-colour tile */
+.phonestage.p2023 .p-app-ic .ic { position: relative; }
+.phonestage.p2023 .p-app-ic .ic .p23-th { display: none; }
+.phonestage.p2023.p23-themed .p-app-ic .ic .p23-th { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; border-radius: 50%; background: var(--md-themed-bg); color: var(--md-themed-fg); font-style: normal; }
+.phonestage.p2023.p23-themed .p-app-ic .ic .p23-th svg { width: 50%; height: 50%; }
+.phonestage.p2023.p23-themed .p-app-ic .ic.eoi-ic { box-shadow: none; }
+
+/* dark theme: the same tokens in their dark tones; the wallpaper dims a little */
+.phonestage.p2023.p23-dark .p-wall::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .32); pointer-events: none; }
+.phonestage.p2023.p23-dark .p-notif .pn-ic { color: #fff; }
+.phonestage.p2023.p23-dark .p23-back { background: rgba(40, 40, 46, .8); color: #e6e1e9; }
+.phonestage.p2023.p23-dark .p23-back.armed { background: #3b3a42; }
+
+/* ---------- Settings: search bar and the Wallpaper & style entry ---------- */
+.phonestage.p2023 .p23-setstyle { display: flex; flex-direction: column; gap: 14px; margin: 2px 0 4px; }
+.phonestage.p2023 .p23-setsearch { display: flex; align-items: center; gap: 14px; height: 54px; padding: 0 18px; border: 0; border-radius: 27px; background: var(--md-schh); color: var(--md-on-surface-v); font: 400 16px var(--p23-text); text-align: left; position: relative; overflow: hidden; }
+.phonestage.p2023 .p23-setsearch svg { width: 22px; height: 22px; display: block; }
+.phonestage.p2023 .p23-setrow { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 14px 12px; border: 0; border-radius: 20px; background: var(--md-sc); color: var(--md-on-surface); text-align: left; }
+.phonestage.p2023 .p23-setrow b { display: block; font: 400 17px/1.3 var(--p23-text); }
+.phonestage.p2023 .p23-setrow small { display: block; font: 400 13.5px/1.35 var(--p23-text); color: var(--md-on-surface-v); }
+.phonestage.p2023 .p23-setic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.phonestage.p2023 .p23-setic svg { width: 22px; height: 22px; }
+
+/* ---------- Wallpaper & style page ---------- */
+.phonestage.p2023 .p23-style { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--md-surface); color: var(--md-on-surface); animation: p23PageIn .4s var(--emph-decel); }
+.phonestage.p2023 .p23-style.out { animation: p23PageOut .25s var(--emph-accel) forwards; }
+@keyframes p23PageIn { from { opacity: 0; transform: translateX(14%); } }
+@keyframes p23PageOut { to { opacity: 0; transform: translateX(14%); } }
+.phonestage.p2023 .p23-sh { display: flex; align-items: center; gap: 4px; height: 64px; margin-top: 40px; padding: 0 8px; flex: none; }
+.phonestage.p2023 .p23-sh .ab-back { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: var(--md-on-surface); position: relative; overflow: hidden; }
+.phonestage.p2023 .p23-sh .ab-back svg { width: 24px; height: 24px; }
+.phonestage.p2023 .p23-sh h1 { margin: 0; font: 400 22px/1 var(--p23-disp); }
+.phonestage.p2023 .p23-sbody { flex: 1; overflow-y: auto; padding: 4px 18px 72px; scrollbar-width: none; }
+.phonestage.p2023 .p23-sbody h2 { margin: 22px 4px 12px; font: 500 14px var(--p23-text); color: var(--md-primary); letter-spacing: .01em; }
+.phonestage.p2023 .p23-prev { display: flex; justify-content: center; gap: 18px; padding: 8px 0 0; --pw: var(--p23-wall); }
+.phonestage.p2023 .p23-prev figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.phonestage.p2023 .p23-prev figcaption { font: 500 12.5px var(--p23-text); color: var(--md-on-surface-v); }
+.phonestage.p2023 .p23-mini { position: relative; overflow: hidden; width: 118px; height: 262px; border-radius: 18px; background: var(--pw) center / cover no-repeat, var(--p23-bg); box-shadow: 0 0 0 3px var(--md-sch), 0 4px 14px rgba(0, 0, 0, .14); }
+.phonestage.p2023.p23-dark .p23-mini::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .32); }
+.phonestage.p2023 .p23-mini i { position: absolute; display: block; font-style: normal; }
+.phonestage.p2023 .p23-mini .m-st { left: 10px; right: 10px; top: 8px; height: 4px; border-radius: 2px; background: var(--md-on-surface); opacity: .35; }
+.phonestage.p2023 .p23-mini .m-clock { position: absolute; left: 0; right: 0; top: 46px; display: flex; flex-direction: column; align-items: center; color: var(--md-clock); font: 400 46px/.86 var(--p23-clock); z-index: 1; }
+.phonestage.p2023 .p23-mini .m-fp { left: 50%; bottom: 40px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; border: 2px solid var(--md-on-surface); opacity: .55; z-index: 1; }
+.phonestage.p2023 .p23-mini .m-gl { left: 12px; top: 26px; width: 54px; height: 7px; border-radius: 4px; background: var(--md-on-surface); opacity: .6; z-index: 1; }
+.phonestage.p2023 .p23-mini .m-grid { position: absolute; left: 10px; right: 10px; bottom: 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px 0; justify-items: center; z-index: 1; }
+.phonestage.p2023 .p23-mini .m-grid i { position: static; width: 19px; height: 19px; border-radius: 50%; background: var(--md-primary-container); box-shadow: inset 0 0 0 5.5px var(--md-primary-container), inset 0 0 0 20px var(--md-on-primary-container); }
+.phonestage.p2023 .p23-mini .m-grid i:nth-child(3n+2) { background: var(--md-tertiary-container); box-shadow: inset 0 0 0 5.5px var(--md-tertiary-container), inset 0 0 0 20px var(--md-on-tertiary-container); }
+.phonestage.p2023 .p23-mini .m-grid i:nth-child(3n) { background: var(--md-secondary-container); box-shadow: inset 0 0 0 5.5px var(--md-secondary-container), inset 0 0 0 20px var(--md-on-secondary-container); }
+.phonestage.p2023 .p23-mini .m-sr { left: 10px; right: 10px; bottom: 12px; height: 16px; border-radius: 8px; background: var(--p23-pill); z-index: 1; }
+.phonestage.p2023 .p23-walls { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 8px; margin: 0 -18px; padding-inline: 22px; scrollbar-width: none; }
+.phonestage.p2023 .p23-wt { position: relative; flex: none; width: 66px; height: 118px; padding: 0; border: 0; border-radius: 14px; background: center / cover no-repeat var(--md-sch); transition: border-radius .3s var(--emph), transform .3s var(--emph); }
+.phonestage.p2023 .p23-wt.on { border-radius: 22px; box-shadow: 0 0 0 3px var(--md-surface), 0 0 0 6px var(--md-primary); }
+.phonestage.p2023 .p23-wt.on::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--md-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.phonestage.p2023.p23-dark .p23-wt.on::after { filter: invert(1) hue-rotate(180deg); }
+.phonestage.p2023 .p23-wt:active { transform: scale(.95); }
+.phonestage.p2023 .p23-tabs { display: flex; margin: 0 0 16px; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--md-outline); overflow: hidden; }
+.phonestage.p2023 .p23-tabs button { position: relative; overflow: hidden; flex: 1; height: 42px; border: 0; background: none; color: var(--md-on-surface); font: 500 14px var(--p23-text); letter-spacing: .01em; }
+.phonestage.p2023 .p23-tabs button + button { box-shadow: inset 1px 0 0 var(--md-outline); }
+.phonestage.p2023 .p23-tabs button.on { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.phonestage.p2023 .p23-sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 0; justify-items: center; }
+.phonestage.p2023 .p23-swb { position: relative; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; background: var(--sw); transition: border-radius .35s var(--emph), transform .25s var(--emph); }
+.phonestage.p2023 .p23-swb.on { border-radius: 20px; box-shadow: 0 0 0 3px var(--md-surface), 0 0 0 5px var(--md-on-surface); }
+.phonestage.p2023 .p23-swb:active { transform: scale(.92); }
+.phonestage.p2023 .p23-tlist { margin-top: 24px; display: flex; flex-direction: column; gap: 2px; }
+.phonestage.p2023 .p23-trow { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 4px; }
+.phonestage.p2023 .p23-trow > span { flex: 1; }
+.phonestage.p2023 .p23-trow b { display: block; font: 400 17px/1.3 var(--p23-text); }
+.phonestage.p2023 .p23-trow small { display: block; font: 400 13.5px/1.35 var(--p23-text); color: var(--md-on-surface-v); }
+body.no-motion .phonestage.p2023 .p23-wash, html.perf-lite .phonestage.p2023 .p23-wash { display: none; }
+@media (prefers-reduced-motion: reduce) { .phonestage.p2023 .p23-wash { display: none; } .phonestage.p2023 .p23-wallx { transition: none; } }
+/* the lock screen's corner shortcuts must not catch taps once it has gone */
+.phonestage.p2023 .p-lock.gone .p-lock-bottom > * { pointer-events: none; }
+html.perf-lite .phonestage.p2023 .p-lock-notifs .p-notif { background: var(--p23-glass, #fffbfe); }
+.phonestage.p2023.p23-dark .p-notif::after { filter: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%23e6e1e9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* ---------- lock clock morph, fingerprint scan, always-on display ---------- */
+.phonestage.p2023 .p-lock { position: absolute; }
+.phonestage.p2023 .p23-cghost { position: absolute; margin: 0 !important; pointer-events: none; z-index: 1; }
+.phonestage.p2023 .p-lock-hint::before, .phonestage.p2023 .aod-fp::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--md-primary); opacity: 0; transform: scale(.4); pointer-events: none; }
+.phonestage.p2023 .p-lock-hint svg, .phonestage.p2023 .aod-fp svg { position: relative; transition: transform .3s var(--emph), color .2s; }
+.phonestage.p2023 .p23-scan { opacity: 1 !important; }
+.phonestage.p2023 .p23-scan::before { animation: p23Scan .34s var(--emph-decel) forwards; }
+.phonestage.p2023 .p23-scan svg { color: var(--md-on-primary); transform: scale(.9); }
+.phonestage.p2023 .p23-ok::before { animation: p23ScanOk .2s var(--emph-accel) forwards; }
+.phonestage.p2023 .p23-ok svg { transform: scale(1.15); opacity: 0; transition: transform .2s var(--emph-accel), opacity .18s linear; }
+@keyframes p23Scan { 0% { opacity: .0; transform: scale(.4); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes p23ScanOk { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
+.phonestage.p2023 .p-lock-act, .phonestage.p2023 .p-lock-hint { cursor: pointer; }
+/* new notification: drops in from above */
+.phonestage.p2023 .p-notif.p23-new { animation: p23NIn .5s var(--emph-decel); }
+@keyframes p23NIn { from { opacity: 0; transform: translateY(-24px) scale(.96); } }
+
+/* the frame keys can be pressed */
+.phonestage.p2023 .side-btns .sb-power, .phonestage.p2023 .side-btns .sb-vol-up { pointer-events: auto; cursor: pointer; transition: transform .12s; }
+.phonestage.p2023 .side-btns .sb-power:active, .phonestage.p2023 .side-btns .sb-vol-up:active { transform: translateX(-1.5px); }
+
+.phonestage.p2023 .p23-aod { position: absolute; inset: 0; z-index: 120; display: flex; flex-direction: column; align-items: center; padding-top: 18%; background: #000; color: #e9e3ef; outline: none; cursor: pointer;
+  animation: p23AodIn .45s linear; font-family: var(--p23-text); }
+.phonestage.p2023 .p23-aod.out { opacity: 0; transition: opacity .38s linear; pointer-events: none; }
+@keyframes p23AodIn { from { opacity: 0; } }
+.phonestage.p2023 .aod-clock { display: flex; flex-direction: column; align-items: center; font: 200 31cqw/.86 var(--p23-clock); font-variation-settings: "wght" 200; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  color: transparent; -webkit-text-stroke: 1.6px color-mix(in srgb, var(--md-qs-on) 70%, #fff); transition: transform .5s var(--emph-decel); }
+.phonestage.p2023 .p23-aod.has-n .aod-clock { transform: scale(.72) translateY(-14%); }
+.phonestage.p2023 .aod-date { margin-top: 22px; font-size: 16px; color: #cfc8d6; }
+.phonestage.p2023 .aod-ics { display: flex; gap: 10px; margin-top: 18px; min-height: 22px; }
+.phonestage.p2023 .aod-ics i { display: grid; place-items: center; width: 22px; height: 22px; color: #e9e3ef; }
+.phonestage.p2023 .aod-ics svg { width: 19px; height: 19px; }
+.phonestage.p2023 .aod-fp { position: absolute; left: 50%; bottom: 90px; width: 72px; height: 72px; margin-left: -36px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #8f8a96; touch-action: none; }
+.phonestage.p2023 .aod-fp svg { width: 42px; height: 42px; }
+.phonestage.p2023.p23-off .p-status, .phonestage.p2023.p23-off .p-nav { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .phonestage.p2023 .p23-aod, .phonestage.p2023 .p-notif.p23-new { animation: none; } }
+body.no-motion .phonestage.p2023 .p23-aod, body.no-motion .phonestage.p2023 .p-notif.p23-new { animation: none; }
+
+/* ---------- volume panel (eras/droid-keys.js): a tall pill by the keys, ringer mode on top, settings below ---------- */
+.phonestage.p2023 .dvol { position: absolute; right: 10px; top: 21%; z-index: 95; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 8px 6px; border-radius: 32px;
+  background: var(--md-sc); color: var(--md-on-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .18), 0 6px 18px rgba(0, 0, 0, .14);
+  transform: translateX(calc(100% + 14px)); opacity: 0; transition: transform .5s var(--emph-decel), opacity .15s linear; touch-action: none; }
+.phonestage.p2023 .dvol.in { transform: none; opacity: 1; }
+.phonestage.p2023 .dvol.out { transform: translateX(calc(100% + 14px)); opacity: 0; transition: transform .3s var(--emph-accel), opacity .2s linear .08s; }
+.phonestage.p2023 .dvol .dv-mode { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--md-primary-container); color: var(--md-on-primary-container); transition: transform .2s var(--emph); }
+.phonestage.p2023 .dvol .dv-mode:active { transform: scale(.92); }
+.phonestage.p2023 .dvol .dv-mode .cut { stroke: var(--md-primary-container); }
+.phonestage.p2023 .dvol svg { width: 24px; height: 24px; display: block; }
+.phonestage.p2023 .dvol .dv-row { position: relative; width: 48px; height: 216px; }
+.phonestage.p2023 .dvol .dv-track { position: absolute; inset: 0; overflow: hidden; border-radius: 24px; background: var(--md-schh); cursor: pointer; outline: none; }
+.phonestage.p2023 .dvol .dv-track:focus-visible { box-shadow: 0 0 0 2px var(--md-primary); }
+.phonestage.p2023 .dvol .dv-fill { position: absolute; inset: 0; border-radius: 24px; background: var(--md-primary); transform: translateY(calc((1 - var(--v, .6)) * (100% - 48px))); transition: transform .16s var(--emph); }
+.phonestage.p2023 .dvol.drag .dv-fill { transition: none; }
+.phonestage.p2023 .dvol .dv-fill::after { content: ""; position: absolute; left: 50%; top: 9px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--md-on-primary); opacity: .55; }
+.phonestage.p2023 .dvol .dv-thumb { display: none; }
+.phonestage.p2023 .dvol .dv-ic { position: absolute; left: 12px; bottom: 12px; z-index: 2; color: var(--md-on-primary); pointer-events: none; }
+.phonestage.p2023 .dvol .dv-more { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--md-on-surface-v); }
+.phonestage.p2023 .dvol .dv-more:active { background: var(--p23-state); }
+.phonestage.p2023 .side-btns .sb-vol-up.press[data-dir="up"] { transform: translateX(-1.5px) rotate(-.6deg); }
+.phonestage.p2023 .side-btns .sb-vol-up.press[data-dir="down"] { transform: translateX(-1.5px) rotate(.6deg); }
+@media (prefers-reduced-motion: reduce) { .phonestage.p2023 .dvol, .phonestage.p2023 .dvol.out { transition: opacity .15s linear; transform: none; } }
+body.no-motion .phonestage.p2023 .dvol, body.no-motion .phonestage.p2023 .dvol.out { transition: opacity .15s linear; transform: none; }
+
+/* dark wallpaper: light text and icons over it */
+.phonestage.p2023.p23-darkwall:is(.on-home, .on-lock):not(.shade-open):not(.cc-open):not(.recents-open) .p-status,
+.phonestage.p2023.p23-darkwall .p-home .p-glance, .phonestage.p2023.p23-darkwall .p-home .p-app-ic .lbl,
+.phonestage.p2023.p23-darkwall .p-lock .p23-lglance, .phonestage.p2023.p23-darkwall .p-lock .p-lock-hint, .phonestage.p2023.p23-darkwall .p-lock-hint span { color: #f4eff8; }
+.phonestage.p2023.p23-darkwall .p-lock .p-lock-time { color: var(--md-qs-on); }
+.phonestage.p2023.p23-darkwall .p-home .p-app-ic .lbl { text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }

@@ -1464,3 +1464,84 @@ body.era-2027:has(.eos-fs-btn:not([hidden])) .x27-tr { right: 52px; }
   body.era-2027 .start-btn, body.era-2027 .pin, body.era-2027 .task, body.era-2027 .x27-ai-btn, body.era-2027 .tb-search { width: 37px; }
   body.era-2027 .dock-pins, body.era-2027 .tasks { gap: 0; }
 }
+
+/* ===================================================================== Liquid Glass (see the end of 2027.js)
+   html.x27-lg: rims, press glow and springs, morphing panels, liquid indicator (not in perf-lite).
+   html.x27-lg-refract: Chromium lens refraction through backdrop-filter: url(#lens) on small surfaces only. */
+html.x27-lg body.era-2027 .x27-lgs { isolation: isolate; }
+html.x27-lg body.era-2027 :is(#start-btn, #x27-ai-btn, .x27-top .x27-pill) { position: relative; }
+html.x27-lg body.era-2027 #tb-search { position: relative; left: auto; top: auto; right: auto; }
+/* buttons that sit inside the taskbar glass show their own rim only when hovered or pressed */
+html.x27-lg body.era-2027 :is(#start-btn, #x27-ai-btn) > x-lg { opacity: 0; transition: opacity .2s; }
+html.x27-lg body.era-2027 :is(#start-btn, #x27-ai-btn):is(:hover, .lg-press, .on-open, [aria-expanded="true"]) > x-lg { opacity: 1; }
+html.x27-lg body.era-2027 #qs-panel .qs-tile .qs-ic { position: relative; }
+/* specular rim: a 1px gradient ring that turns towards the pointer, brighter when it is near */
+body.era-2027 x-lg { display: none; }
+html.x27-lg body.era-2027 x-lg {
+  display: block; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(var(--lg-a, 0deg), rgba(255,255,255,calc(.55 + var(--lg-k, 0) * .45)), rgba(255,255,255,.06) 34%, rgba(255,255,255,0) 55%, rgba(255,255,255,calc(.18 + var(--lg-k, 0) * .3)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* press glow from the touch point */
+html.x27-lg body.era-2027 x-lg::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; opacity: 0; transition: opacity .5s ease;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,.75), rgba(255,255,255,.18) 38%, transparent 70%);
+  -webkit-mask: none; mask: none;
+}
+html.x27-lg body.era-2027 .x27-lgs:not(#taskbar) > x-lg { padding: 0; -webkit-mask: none; mask: none; background: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,calc(.5 + var(--lg-k, 0) * .4)), inset 0 -1px 0 rgba(255,255,255,.12), inset 1.5px 0 1px -1px rgba(255,60,140,.28), inset -1.5px 0 1px -1px rgba(60,200,255,.3); }
+html.x27-lg body.era-2027 .x27-lgs:not(#taskbar) > x-lg::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: linear-gradient(var(--lg-a, 0deg), rgba(255,255,255,calc(.35 + var(--lg-k, 0) * .55)), transparent 45%, transparent 60%, rgba(255,255,255,calc(.1 + var(--lg-k, 0) * .25)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+html.x27-lg body.era-2027 .x27-lgs.lg-press > x-lg::after { opacity: .9; transition: opacity .08s; }
+body.era-2027.x27-dark x-lg { opacity: .7; }
+/* springy squish */
+html.x27-lg body.era-2027 :is(#start-btn, #tb-search, #x27-ai-btn, .x27-top .x27-pill, #qs-panel .qs-tile .qs-ic).lg-press { scale: .94 .9; transition: scale .14s cubic-bezier(.3,0,.5,1); }
+html.x27-lg body.era-2027 :is(#start-btn, #tb-search, #x27-ai-btn, .x27-top .x27-pill, #qs-panel .qs-tile .qs-ic).lg-rel { animation: x27-lgSpring .6s linear; }
+@keyframes x27-lgSpring { 0% { scale: .94 .9; } 22% { scale: 1.05 1.07; } 40% { scale: .985 .975; } 58% { scale: 1.012 1.01; } 78% { scale: .998; } 100% { scale: 1; } }
+/* concentric corners: taskbar 20 = 14 + 6 padding; pill 12 = 9 + 3 */
+html.x27-lg body.era-2027 :is(.pin, .task, #start-btn, #x27-ai-btn, .tb-taskview) { border-radius: 14px; }
+html.x27-lg body.era-2027 .x27-status .x27-pill-btn { border-radius: 9px; }
+
+/* refraction on small surfaces: lens at the edge, a light blur in the middle, less tint so the bend shows */
+html.x27-lg-refract body.era-2027 .x27-top .x27-pill { backdrop-filter: var(--lg-f) blur(2px) saturate(1.6); -webkit-backdrop-filter: var(--lg-f) blur(2px) saturate(1.6); background: rgba(var(--x-bg1), .38); }
+html.x27-lg-refract body.era-2027 :is(#start-btn, #x27-ai-btn):is(:hover, .lg-press, .on-open, [aria-expanded="true"]) { backdrop-filter: var(--lg-f); -webkit-backdrop-filter: var(--lg-f); }
+html.x27-lg-refract body.era-2027 #tb-search { backdrop-filter: var(--lg-f) blur(1.5px) saturate(1.5); -webkit-backdrop-filter: var(--lg-f) blur(1.5px) saturate(1.5); background: rgba(var(--x-bg1), .3); }
+html.x27-lg-refract body.era-2027 #qs-panel .qs-tile:not(.on) .qs-ic { backdrop-filter: var(--lg-f) blur(1px) saturate(1.4); -webkit-backdrop-filter: var(--lg-f) blur(1px) saturate(1.4); }
+html.x27-lg-refract body.era-2027 #taskbar::after { backdrop-filter: var(--lg-f) blur(3px) saturate(1.8) !important; -webkit-backdrop-filter: var(--lg-f) blur(3px) saturate(1.8) !important;
+  background: linear-gradient(180deg, rgba(var(--x-bg1),.44), rgba(var(--x-bg2),.38)) !important; }
+html.x27-lg-refract body.era-2027.x27-dark #taskbar::after { background: linear-gradient(180deg, rgba(36,37,54,.46), rgba(26,27,40,.42)) !important; }
+/* adaptive tint: pills over a dark patch of wallpaper go dark with light text, and the other way round */
+html.x27-lg body.era-2027 .x27-top .x27-pill.lg-dk { background: rgba(22,20,40,.42); color: #fff; border-color: rgba(255,255,255,.16); }
+html.x27-lg body.era-2027 .x27-top .x27-pill.lg-dk :is(b, small, span, svg) { color: #fff; }
+html.x27-lg body.era-2027 .x27-top .x27-pill.lg-lt { color: var(--x-text); }
+html.x27-lg body.era-2027.x27-dark .x27-top .x27-pill.lg-lt { background: rgba(255,255,255,.5); color: #1c1733; }
+html.x27-lg body.era-2027.x27-dark .x27-top .x27-pill.lg-lt :is(b, small, span, svg) { color: #1c1733; }
+
+/* morph: panels spring out of their button and shrink back into it */
+html.x27-lg body.era-2027 :is(#start-menu, #qs-panel, #cal-panel, .x27-ai).x27-morph {
+  animation: x27-morphIn .5s cubic-bezier(.18,1.25,.32,1) both !important; transform-origin: var(--mo-x) var(--mo-y) !important; }
+@keyframes x27-morphIn {
+  0% { opacity: 0; transform: scale(var(--mo-sx), var(--mo-sy)); }
+  30% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+html.x27-lg body.era-2027 .x27-ai.x27-morph-out { animation: x27-morphOut .26s cubic-bezier(.5,0,.9,.5) forwards !important; transform-origin: var(--mo-x) var(--mo-y) !important; }
+@keyframes x27-morphOut { to { opacity: 0; transform: scale(var(--mo-sx), var(--mo-sy)); } }
+.x27-ghost { position: fixed; z-index: 959; pointer-events: none; background: rgba(var(--x-bg1, 253,252,255), .95); box-shadow: 0 20px 50px rgba(70,40,130,.22); animation: x27-morphOut .3s cubic-bezier(.5,0,.85,.45) forwards; }
+body.x27-dark .x27-ghost { background: rgba(30,30,46,.95); }
+
+/* liquid running indicator */
+body.era-2027 x-lg-ind { display: none; }
+html.x27-lg body.era-2027 x-lg-ind {
+  display: block; position: absolute; left: -8px; bottom: 7px; z-index: 4; width: 16px; height: 3px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, var(--x-a1), var(--x-a2)); box-shadow: 0 0 8px var(--x-glow); transition: opacity .2s; will-change: transform;
+}
+html.x27-lg body.era-2027 :is(.pin.active, .task.active)::after { opacity: 0 !important; }
+
+html.perf-lite x-lg, html.perf-lite x-lg-ind, html.perf-lite .x27-ghost { display: none !important; }
+body.no-motion .x27-ghost { display: none; }
+@media (prefers-reduced-motion: reduce) { .x27-ghost { display: none; } html.x27-lg body.era-2027 :is(#start-menu, #qs-panel, #cal-panel, .x27-ai).x27-morph { animation: none !important; } }
+html.x27-lg-refract.x27-lg-busy body.era-2027 :is(.x27-top .x27-pill, #tb-search, #qs-panel .qs-tile .qs-ic) { backdrop-filter: blur(6px) saturate(1.6); -webkit-backdrop-filter: blur(6px) saturate(1.6); }
+html.x27-lg-refract.x27-lg-busy body.era-2027 :is(#start-btn, #x27-ai-btn) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.x27-lg-refract.x27-lg-busy body.era-2027 #taskbar::after { backdrop-filter: blur(8px) saturate(1.8) !important; -webkit-backdrop-filter: blur(8px) saturate(1.8) !important; }

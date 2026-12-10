@@ -387,7 +387,7 @@ function appCalc(el) {
     else if (k === '%') cur = String(Number(cur) / 100);
     else if (k === '=') { if (op != null) { cur = String(+calc(prev, Number(cur), op).toPrecision(12)); prev = op = null; fresh = true; } }
     else { if (op != null && !fresh) cur = String(+calc(prev, Number(cur), op).toPrecision(12)); prev = Number(cur); op = k; fresh = true; }
-    if (cur === 'NaN') cur = 'Error';
+    if (cur === 'NaN') { cur = 'Error'; window.ErrorOSSfx && ErrorOSSfx.play('error'); }
     show();
   };
   const keys = ['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='];
@@ -534,7 +534,7 @@ function appMines(el) {
     if (c.mine) {
       over = true; clearInterval(timer); face.textContent = '😵';
       board.forEach((d, j) => { if (d.mine) { grid.children[j].textContent = '💣'; grid.children[j].classList.add('open'); } });
-      grid.children[i].classList.add('boom'); return;
+      grid.children[i].classList.add('boom'); window.ErrorOSSfx && (ErrorOSSfx.play('error'), ErrorOSSfx.haptic('error')); return;
     }
     const stack = [i];
     while (stack.length) {
@@ -650,6 +650,7 @@ function appSettings(el, ctx) {
   const own = kind => window.ErrorOSStudio && eraById(cur).kind === kind ? window.ErrorOSStudio.settingsSection(cur) : null;
   const motion = h('input', { type: 'checkbox', checked: !store.get('noMotion', false), onchange: e => { store.set('noMotion', !e.target.checked); document.body.classList.toggle('no-motion', !e.target.checked); } });
   const sparks = h('input', { type: 'checkbox', checked: store.get('sparks', true), onchange: e => store.set('sparks', e.target.checked) });
+  const sfx = h('input', { type: 'checkbox', 'data-sfx-toggle': '', checked: store.get('sfx', true), onchange: e => window.ErrorOSSfx ? ErrorOSSfx.setEnabled(e.target.checked) : store.set('sfx', e.target.checked) });
   el.append(h('div', { class: 'settings' },
     h('section', {}, h('h3', {}, 'Desktop eras'), row('desk'), own('desk')),
     h('section', {}, h('h3', {}, 'Phone eras'), row('phone'), own('phone')),
@@ -658,6 +659,7 @@ function appSettings(el, ctx) {
     h('section', {}, h('h3', {}, 'Effects'),
       h('label', { class: 'switch' }, motion, 'Animations'),
       h('label', { class: 'switch' }, sparks, 'Sparks when you click'),
+      h('label', { class: 'switch' }, sfx, 'Sounds'),
       h('label', { class: 'switch' }, 'Graphics ', gfxSelect())),
     h('section', {}, h('h3', {}, 'Storage'),
       h('button', { class: 'btn', onclick: () => { if (confirm('Delete all saved files and settings?')) { Object.keys(localStorage).filter(k => k.startsWith('deskera.')).forEach(k => localStorage.removeItem(k)); location.reload(); } } }, 'Reset everything'))));
@@ -752,6 +754,7 @@ const Desk = (() => {
     wins.set(wid, win);
     dragify(win); focus(wid); layoutTasks(); refreshPins();
     if (cfg.snapLayouts) snapFlyoutOn(maxBtn, win);
+    window.ErrorOSSfx && ErrorOSSfx.play('open');
     app.render(body, { arg, setTitle: t => { title.textContent = t; btn.lastChild.textContent = t; }, close: () => close(wid), open, toast });
     document.dispatchEvent(new CustomEvent('deskera:window', { detail: { id: wid, app: id, el, body, era } }));
     return win;
@@ -815,6 +818,7 @@ const Desk = (() => {
     if (!reduced()) { w.el.classList.add('geo'); setTimeout(() => w.el.classList.remove('geo'), 260); }
     Object.assign(w.el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
     w.el.classList.toggle('snapped', !!snapped);
+    if (snapped) document.dispatchEvent(new CustomEvent('erroros:snap', { detail: { id: w.id, rect: r } }));
   }
   function toggleMax(wid) {
     const w = wins.get(wid); if (!w) return;
@@ -824,7 +828,7 @@ const Desk = (() => {
   }
   function close(wid) {
     const w = wins.get(wid); if (!w) return;
-    wins.delete(wid); w.btn.remove(); layoutTasks(); refreshPins(); if (!wins.size) $('#mb-app').textContent = 'Files';
+    wins.delete(wid); w.btn.remove(); window.ErrorOSSfx && ErrorOSSfx.play('close'); layoutTasks(); refreshPins(); if (!wins.size) $('#mb-app').textContent = 'Files';
     if (reduced()) w.el.remove(); else { w.el.classList.add('closing'); setTimeout(() => w.el.remove(), 160); }
     const next = topWin(); if (next) focus(next.id);
   }
@@ -847,6 +851,7 @@ const Desk = (() => {
   function zoneAt(x, y) {
     if (!cfg.snap) return null;
     const W = layer.clientWidth, H = layer.clientHeight, e = 6;
+    if (window.ErrorOSSnapZone) { const z = window.ErrorOSSnapZone(x, y, W, H, era); if (z !== undefined) return z; }
     if (y <= e) return { x: 0, y: 0, w: W, h: H, max: true };
     if (x <= e) return { x: 0, y: 0, w: W / 2, h: H };
     if (x >= innerWidth - e) return { x: W / 2, y: 0, w: W / 2, h: H };
@@ -1262,7 +1267,7 @@ const Desk = (() => {
     if (an) { const s = d.getSeconds(), m = d.getMinutes() + s / 60, hh = d.getHours() % 12 + m / 60; $('.hh', an).setAttribute('transform', `rotate(${hh * 30} 50 50)`); $('.mh', an).setAttribute('transform', `rotate(${m * 6} 50 50)`); $('.sh', an).setAttribute('transform', `rotate(${s * 6} 50 50)`); }
   }
   setInterval(tickClock, 1000);
-  return { open, closeAll, build, menu, focus, minimize, restore, toggleMax, wins, closeFlyouts, toggleFly, Menu, showDesktop, get cfg() { return cfg; } };
+  return { open, closeAll, build, menu, focus, minimize, restore, toggleMax, setRect, wins, closeFlyouts, toggleFly, Menu, showDesktop, get cfg() { return cfg; } };
 })();
 
 /* =====================================================================
@@ -1658,6 +1663,7 @@ const Phone = (() => {
 
   /* ---------- apps ---------- */
   function openApp(id, arg, fromEl) {
+    window.ErrorOSSfx && (ErrorOSSfx.play('open'), ErrorOSSfx.haptic('light'));
     if (locked) unlock();
     if (recentsEl) closeRecents();
     toggleShade(false); toggleCC(false); toggleDrawer(false);
@@ -1695,7 +1701,7 @@ const Phone = (() => {
   }
   function closeApp() {
     if (!appview) return;
-    const v = appview; appview = null;
+    const v = appview; appview = null; window.ErrorOSSfx && ErrorOSSfx.play('close');
     if (reduced()) { v.remove(); dropHomeHold(); }
     else if (zoomy()) { v.classList.add('closing'); zoomClose(v); }
     else { v.classList.add('closing'); setTimeout(() => v.remove(), 300); }
@@ -1977,6 +1983,7 @@ const Phone = (() => {
     stage.classList.toggle('on-drawer', where === 'drawer');
   }
   function toast(msg) {
+    window.ErrorOSSfx && ErrorOSSfx.play('notify');
     const t = h('div', { class: 'toast', role: 'status' }, msg);
     screen.append(t); setTimeout(() => t.remove(), 2400);
   }
@@ -2092,6 +2099,7 @@ function start(id) {
     if (S && e.custom) S.after(e);
   };
   const ready = loadEra(e.id);
+  window.ErrorOSSfx && ErrorOSSfx.play(e.kind === 'desk' ? (e.mac ? 'startup-mac' : 'startup-win') : e.os === 'i' ? 'startup-ios' : 'startup-droid');
   if (reduced()) { ready.then(go); return; }
   $('#desktop').hidden = true; $('#phonestage').hidden = true;
   boot.hidden = false; boot.classList.add('on'); $('.boot-text', boot).textContent = `Starting ${e.name} · ${e.year}`;
@@ -2101,6 +2109,7 @@ function start(id) {
 }
 function toast(msg) {
   if (!$('#phonestage').hidden) return Phone.toast(msg);
+  window.ErrorOSSfx && ErrorOSSfx.play('notify');
   const t = h('div', { class: 'toast', role: 'status', style: { position: 'fixed', zIndex: 2000 } }, msg);
   document.body.append(t); setTimeout(() => t.remove(), 2400);
 }

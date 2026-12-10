@@ -39,6 +39,8 @@ const I = {
   play: S('<path class="f" d="M8 5.2v13.6L19 12z"/>'), pause: S('<path class="f" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>'),
   prev: S('<path class="f" d="M19 6v12l-9.5-6zM5 6h2.6v12H5z"/>'), skip: S('<path class="f" d="M5 6v12l9.5-6zM16.4 6H19v12h-2.6z"/>'),
   vol: S('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>'), search: S('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+  star: S('<path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>'), starf: S('<path class="f" d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>'),
+  more: S('<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.4"/>'), info: S('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01" stroke-width="2.2"/>'),
 };
 const ib = (icon, label, onclick, cls = '') => h('button', { class: 'ap-ib ' + cls, type: 'button', 'aria-label': label, title: label, html: I[icon], onclick });
 const bt = (label, onclick, cls = '') => h('button', { class: 'btn ' + cls, type: 'button', onclick }, label);
@@ -69,18 +71,25 @@ const CITIES = [
 ];
 const homeCity = () => { const z = tz(); return CITIES.find(c => c[0] === z) || CITIES.find(c => c[0].split('/')[0] === z.split('/')[0]) || CITIES[8]; };
 
-/* Fictional contacts (555-01xx numbers are reserved for fiction). Shared by Phone and Messages. */
-const CONTACTS0 = [['Mira Stone', '555-0142'], ['Theo Banks', '555-0178'], ['Juniper Lee', '555-0115'], ['Sam Okafor', '555-0163'], ['Rosa Vega', '555-0127'], ['ErrorOS Help', '555-0100']];
-const contacts = () => store.get('apps.contacts', null) || CONTACTS0.map(([name, num]) => ({ name, num }));
+/* Fictional contacts (555-01xx numbers are reserved for fiction). Shared by Phone and Messages.
+   The ErrorOS Assistant (555-0100) is always pinned first: call it and it answers by voice (calls.js). */
+const ASSIST = { name: 'ErrorOS Assistant', num: '555-0100', pinned: true };
+const CONTACTS0 = [['Mira Stone', '555-0142'], ['Theo Banks', '555-0178'], ['Juniper Lee', '555-0115'], ['Sam Okafor', '555-0163'], ['Rosa Vega', '555-0127']];
 const digits = s => String(s).replace(/[^\d+*#]/g, '');
+const contacts = () => [ASSIST, ...(store.get('apps.contacts', null) || CONTACTS0.map(([name, num]) => ({ name, num }))).filter(c => digits(c.num) !== '5550100')];
 const fmtNum = n => { const d = n.replace(/\D/g, ''); if (n !== d) return n;
   return d.length === 7 ? d.replace(/(\d{3})(\d{4})/, '$1-$2') : d.length === 10 ? d.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3') : d.length === 11 && d[0] === '1' ? d.replace(/1(\d{3})(\d{3})(\d{4})/, '1 ($1) $2-$3') : d; };
 const nameFor = n => { const d = digits(n); return d ? (contacts().find(c => digits(c.num) === d) || {}).name : ''; };
+const numFor = name => (contacts().find(c => c.name.toLowerCase() === String(name).toLowerCase()) || {}).num || '';
+const recents = () => store.get('apps.recents', null) || [{ num: '555-0142', t: Date.now() - 72e5, type: 'in', dur: 184 }, { num: '555-0163', t: Date.now() - 9e7, type: 'missed', dur: 0 }];
+const addRecent = c => { store.set('apps.recents', [c, ...recents()].slice(0, 40)); document.dispatchEvent(new CustomEvent('erroros:calls')); };
+const favs = () => store.get('apps.favs', null) || ['555-0100', '555-0142'];
+const isBot = name => /^erroros( assistant)?$/i.test(String(name));
+const Calls = () => window.ErrorOSCalls;
 
 /* =============================== PHONE =============================== */
 A.phone = app((el, ctx) => {
-  let tab = store.get('apps.phoneTab', 'keypad'), num = '', ac = null, calling = null, kp = null;
-  const recents = () => store.get('apps.recents', null) || [{ num: '555-0142', t: Date.now() - 72e5, type: 'in', dur: 184 }, { num: '555-0163', t: Date.now() - 9e7, type: 'missed', dur: 0 }];
+  let tab = store.get('apps.phoneTab', 'keypad'), num = '', ac = null, kp = null;
   const tone = k => { // the dual tones a keypad really makes
     const i = '123456789*0#'.indexOf(k); if (i < 0) return;
     try {
@@ -93,11 +102,11 @@ A.phone = app((el, ctx) => {
   const tabs = h('nav', { class: 'ap-tabs', role: 'tablist' }), pane = h('div', { class: 'ap-scroll ph-pane' });
   const r = mk(el, 'phone', ctx, tabs, pane);
   r.tabIndex = -1;
-  const TABS = [['recents', 'Recents', 'clock'], ['contacts', 'Contacts', 'user'], ['keypad', 'Keypad', 'grid']];
+  const TABS = [['favs', 'Favourites', 'star'], ['recents', 'Recents', 'clock'], ['contacts', 'Contacts', 'user'], ['keypad', 'Keypad', 'grid']];
   function show(t, arg) {
     tab = t; store.set('apps.phoneTab', t); kp = null;
     tabs.replaceChildren(...TABS.map(([id, label, icon]) => h('button', { class: 'ap-tab' + (id === t ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(id === t), html: I[icon], onclick: () => show(id) }, h('span', {}, label))));
-    pane.replaceChildren(({ recents: recentsView, contacts: contactsView, keypad: keypadView })[t](arg));
+    pane.replaceChildren(({ favs: favsView, recents: recentsView, contacts: contactsView, keypad: keypadView })[t](arg));
   }
   const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
   function keypadView() {
@@ -113,7 +122,7 @@ A.phone = app((el, ctx) => {
     const press = k => { num = (num + k).slice(0, 20); tone(k); upd(); };
     const keys = KEYS.map(([k, sub]) => {
       let lp = null;
-      const b = h('button', { class: 'ph-key', type: 'button', 'aria-label': k === '0' ? '0, hold for +' : k, onclick: () => { if (lp === 'done') { lp = null; return; } press(k); } }, h('b', {}, k), h('small', {}, sub || ' '));
+      const b = h('button', { class: 'ph-key', type: 'button', 'aria-label': k === '0' ? '0, hold for +' : k, onclick: () => { if (lp === 'done') { lp = null; return; } press(k); } }, h('b', {}, k), h('small', {}, sub || ' '));
       if (k === '0') {
         b.addEventListener('pointerdown', () => { lp = setTimeout(() => { lp = 'done'; press('+'); }, 550); });
         b.addEventListener('pointerup', () => { if (lp !== 'done') clearTimeout(lp); });
@@ -127,37 +136,47 @@ A.phone = app((el, ctx) => {
       h('div', { class: 'ph-row' }, h('span'), h('button', { class: 'ph-callbtn', type: 'button', 'aria-label': 'Call', html: I.call, onclick: go }), del));
   }
   r.addEventListener('keydown', e => {
-    if (!kp || calling || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (!kp || (Calls() && Calls().onScreen) || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (/^[\d*#]$/.test(e.key)) kp.press(e.key); else if (e.key === 'Backspace') kp.del(); else if (e.key === 'Enter') kp.go(); else return;
     e.preventDefault();
   });
   function dial(n) {
-    const name = nameFor(n) || fmtNum(n), t0 = Date.now(), time = h('div', { class: 'ph-timer' }, '00:00');
-    const tg = (icon, label) => h('button', { class: 'ph-tg', type: 'button', 'aria-pressed': 'false', html: I[icon], onclick: e => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.classList.toggle('on'))); } }, h('span', {}, label));
-    const end = () => {
-      clearInterval(calling.iv); calling.ov.remove(); calling = null;
-      const dur = Math.round((Date.now() - t0) / 1000);
-      store.set('apps.recents', [{ num: n, t: t0, type: 'out', dur }, ...recents()].slice(0, 40));
-      ctx.toast('Call ended · ' + mmss(dur)); show(tab);
-    };
-    const ov = h('div', { class: 'ph-call', role: 'dialog', 'aria-label': 'Calling ' + name },
-      avatar(name, 'xl'), h('div', { class: 'ph-cname' }, name), h('div', { class: 'ph-status' }, 'Calling…'), time,
-      h('div', { class: 'ph-tgs' }, tg('mute', 'Mute'), tg('grid', 'Keypad'), tg('spk', 'Speaker')),
-      h('button', { class: 'ph-callbtn end', type: 'button', 'aria-label': 'End call', html: I.call, onclick: end }),
-      h('p', { class: 'ap-note' }, 'A simulated call: nothing is dialled and nothing leaves your browser.'));
-    calling = { ov, iv: setInterval(() => { time.textContent = mmss((Date.now() - t0) / 1000); }, 500) };
-    r.append(ov);
+    if (Calls()) { Calls().dial(n); return; }
+    ctx.toast('Calling ' + (nameFor(n) || fmtNum(n)) + '…'); addRecent({ num: n, t: Date.now(), type: 'out', dur: 0 });
+  }
+  const simulate = () => { if (Calls()) Calls().simulateIncoming(); else ctx.toast('Calls are still loading. Try again in a moment.'); };
+  const moreMenu = e => {
+    const b = e.currentTarget.getBoundingClientRect();
+    api.Menu.open([
+      { label: 'Simulate incoming call', act: simulate },
+      { label: 'Incoming call in 10 s', act: () => { ctx.toast('A call will come in 10 seconds. Lock the phone or open another app.'); setTimeout(simulate, 1e4); } },
+      { label: 'Call the ErrorOS Assistant', act: () => dial(ASSIST.num) },
+      { label: 'Clear recents', act: () => { store.set('apps.recents', []); show('recents'); } },
+    ], b.left - 170, b.bottom + 4, { cls: ctx.phone ? 'phone-menu' : '' });
+  };
+  function favsView() {
+    const list = favs().filter((n, i, a) => a.indexOf(n) === i);
+    const box = h('div', { class: 'ap-page' }, head('Favourites', ib('more', 'More', moreMenu, 'ap-tint')));
+    if (!list.length) { box.append(empty('No favourites yet. Tap the star next to a contact.')); return box; }
+    box.append(h('div', { class: 'ap-list' }, list.map(n => {
+      const nm = nameFor(n) || fmtNum(n);
+      return h('button', { class: 'ap-row', type: 'button', 'aria-label': 'Call ' + nm, onclick: () => dial(n) },
+        avatar(nm), h('span', { class: 'ap-main' }, h('b', {}, nm), h('small', { html: I.call }, digits(n) === '5550100' ? 'Assistant · answers by voice' : 'mobile')),
+        h('span', { class: 'ap-meta ph-info', html: I.info }));
+    })));
+    return box;
   }
   function recentsView() {
     const list = recents();
-    const box = h('div', { class: 'ap-page' }, head('Recents', list.length ? bt('Clear', () => { store.set('apps.recents', []); show('recents'); }, 'ap-link') : null));
-    if (!list.length) { box.append(empty('No recent calls.')); return box; }
-    box.append(h('div', { class: 'ap-list' }, list.map(c => {
-      const nm = nameFor(c.num), kind = { in: 'Incoming', out: 'Outgoing', missed: 'Missed' }[c.type];
+    const box = h('div', { class: 'ap-page' }, head('Recents', list.length ? bt('Clear', () => { store.set('apps.recents', []); show('recents'); }, 'ap-link') : null, ib('more', 'More', moreMenu, 'ap-tint')));
+    if (!list.length) box.append(empty('No recent calls.'));
+    else box.append(h('div', { class: 'ap-list' }, list.map(c => {
+      const nm = nameFor(c.num), kind = { in: 'Incoming', out: 'Outgoing', missed: c.declined ? 'Declined' : 'Missed' }[c.type];
       return h('button', { class: 'ap-row' + (c.type === 'missed' ? ' missed' : ''), type: 'button', 'aria-label': `${kind} call, ${nm || c.num}. Call back`, onclick: () => dial(c.num) },
-        avatar(nm || c.num), h('span', { class: 'ap-main' }, h('b', {}, nm || c.num), h('small', { html: (c.type === 'in' ? I.inc : c.type === 'out' ? I.out : '') }, kind + (c.dur ? ' · ' + mmss(c.dur) : ''))),
+        avatar(nm || c.num), h('span', { class: 'ap-main' }, h('b', {}, nm || c.num), h('small', { html: (c.type === 'in' ? I.inc : c.type === 'out' ? I.out : '') }, kind + (c.vm ? ' · Voicemail' : '') + (c.dur ? ' · ' + mmss(c.dur) : ''))),
         h('span', { class: 'ap-meta' }, when(c.t)));
     })));
+    box.append(h('div', { class: 'ph-sim' }, bt('Simulate incoming call', simulate, 'ap-primary'), h('p', { class: 'ap-note' }, 'Calls are simulated: nothing is dialled and nothing leaves your browser.')));
     return box;
   }
   function contactsView(prefill) {
@@ -166,22 +185,31 @@ A.phone = app((el, ctx) => {
     const form = h('form', { class: 'ap-form', hidden: !prefill, onsubmit: e => {
       e.preventDefault();
       if (!nm.value.trim() || !digits(no.value)) { ctx.toast('Add a name and a number'); return; }
-      store.set('apps.contacts', [...contacts(), { name: nm.value.trim(), num: no.value.trim() }]); ctx.toast('Contact saved'); show('contacts');
+      store.set('apps.contacts', [...contacts().filter(c => !c.pinned), { name: nm.value.trim(), num: no.value.trim() }]); ctx.toast('Contact saved'); show('contacts');
     } }, nm, no, h('div', { class: 'ap-actions' }, bt('Cancel', () => { form.hidden = true; }), h('button', { class: 'btn ap-primary' }, 'Save')));
     const box = h('div', { class: 'ap-page' }, head('Contacts', ib('plus', 'New contact', () => { form.hidden = false; nm.focus({ preventScroll: true }); }, 'ap-tint')), form);
-    const cs = contacts().sort((a, b) => a.name.localeCompare(b.name));
-    box.append(h('div', { class: 'ap-list' }, cs.map(c => h('div', { class: 'ap-row', oncontextmenu: e => {
+    const cs = contacts().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || a.name.localeCompare(b.name));
+    const star = c => {
+      const on = favs().includes(c.num);
+      return ib(on ? 'starf' : 'star', (on ? 'Remove ' : 'Add ') + c.name + (on ? ' from favourites' : ' to favourites'), () => {
+        store.set('apps.favs', on ? favs().filter(n => n !== c.num) : [...favs(), c.num]); show('contacts');
+      }, 'ph-star' + (on ? ' on' : ''));
+    };
+    box.append(h('div', { class: 'ap-list' }, cs.map(c => h('div', { class: 'ap-row' + (c.pinned ? ' ph-pinned' : ''), oncontextmenu: e => {
       e.preventDefault();
-      if (confirm(`Delete ${c.name}?`)) { store.set('apps.contacts', contacts().filter(x => x.name !== c.name || x.num !== c.num)); show('contacts'); }
-    } }, avatar(c.name), h('span', { class: 'ap-main' }, h('b', {}, c.name), h('small', {}, c.num)),
-      ib('msg', 'Message ' + c.name, () => ctx.open('messages', c.name)), ib('call', 'Call ' + c.name, () => dial(c.num), 'ap-tint')))),
+      if (c.pinned) { ctx.toast('The assistant is pinned and can’t be deleted'); return; }
+      if (confirm(`Delete ${c.name}?`)) { store.set('apps.contacts', contacts().filter(x => !x.pinned && (x.name !== c.name || x.num !== c.num))); show('contacts'); }
+    } }, avatar(c.name), h('span', { class: 'ap-main' }, h('b', {}, c.name), h('small', {}, c.pinned ? c.num + ' · Pinned · answers by voice' : c.num)),
+      star(c), ib('msg', 'Message ' + c.name, () => ctx.open('messages', c.pinned ? 'ErrorOS' : c.name)), ib('call', 'Call ' + c.name, () => dial(c.num), 'ap-tint')))),
       h('p', { class: 'ap-note' }, 'Sample contacts are fictional. Right-click or long-press a contact to delete it.'));
     if (prefill) setTimeout(() => nm.focus({ preventScroll: true }), 30);
     return box;
   }
   show(TABS.some(t => t[0] === tab) ? tab : 'keypad');
-  if (ctx.arg) { num = digits(ctx.arg); show('keypad'); }
-  gone(r, () => { if (calling) clearInterval(calling.iv); if (ac) ac.close(); });
+  if (ctx.arg === ':recents') show('recents'); else if (ctx.arg) { num = digits(ctx.arg); show('keypad'); }
+  const refresh = () => { if (r.isConnected && (tab === 'recents' || tab === 'favs')) show(tab); };
+  document.addEventListener('erroros:calls', refresh);
+  gone(r, () => { document.removeEventListener('erroros:calls', refresh); if (ac) ac.close(); });
 });
 
 /* ============================== MESSAGES ============================== */
@@ -231,7 +259,10 @@ A.messages = app((el, ctx) => {
     const input = h('input', { class: 'field ms-input', placeholder: 'Message', 'aria-label': 'Message', autocomplete: 'off', enterkeyhint: 'send' });
     box = h('div', { class: 'ap-scroll ms-thread', 'aria-live': 'polite' });
     const top = h('div', { class: 'ap-head ms-head' }, ib('back', 'Back', closeThread, 'ap-backbtn'),
-      cur ? h('span', { class: 'ms-who' }, avatar(cur.name), h('b', {}, cur.name)) : h('label', { class: 'ms-to' }, 'To:', to, h('datalist', { id: dl }, contacts().map(c => h('option', { value: c.name })))));
+      cur ? h('span', { class: 'ms-who' }, avatar(cur.name), h('b', {}, cur.name)) : null,
+      cur && isBot(cur.name) ? bt('Call me back', () => { if (!Calls()) return; Calls().callMeBack(); }, 'ms-callme') : null,
+      cur && (isBot(cur.name) || numFor(cur.name)) ? ib('call', 'Call ' + cur.name, () => Calls() && Calls().dial(isBot(cur.name) ? ASSIST.num : numFor(cur.name)), 'ap-tint ms-call') : null,
+      cur ? null : h('label', { class: 'ms-to' }, 'To:', to, h('datalist', { id: dl }, contacts().map(c => h('option', { value: c.name })))));
     detail.replaceChildren(top, box, h('form', { class: 'ms-compose', onsubmit: e => {
       e.preventDefault(); const text = input.value.trim(); if (!text) return;
       if (!cur) { const n = to.value.trim(); if (!n) { to.focus({ preventScroll: true }); return; } openThread(n); } else input.value = '';
@@ -252,7 +283,10 @@ A.messages = app((el, ctx) => {
   }
   function post(text) {
     const th = cur; th.msgs.push({ me: true, text: text.slice(0, 2000), t: Date.now() }); save(); draw(); drawList();
-    const reply = th.name === 'ErrorOS' ? botReply(text) : FRIENDLY[(Math.random() * FRIENDLY.length) | 0];
+    const bot = isBot(th.name), callMe = bot && /\bcall me\b/i.test(text);
+    const reply = callMe ? 'Sure! Calling you now 📞' : bot ? botReply(text) : FRIENDLY[(Math.random() * FRIENDLY.length) | 0];
+    if (callMe && Calls()) setTimeout(() => Calls().callMeBack(true), 2600);
+    else if (!bot && Calls()) Calls().maybeCallBack(th.name, numFor(th.name));
     setTimeout(() => { if (cur === th && box) { box.append(h('div', { class: 'ms-b them typing', 'aria-label': th.name + ' is typing' }, h('i'), h('i'), h('i'))); box.scrollTop = box.scrollHeight; } }, 450);
     setTimeout(() => {
       if (!r.isConnected) return;
@@ -262,6 +296,9 @@ A.messages = app((el, ctx) => {
   }
   closeThread();
   if (ctx.arg) openThread(String(ctx.arg));
+  // a quick reply sent from an incoming-call screen lands in the store: pick it up
+  const reload = () => { if (!r.isConnected) return; const name = cur && cur.name; threads = store.get('apps.threads', null) || threads; cur = name ? threads.find(t => t.name === name) || null : null; if (cur) draw(); drawList(); };
+  document.addEventListener('erroros:threads', reload); gone(r, () => document.removeEventListener('erroros:threads', reload));
 });
 
 /* =============================== CAMERA =============================== */
@@ -533,6 +570,7 @@ A.weather = app((el, ctx) => {
   }
   function render(d) {
     const c = d.current, H = d.hourly, D = d.daily, now = Math.max(0, H.time.findIndex(t => t >= c.time.slice(0, 13)));
+    store.set('apps.wxLast', { place: place.name, temp: Math.round(c.temperature_2m) + '°', cond: (WX[c.weather_code] || ['—'])[0], hi: Math.round(D.temperature_2m_max[0]) + '°', lo: Math.round(D.temperature_2m_min[0]) + '°', t: Date.now() });
     const k = wxKind(c.weather_code, c.is_day); r.dataset.sky = !c.is_day ? 'night' : { sun: 'clear', part: 'clear', moon: 'night', storm: 'rain', snow: 'snow', rain: 'rain' }[k] || 'cloud';
     const lo = Math.min(...D.temperature_2m_min), hi = Math.max(...D.temperature_2m_max), span = hi - lo || 1, deg = v => Math.round(v) + '°';
     const hours = H.time.slice(now, now + 24).map((t, i) => { const j = now + i, p = H.precipitation_probability[j];
@@ -812,4 +850,21 @@ A.maps = app((el, ctx) => {
   const online = () => r.isConnected && show(at);
   addEventListener('online', online); gone(r, () => removeEventListener('online', online));
 });
+
+/* ---------- shared with calls.js (the call engine), which this file loads ---------- */
+const kit = fn => (...a) => { api = api || window.ErrorOS; h = api.h; store = api.store; return fn(...a); };
+window.ErrorOSPhoneKit = {
+  ASSIST, contacts: kit(contacts), nameFor: kit(nameFor), numFor: kit(numFor), fmtNum, digits, isBot, recents: kit(recents), addRecent: kit(addRecent),
+  avatar: kit(avatar), botReply, mmss,
+  sendMessage: kit((name, text) => { // append one of my messages to a thread (quick replies from the call screen)
+    const th = store.get('apps.threads', null) || THREADS0();
+    let t = th.find(x => x.name.toLowerCase() === name.toLowerCase()); if (!t) { t = { name, msgs: [] }; th.unshift(t); }
+    t.msgs.push({ me: true, text, t: Date.now() }); store.set('apps.threads', th);
+    document.dispatchEvent(new CustomEvent('erroros:threads'));
+  }),
+};
+if (!document.querySelector('script[src^="calls.js"]')) {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'calls.css'; document.head.append(l);
+  const sc = document.createElement('script'); sc.src = 'calls.js'; sc.defer = true; document.head.append(sc);
+}
 })();

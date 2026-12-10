@@ -59,7 +59,7 @@
 
   /* Material ripple: a circle grows from the finger and fades on release */
   const RIPPLE = ['.qtile', '.p-notif', '.p23-nfoot button', '.pn-clear', '.p23-qsfoot button', '.p-appbar button', '.p-appview .btn', '.p-appview .era-pick',
-    '.p-appview .switch', '.p23-ovact button', '.rc-clear', '.p-lock-act', '.p-search', '.p-glance'].map(s => '#phonestage.p2023 ' + s).join(', ') + ', body.phone-p2023 .menu-item';
+    '.p-appview .switch', '.p23-ovact button', '.rc-clear', '.p-lock-act', '.p-search', '.p-glance', '.p23-setrow', '.p23-setsearch', '.p23-tabs button', '.p23-sh .ab-back'].map(s => '#phonestage.p2023 ' + s).join(', ') + ', body.phone-p2023 .menu-item';
   function ripple(e) {
     if (!document.body.classList.contains('phone-' + ID) || e.button > 0) return;
     const t = e.target.closest && e.target.closest(RIPPLE);
@@ -133,6 +133,13 @@
       const fab = $('.ap-fab');
       if (fab && !fab.querySelector('.p23-fabtxt')) fab.append(api.h('span', { class: 'p23-fabtxt' }, app === 'mail' ? 'Compose' : 'Start chat'));
     }
+    /* Settings: a search bar and the Wallpaper & style entry above the rest */
+    if (app === 'settings' && !$('.p23-setstyle')) {
+      const set = $('.settings');
+      if (set) set.prepend(api.h('div', { class: 'p23-setstyle' },
+        api.h('button', { type: 'button', class: 'p23-setsearch', onclick: () => api.toast('Search Settings') }, api.h('span', { html: IC.search1 }), api.h('span', {}, 'Search Settings')),
+        api.h('button', { type: 'button', class: 'p23-setrow', onclick: e => openStyle(api, e.currentTarget) }, api.h('span', { class: 'p23-setic', html: IC.brush }), api.h('span', {}, api.h('b', {}, 'Wallpaper & style'), api.h('small', {}, 'Colours, themed icons, dark theme')))));
+    }
     /* Clock: the five destinations live in a bottom navigation bar */
     if (app === 'clock' && !$('.p23-bnav')) {
       const tabs = [['Alarm', '<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.4 1.6M4 5.5 7 3M20 5.5 17 3"/>'], ['Clock', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'], ['Timer', '<path d="M9.5 3h5M12 3v2.5"/><circle cx="12" cy="13.5" r="7.2"/><path d="M12 13.5V10"/>'], ['Stopwatch', '<circle cx="12" cy="13.5" r="7.2"/><path d="M12 13.5l2.6-2.6M10 3h4M18.4 6.4l1.4-1.4"/>'], ['Bedtime', '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.5 6.5 0 0 0 9.7 9.7z"/>']];
@@ -176,7 +183,10 @@
         n.style.transition = 'transform .22s cubic-bezier(.3,0,.8,.15), opacity .22s';
         n.style.transform = `translateX(${Math.sign(dx) * n.offsetWidth * 1.1}px)`; n.style.opacity = 0;
         setTimeout(() => {
+          /* the cards below slide up into the gap instead of jumping */
+          const sibs = [...screen.querySelectorAll('.p-notif')].filter(o => (o.querySelector('b') || {}).textContent !== title), y = sibs.map(o => o.getBoundingClientRect().top);
           screen.querySelectorAll('.p-notif').forEach(o => { if ((o.querySelector('b') || {}).textContent === title) o.remove(); });
+          sibs.forEach((o, i) => { const d = y[i] - o.getBoundingClientRect().top; if (!d) return; o.style.transition = 'none'; o.style.transform = `translateY(${d}px)`; void o.offsetWidth; o.style.transition = 'transform .35s cubic-bezier(.05,.7,.1,1)'; o.style.transform = ''; });
           screen.querySelectorAll('.p-shade .p-notifs').forEach(box => { const c = box.querySelector('.pn-clear'); if (c && !box.querySelector('.p-notif')) c.textContent = 'No notifications'; });
         }, 230);
       } else {
@@ -202,7 +212,7 @@
       const app = screen.querySelector('.p-appview:not(.closing):not(.p23-thumb)');
       const mv = ev => {
         dx = Math.max(0, (ev.clientX - x0) * side); const d = Math.min(dx, 90);
-        ind.style.setProperty('--d', d + 'px'); ind.classList.toggle('armed', dx > 60);
+        ind.style.setProperty('--d', d + 'px'); if ((dx > 60) !== ind.classList.contains('armed')) { ind.classList.toggle('armed', dx > 60); if (dx > 60) fx(null, 'select'); }
         /* predictive back: the app shrinks a little and leans away from the edge */
         if (app && dx > 4) { app.style.animation = 'none'; app.style.transition = 'none'; app.style.borderRadius = '28px'; app.style.overflow = 'hidden';
           app.style.transformOrigin = side > 0 ? '100% 50%' : '0 50%'; app.style.transform = `translateX(${side * d * .08}px) scale(${(1 - d / 1400).toFixed(3)})`; }
@@ -334,7 +344,7 @@
       clearTimeout(t);
       t = setTimeout(() => {
         fired = true;
-        if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) { /* no haptics */ }
+        fx(null, 'medium');
         if (ic) {
           const id = ic.dataset.app, r = ic.getBoundingClientRect();
           ic.classList.add('p23-lift');
@@ -343,7 +353,7 @@
           const drop = () => ic.classList.remove('p23-lift');
           new MutationObserver((_, o) => { if (!m.isConnected) { drop(); o.disconnect(); } }).observe(document.body, { childList: true });
         } else {
-          Menu.open([{ label: 'Wallpaper & style', icon: IC.brush, act: () => Phone.open('settings') }, { label: 'Widgets', icon: IC.widgets, act: () => api.toast('Touch and hold a widget to place it') }, { label: 'Home settings', icon: IC.gear, act: () => Phone.open('settings') }],
+          Menu.open([{ label: 'Wallpaper & style', icon: IC.brush, act: () => openStyle(api) }, { label: 'Widgets', icon: IC.widgets, act: () => api.toast('Touch and hold a widget to place it') }, { label: 'Home settings', icon: IC.gear, act: () => Phone.open('settings') }],
             Math.min(e.clientX, innerWidth - 230), e.clientY + 8, { cls: 'phone-menu p23-pop' });
         }
       }, 450);
@@ -353,6 +363,329 @@
     home.addEventListener('pointerup', cancel); home.addEventListener('pointercancel', cancel); home.addEventListener('pointerleave', cancel);
     home.addEventListener('click', e => { if (fired) { fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     home.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  /* =====================================================================
+     MATERIAL YOU: colour from the wallpaper. Every system colour is a token (--md-*); a scheme is
+     built from one seed colour as five tonal palettes, in OKLab so tones stay even across hues.
+     ===================================================================== */
+  const YOU = (() => {
+    const lin = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    const gam = c => 255 * (c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055);
+    function toLch(r, g, b) {
+      r = lin(r); g = lin(g); b = lin(b);
+      const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+      const L = .2104542553 * l + .793617785 * m - .0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s;
+      return [L, Math.hypot(A, B), (Math.atan2(B, A) * 180 / Math.PI + 360) % 360];
+    }
+    function rgbOf(L, C, H) {
+      const a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
+      const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+      return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+    }
+    /* tone 0-100 (perceptual lightness, as in the real tonal palettes) -> hex, chroma pulled in until it fits sRGB */
+    function tone(T, C, H) {
+      const Y = T > 8 ? ((T + 16) / 116) ** 3 : T / 903.3, L = Math.cbrt(Y);
+      let lo = 0, hi = C, rgb = rgbOf(L, C, H);
+      const ok = v => v.every(x => x >= -1e-4 && x <= 1.0001);
+      if (!ok(rgb)) { for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (ok(rgbOf(L, mid, H))) lo = mid; else hi = mid; } rgb = rgbOf(L, lo, H); }
+      return '#' + rgb.map(x => Math.round(Math.max(0, Math.min(255, gam(Math.max(0, x))))).toString(16).padStart(2, '0')).join('');
+    }
+    const hexLch = hex => { const n = parseInt(hex.slice(1), 16); return toLch(n >> 16, n >> 8 & 255, n & 255); };
+    const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
+    /* the "tonal spot" recipe: primary keeps the seed hue, secondary is muted, tertiary turns 60 degrees */
+    function scheme(H, dark) {
+      const P = t => tone(t, .13, H), S = t => tone(t, .042, H), Tt = t => tone(t, .075, (H + 60) % 360), N = t => tone(t, .011, H), NV = t => tone(t, .02, H);
+      const k = dark
+        ? { primary: P(80), 'on-primary': P(20), 'primary-container': P(30), 'on-primary-container': P(90), 'secondary-container': S(30), 'on-secondary-container': S(90),
+          'tertiary-container': Tt(30), 'on-tertiary-container': Tt(90), surface: N(6), scl: N(10), sc: N(12), sch: N(17), schh: N(22), 'on-surface': N(90), 'on-surface-v': NV(80),
+          outline: NV(60), 'outline-v': NV(30), 'qs-on': P(80), 'on-qs-on': P(20), 'themed-bg': P(25), 'themed-fg': P(85), clock: P(85) }
+        : { primary: P(40), 'on-primary': '#ffffff', 'primary-container': P(90), 'on-primary-container': P(10), 'secondary-container': S(90), 'on-secondary-container': S(10),
+          'tertiary-container': Tt(90), 'on-tertiary-container': Tt(10), surface: N(98), scl: N(96), sc: N(94), sch: N(92), schh: N(90), 'on-surface': N(10), 'on-surface-v': NV(30),
+          outline: NV(50), 'outline-v': NV(80), 'qs-on': P(80), 'on-qs-on': P(10), 'themed-bg': P(90), 'themed-fg': P(30), clock: P(48) };
+      const css = Object.keys(k).map(n => `--md-${n}: ${k[n]};`);
+      css.push(`--p23-state: ${rgba(k['on-surface'], .08)};`, `--p23-glass: ${rgba(dark ? N(12) : N(99), .9)};`, `--p23-pill: ${rgba(dark ? N(17) : tone(92, .03, H), .94)};`,
+        `--p23-act: ${rgba(dark ? N(17) : N(94), .9)};`, `--p23-bg: ${dark ? N(6) : tone(95, .03, H)};`, `--p-accent: ${k.primary};`);
+      return { k, css: css.join(' '), swatch: [tone(dark ? 80 : 72, .13, H), tone(dark ? 80 : 72, .045, H), tone(dark ? 80 : 72, .075, (H + 60) % 360)] };
+    }
+    /* swatches like the real picker: primary on top, secondary and tertiary below */
+    const swatchBg = H => { const s = scheme(H, false).swatch; return `conic-gradient(from 90deg, ${s[2]} 0 90deg, ${s[1]} 90deg 180deg, ${s[0]} 180deg 360deg)`; };
+
+    /* the wallpaper's own colours: sample it small, bin by hue, rank by population x colourfulness */
+    function seedsOf(src, fallback) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const W = 36, Hh = 72, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+            const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, Hh);
+            const d = x.getImageData(0, 0, W, Hh).data, bins = Array.from({ length: 24 }, () => ({ w: 0, sx: 0, sy: 0 }));
+            let lum = 0;
+            for (let i = 0; i < d.length; i += 4) {
+              const [L, C, H] = toLch(d[i], d[i + 1], d[i + 2]);
+              lum += L;
+              if (C < .035) continue;
+              const b = bins[Math.floor(H / 15) % 24], w = Math.min(C, .16);
+              b.w += w; b.sx += Math.cos(H * Math.PI / 180) * w; b.sy += Math.sin(H * Math.PI / 180) * w;
+            }
+            const ranked = bins.filter(b => b.w > 0).map(b => ({ w: b.w, h: (Math.atan2(b.sy, b.sx) * 180 / Math.PI + 360) % 360 })).sort((a, b) => b.w - a.w);
+            const out = [];
+            ranked.forEach(b => { if (out.length < 4 && out.every(h => Math.min(Math.abs(h - b.h), 360 - Math.abs(h - b.h)) > 38)) out.push(Math.round(b.h)); });
+            out.dark = lum / (W * Hh) < .55;
+            if (!out.length) return res(fallback);
+            /* a one-colour wallpaper still offers four choices: its hue and close neighbours */
+            for (let k = 0; out.length < 4; k++) out.push(Math.round(out[0] + [30, -30, 60, -60][k] + 360) % 360);
+            res(out);
+          } catch (_) { res(fallback); }
+        };
+        img.onerror = () => res(fallback);
+        img.src = src;
+      });
+    }
+    return { scheme, swatchBg, seedsOf, tone, hexLch };
+  })();
+
+  /* original wallpapers, drawn here as small SVGs (412 x 916, the screen's shape) */
+  const wsvg = body => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 916" preserveAspectRatio="xMidYMid slice">${body}</svg>`);
+  const lgr = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const WALLS = [
+    { id: 'bloom', name: 'Bloom', src: new URL('eras/p2023-wall.webp', document.baseURI).href, seeds: [292, 30, 250, 340] },
+    { id: 'dune', name: 'Dune', seeds: [45, 25, 70, 10], src: wsvg(`<defs>${lgr('a', '#fff1dc', '#ffc89e')}</defs><rect width="412" height="916" fill="url(#a)"/><circle cx="300" cy="250" r="86" fill="#fff8ec"/>
+      <path d="M0 520c90-60 170-40 250 0s130 30 162 10v386H0z" fill="#f6ab78"/><path d="M0 620c80-30 160 10 240 40s120 0 172-30v286H0z" fill="#ec8a5a"/>
+      <path d="M0 730c110-50 190 0 270 30s100 0 142-20v176H0z" fill="#cf6a45"/><path d="M0 830c120-40 230 10 412-10v96H0z" fill="#a84e36"/>`) },
+    { id: 'lagoon', name: 'Lagoon', seeds: [190, 170, 215, 150], src: wsvg(`<defs>${lgr('a', '#dff8f4', '#93dcd6')}</defs><rect width="412" height="916" fill="url(#a)"/>
+      <circle cx="40" cy="300" r="190" fill="#62c3c1" opacity=".55"/><circle cx="380" cy="560" r="230" fill="#2a9ea3" opacity=".55"/><circle cx="120" cy="820" r="170" fill="#167b86" opacity=".7"/>
+      <circle cx="300" cy="170" r="60" fill="#f3fffd" opacity=".85"/><circle cx="250" cy="760" r="40" fill="#e9fffb" opacity=".6"/>`) },
+    { id: 'fern', name: 'Fern', seeds: [135, 110, 160, 90], src: wsvg(`<defs>${lgr('a', '#eef6e2', '#cfe6bd')}</defs><rect width="412" height="916" fill="url(#a)"/>
+      <g transform="translate(206 610)"><ellipse rx="60" ry="190" fill="#8cc06c" transform="rotate(-38) translate(0 -150)"/><ellipse rx="60" ry="200" fill="#5f9e4c" transform="rotate(22) translate(0 -160)"/>
+      <ellipse rx="54" ry="170" fill="#3f7d3e" transform="rotate(-8) translate(0 -120)"/><ellipse rx="70" ry="200" fill="#a9d48a" opacity=".8" transform="rotate(70) translate(0 -140)"/><ellipse rx="70" ry="200" fill="#2f6a3a" opacity=".9" transform="rotate(-80) translate(0 -150)"/></g>`) },
+    { id: 'dusk', name: 'Dusk', dark: true, seeds: [265, 300, 230, 40], src: wsvg(`<defs>${lgr('a', '#2a3170', '#0e1233')}</defs><rect width="412" height="916" fill="url(#a)"/>
+      <circle cx="290" cy="230" r="70" fill="#ffe2a3"/><circle cx="318" cy="210" r="62" fill="#26306c"/>
+      <g fill="#fff" opacity=".8"><circle cx="60" cy="120" r="2"/><circle cx="150" cy="200" r="1.5"/><circle cx="90" cy="330" r="1.8"/><circle cx="220" cy="90" r="1.4"/><circle cx="360" cy="400" r="1.6"/><circle cx="40" cy="460" r="1.3"/></g>
+      <path d="M0 640c100-70 200-60 300-10s80 20 112 10v276H0z" fill="#3b4796"/><path d="M0 740c110-40 230-20 412-60v236H0z" fill="#2a3478"/><path d="M0 830c140-30 260 0 412-20v106H0z" fill="#1a215a"/>`) },
+    { id: 'coral', name: 'Coral', seeds: [355, 20, 330, 45], src: wsvg(`<defs>${lgr('a', '#ffeef0', '#ffd3db')}</defs><rect width="412" height="916" fill="url(#a)"/>
+      <path d="M-40 420c80-120 240-60 260 40s-80 200-200 180-120-140-60-220z" fill="#ff98aa"/><path d="M200 560c90-90 260-30 250 90s-140 190-230 140-110-150-20-230z" fill="#e8577a"/>
+      <circle cx="320" cy="250" r="90" fill="#ffc0a8"/><circle cx="90" cy="820" r="120" fill="#c93f63" opacity=".85"/>`) },
+    { id: 'sky', name: 'Sky', seeds: [255, 230, 280, 200], src: wsvg(`<defs>${lgr('a', '#e6efff', '#b6cdfb')}</defs><rect width="412" height="916" fill="url(#a)"/>
+      <g fill="#fff"><rect x="40" y="200" width="200" height="56" rx="28"/><rect x="90" y="170" width="110" height="60" rx="30"/><rect x="230" y="330" width="150" height="44" rx="22"/></g>
+      <path d="M0 600c120-90 250-70 412-10v326H0z" fill="#8eaef0"/><path d="M0 700c140-50 260-10 412-50v266H0z" fill="#5b7fd6"/><path d="M0 810c150-40 280 0 412-20v126H0z" fill="#3c5bb4"/>`) },
+  ];
+  const BASIC = [255, 195, 145, 95, 55, 25, 350, 300];
+  const styleState = api => Object.assign({ wall: 'bloom', src: 'wall', idx: 0, basic: 0, themed: false, dark: false }, api.store.get('p23style', {}));
+  const wallSeeds = {};
+  const wallOf = id => WALLS.find(w => w.id === id) || WALLS[0];
+  async function seedsFor(w) { if (!wallSeeds[w.id]) wallSeeds[w.id] = await YOU.seedsOf(w.src, w.seeds); return wallSeeds[w.id]; }
+  function hueOf(st) { return st.src === 'basic' ? BASIC[st.basic] : (wallSeeds[st.wall] || wallOf(st.wall).seeds)[st.idx] ?? wallOf(st.wall).seeds[0]; }
+
+  /* write the scheme as one small style sheet: the whole system UI re-themes from it */
+  function applyStyle(api, st) {
+    const stage = stageOn(); if (!stage) return;
+    const sch = YOU.scheme(hueOf(st), st.dark), w = wallOf(st.wall);
+    let el = document.getElementById('p23-you');
+    if (!el) { el = document.createElement('style'); el.id = 'p23-you'; document.head.append(el); }
+    el.textContent = `html body.phone-p2023 { ${sch.css}${w.id === 'bloom' ? '' : ` --p23-wall: url("${w.src}");`} }`;
+    stage.classList.toggle('p23-dark', !!st.dark);
+    /* a dark picture gets light status icons, clock and labels, like the real launcher */
+    const ws = wallSeeds[w.id];
+    stage.classList.toggle('p23-darkwall', ws && 'dark' in ws ? ws.dark : !!w.dark);
+    stage.classList.toggle('p23-themed', !!st.themed);
+    if (st.themed) themeIcons(api, stage);
+  }
+  /* themed icons: a tonal circle with the app's one-colour glyph, laid over the full-colour tile */
+  function themeIcons(api, stage) {
+    stage.querySelectorAll('.p-app-ic[data-app] .ic').forEach(ic => {
+      if (ic.querySelector(':scope > .p23-th')) return;
+      const id = ic.closest('[data-app]').dataset.app;
+      if (api.GLYPH[id]) ic.insertAdjacentHTML('beforeend', `<i class="p23-th" aria-hidden="true">${api.GLYPH[id]}</i>`);
+    });
+  }
+  let themeMo = null;
+  function watchIcons(api, screen) {
+    if (themeMo) themeMo.disconnect();
+    let q = 0;
+    themeMo = new MutationObserver(() => { const s = stageOn(); if (!s || !s.classList.contains('p23-themed') || q) return; q = requestAnimationFrame(() => { q = 0; themeIcons(api, s); }); });
+    themeMo.observe(screen, { childList: true, subtree: true });
+  }
+
+  /* change wallpaper: the old picture fades away over the new one; a wash of the new colour spreads from the finger */
+  function setWall(screen, src) {
+    const wall = screen.querySelector('.p-wall'); if (!wall) return;
+    const old = getComputedStyle(wall).backgroundImage;
+    const x = document.createElement('div'); x.className = 'p23-wallx'; x.style.backgroundImage = old;
+    wall.after(x); requestAnimationFrame(() => requestAnimationFrame(() => x.classList.add('out')));
+    setTimeout(() => x.remove(), 700);
+  }
+  function wash(screen, from, color) {
+    if (document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = screen.getBoundingClientRect(), f = from ? from.getBoundingClientRect() : { left: r.left + r.width / 2, top: r.top + r.height / 2, width: 0, height: 0 };
+    const x = f.left + f.width / 2 - r.left, y = f.top + f.height / 2 - r.top, R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    const w = document.createElement('div'); w.className = 'p23-wash';
+    Object.assign(w.style, { left: x - R + 'px', top: y - R + 'px', width: R * 2 + 'px', height: R * 2 + 'px', background: color });
+    screen.append(w); setTimeout(() => w.remove(), 760);
+  }
+
+  /* Wallpaper & style: previews, wallpapers, wallpaper colours / basic colours, themed icons, dark theme */
+  async function openStyle(api, from) {
+    const { h, Phone } = api;
+    const stage = stageOn(); if (!stage) return;
+    const screen = stage.querySelector('.screen');
+    let v = screen.querySelector('.p-appview[data-app="settings"]:not(.closing):not(.p23-thumb)');
+    if (!v) { Phone.open('settings'); v = screen.querySelector('.p-appview[data-app="settings"]:not(.closing):not(.p23-thumb)'); }
+    if (!v) return;
+    const prevPanel = v.querySelector('.p23-style'); if (prevPanel) prevPanel.remove();
+    const st = styleState(api);
+    const save = () => api.store.set('p23style', st);
+    const sfx = n => { window.ErrorOSSfx && ErrorOSSfx.play(n); window.ErrorOSSfx && ErrorOSSfx.haptic('select'); };
+    const mini = kind => h('div', { class: 'p23-mini p23-mini-' + kind, 'aria-hidden': 'true' },
+      kind === 'lock'
+        ? [h('i', { class: 'm-st' }), h('b', { class: 'm-clock' }, h('span', {}, '07'), h('span', {}, '38')), h('i', { class: 'm-fp' })]
+        : [h('i', { class: 'm-st' }), h('i', { class: 'm-gl' }), h('span', { class: 'm-grid' }, [...Array(8)].map(() => h('i'))), h('i', { class: 'm-sr' })]);
+    const preview = h('div', { class: 'p23-prev' }, h('figure', {}, mini('lock'), h('figcaption', {}, 'Lock screen')), h('figure', {}, mini('home'), h('figcaption', {}, 'Home screen')));
+    const walls = h('div', { class: 'p23-walls', role: 'listbox', 'aria-label': 'Wallpapers' });
+    const sw = h('div', { class: 'p23-sw', role: 'listbox', 'aria-label': 'Colours' });
+    const tabs = h('div', { class: 'p23-tabs', role: 'tablist' });
+    let tab = st.src;
+    const reth = (fromEl) => { applyStyle(api, st); save(); wash(screen, fromEl, YOU.scheme(hueOf(st), st.dark).k['primary-container']); paint(); };
+    function paint() {
+      walls.replaceChildren(...WALLS.map(w => h('button', { type: 'button', class: 'p23-wt' + (w.id === st.wall ? ' on' : ''), role: 'option', 'aria-selected': String(w.id === st.wall), 'aria-label': w.name + ' wallpaper', style: { backgroundImage: `url("${w.src}")` },
+        onclick: async e => { if (st.wall === w.id) return; const b = e.currentTarget; sfx('tap'); st.wall = w.id; st.src = 'wall'; st.idx = 0; tab = 'wall'; await seedsFor(w); setWall(screen); reth(b); } })));
+      tabs.replaceChildren(...[['wall', 'Wallpaper colours'], ['basic', 'Basic colours']].map(([k, n]) => h('button', { type: 'button', role: 'tab', class: tab === k ? 'on' : '', 'aria-selected': String(tab === k), onclick: () => { tab = k; sfx('tap'); paint(); } }, n)));
+      const hues = tab === 'basic' ? BASIC : (wallSeeds[st.wall] || wallOf(st.wall).seeds);
+      sw.replaceChildren(...hues.map((H, i) => {
+        const on = st.src === tab && (tab === 'basic' ? st.basic === i : st.idx === i);
+        return h('button', { type: 'button', class: 'p23-swb' + (on ? ' on' : ''), role: 'option', 'aria-selected': String(on), 'aria-label': `Colour option ${i + 1}`, style: { '--sw': YOU.swatchBg(H) },
+          onclick: e => { if (on) return; sfx('tap'); st.src = tab; if (tab === 'basic') st.basic = i; else st.idx = i; reth(e.currentTarget); } });
+      }));
+      preview.style.setProperty('--pw', `url("${wallOf(st.wall).src}")`);
+    }
+    const toggle = (key, label, sub) => {
+      const box = h('input', { type: 'checkbox', checked: !!st[key], 'aria-label': label, onchange: e => { st[key] = e.target.checked; sfx('tap'); reth(e.target); } });
+      return h('label', { class: 'p23-trow' }, h('span', {}, h('b', {}, label), sub ? h('small', {}, sub) : null), box);
+    };
+    await seedsFor(wallOf(st.wall));
+    /* sample the other wallpapers while idle, so a tap re-themes at once */
+    (window.requestIdleCallback || setTimeout)(() => WALLS.forEach(w => seedsFor(w)));
+    const close = () => { panel.classList.add('out'); setTimeout(() => panel.remove(), 260); };
+    const panel = h('section', { class: 'p23-style', 'aria-label': 'Wallpaper & style' },
+      h('header', { class: 'p23-sh' }, h('button', { type: 'button', class: 'ab-back', 'aria-label': 'Back', html: IC.arrow, onclick: close }), h('h1', {}, 'Wallpaper & style')),
+      h('div', { class: 'p23-sbody' }, preview,
+        h('h2', {}, 'Wallpaper'), walls,
+        h('h2', {}, 'Colour'), tabs, sw,
+        h('div', { class: 'p23-tlist' }, toggle('themed', 'Themed icons', 'App icons follow your colours'), toggle('dark', 'Dark theme', 'Easier on the eyes at night'))));
+    panel._close = close;
+    paint();
+    v.append(panel);
+  }
+
+  /* =====================================================================
+     LOCK SCREEN: the big clock morphs to a small one when notifications arrive (and back when they are
+     cleared), the fingerprint icon scans and unlocks, and the power key turns the screen off to the
+     always-on display.
+     ===================================================================== */
+  const motionOK = () => !(document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const fx = (snd, hap) => { if (!window.ErrorOSSfx) return; if (snd) ErrorOSSfx.play(snd); if (hap) ErrorOSSfx.haptic(hap); };
+  function lockClock(api, stage, screen) {
+    const lock = screen.querySelector('.p-lock'), clock = lock.querySelector('.p-lock-time'), list = lock.querySelector('.p-lock-notifs');
+    const want = () => !!list.querySelector('.p-notif:not(.p23-gone)');
+    lock.classList.toggle('p23-small', want());
+    const morph = () => {
+      const small = want();
+      if (small === lock.classList.contains('p23-small')) return;
+      const visible = !lock.classList.contains('gone') && stage.classList.contains('on-lock') && motionOK();
+      if (!visible) { lock.classList.toggle('p23-small', small); return; }
+      /* shared-element morph: a copy of the old clock flies to the new spot and fades while the new one grows out of the old spot */
+      const lr = lock.getBoundingClientRect(), a = clock.getBoundingClientRect();
+      const ghost = clock.cloneNode(true);
+      ghost.classList.add('p23-cghost');
+      Object.assign(ghost.style, { left: a.left - lr.left + 'px', top: a.top - lr.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+      lock.append(ghost);
+      lock.classList.toggle('p23-small', small);
+      const b = clock.getBoundingClientRect();
+      const sx = b.height / a.height, tx = b.left - a.left, ty = b.top - a.top;
+      clock.style.transition = 'none'; clock.style.transformOrigin = '0 0'; clock.style.opacity = '0';
+      clock.style.transform = `translate(${-tx}px, ${-ty}px) scale(${(1 / sx).toFixed(3)})`;
+      ghost.style.transformOrigin = '0 0';
+      void clock.offsetWidth;
+      const ease = 'cubic-bezier(.2, 0, 0, 1)';
+      clock.style.transition = `transform .55s ${ease}, opacity .3s linear .12s`; clock.style.transform = ''; clock.style.opacity = '';
+      ghost.style.transition = `transform .55s ${ease}, opacity .22s linear`; ghost.style.transform = `translate(${tx}px, ${ty}px) scale(${sx.toFixed(3)})`; ghost.style.opacity = '0';
+      setTimeout(() => { ghost.remove(); clock.style.transition = ''; clock.style.transformOrigin = ''; }, 600);
+    };
+    new MutationObserver(morph).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* a new notification lands on the lock screen (and in the shade) */
+  function pushNotif(api, screen, n) {
+    const { h, APPS, GLYPH } = api;
+    const make = onLock => {
+      const c = h('button', { class: 'p-notif p23-new', type: 'button', html: `<span class="pn-ic">${GLYPH[n.app] || ''}</span>`, style: { '--nc': APPS[n.app].c } },
+        h('span', { class: 'pn-body' }, h('span', { class: 'pn-head' }, h('small', { class: 'pn-app' }, APPS[n.app].name), h('small', { class: 'pn-when' }, 'now')), h('b', {}, n.title), h('span', { class: 'pn-text' }, n.text)));
+      c.onclick = () => { if (onLock) api.Phone.unlock(); api.Phone.open(n.app); };
+      swipeAway(c, screen);
+      return c;
+    };
+    const ll = screen.querySelector('.p-lock-notifs'), sl = screen.querySelector('.p-shade .p-notifs');
+    if (ll) ll.prepend(make(true));
+    if (sl) { const t = sl.querySelector('.pn-title'); t ? t.after(make(false)) : sl.prepend(make(false)); }
+    fx('notify', 'medium');
+    const aod = screen.querySelector('.p23-aod'); if (aod) aod._sync();
+  }
+
+  function fingerprint(api, stage, screen, btn, done) {
+    if (btn.classList.contains('p23-scan')) return;
+    btn.classList.add('p23-scan');
+    fx(null, 'light');
+    setTimeout(() => {
+      btn.classList.add('p23-ok'); fx('unlock', 'success');
+      setTimeout(() => { btn.classList.remove('p23-scan', 'p23-ok'); done(); }, motionOK() ? 180 : 0);
+    }, motionOK() ? 340 : 0);
+  }
+
+  /* always-on display: black, a thin clock, date, notification icons, the fingerprint target */
+  function aodOn(api, stage, screen) {
+    if (screen.querySelector('.p23-aod')) return;
+    const { h, Phone } = api;
+    Phone.relock();
+    const lock = screen.querySelector('.p-lock');
+    const clock = h('div', { class: 'aod-clock' }, h('span', { class: 'hh' }), h('span', { class: 'mm' }));
+    const ics = h('div', { class: 'aod-ics' });
+    const fp = h('button', { type: 'button', class: 'aod-fp', 'aria-label': 'Unlock with fingerprint', html: IC.finger });
+    const aod = h('div', { class: 'p23-aod', role: 'button', tabindex: '0', 'aria-label': 'Screen off. Tap to wake' }, clock, h('div', { class: 'aod-date' }, shortDate()), ics, fp);
+    const sync = () => {
+      const t = lock.querySelector('.p-lock-time');
+      clock.querySelector('.hh').textContent = (t.querySelector('.hh') || {}).textContent || '';
+      clock.querySelector('.mm').textContent = (t.querySelector('.mm') || {}).textContent || '';
+      const apps = [...new Set([...lock.querySelectorAll('.p-lock-notifs .p-notif:not(.p23-gone)')].map(n => n.style.getPropertyValue('--nc') && n.querySelector('.pn-ic').innerHTML))].filter(Boolean).slice(0, 4);
+      ics.replaceChildren(...apps.map(s => h('i', { html: s })));
+      aod.classList.toggle('has-n', apps.length > 0);
+    };
+    aod._sync = sync; sync();
+    const iv = setInterval(() => { if (!aod.isConnected) return clearInterval(iv); sync(); }, 15000);
+    const wake = unlockToo => {
+      if (aod.classList.contains('out')) return;
+      aod.classList.add('out'); clearInterval(iv);
+      stage.classList.remove('p23-off');
+      if (unlockToo) Phone.unlock(); else fx('tap', 'light');
+      setTimeout(() => aod.remove(), 420);
+    };
+    aod._wake = wake;
+    aod.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target.closest('.aod-fp')) { e.preventDefault(); fingerprint(api, stage, screen, fp, () => wake(true)); } }, true);
+    aod.addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.aod-fp')) wake(false); else if (e.detail === 0) fingerprint(api, stage, screen, fp, () => wake(true)); });
+    aod.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wake(false); } });
+    screen.append(aod);
+    stage.classList.add('p23-off');
+    fx('lock', 'heavy');
+    requestAnimationFrame(() => aod.focus({ preventScroll: true }));
+    /* a little later, a message comes in: the lock clock shrinks to make room */
+    clearTimeout(stage._p23msg);
+    stage._p23msg = setTimeout(() => {
+      if (!stageOn() || !stage.classList.contains('on-lock') || lock.querySelector('.p-lock-notifs .p-notif:not(.p23-gone)')) return;
+      pushNotif(api, screen, { app: 'messages', title: 'Sam', text: 'On my way, see you in 10!' });
+    }, 6000);
+  }
+  function powerKey(api, stage, screen) {
+    const aod = screen.querySelector('.p23-aod');
+    if (aod) aod._wake(false); else aodOn(api, stage, screen);
   }
 
   function phone(api) {
@@ -366,6 +699,12 @@
     $('.p-wifi', st).innerHTML = IC.wifi;
     $('.p-ic', st).prepend(h('span', { class: 'p23-dnd-ic', html: IC.dnd }));
     const car = $('.p-carrier span', st); if (car) car.textContent = 'ErrorOS';
+
+    /* Material You: the saved wallpaper and colours, then the wallpaper's own colours once it has been sampled */
+    const sty = styleState(api);
+    applyStyle(api, sty);
+    seedsFor(wallOf(sty.wall)).then(() => { if (stageOn() === stage) applyStyle(api, styleState(api)); });
+    watchIcons(api, screen);
 
     /* notifications: monochrome glyph in the app's colour circle */
     $$('.p-notif', screen).forEach(n => {
@@ -391,9 +730,20 @@
     lock.addEventListener('pointerdown', e => {
       if (e.button > 0 || e.target.closest('.p-lock-act')) return;
       if (!e.target.closest('.p-notif')) e.stopImmediatePropagation();
-      if (e.target.closest('.p-lock-hint')) e.preventDefault();
+      const fp = e.target.closest('.p-lock-hint');
+      if (fp) { e.preventDefault(); fingerprint(api, stage, screen, fp, () => Phone.unlock()); return; }
       lockDrag(api, stage, screen, e);
     }, true);
+    /* the fingerprint icon unlocks through its scan, never straight from the click (keyboard Enter scans too) */
+    lock.addEventListener('click', e => {
+      const fp = e.target.closest('.p-lock-hint'); if (!fp) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (e.detail === 0) fingerprint(api, stage, screen, fp, () => Phone.unlock());
+    }, true);
+    lockClock(api, stage, screen);
+    /* the power key on the frame: screen off (always-on display) and back on */
+    const pw = $('.device .sb-power', stage);
+    if (pw) { pw.title = 'Power'; pw.onclick = () => powerKey(api, stage, screen); }
 
     /* home: at-a-glance weather, search pill with the ErrorOS mark, mic and image search */
     const home = $('.p-home', screen);
@@ -437,7 +787,12 @@
         $('.t-ic', t).innerHTML = d[1];
         t.setAttribute('aria-label', d[0]);
         tileState(t);
-        t.addEventListener('click', () => { tileState(t); if (t.dataset.k === 'moon') stage.classList.toggle('p23-dnd', t.classList.contains('on')); });
+        t.addEventListener('click', e => { if (t._held) { t._held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+        t.addEventListener('click', () => { tileState(t); fx('tap', 'light'); if (t.dataset.k === 'moon') stage.classList.toggle('p23-dnd', t.classList.contains('on')); });
+        /* touch and hold a tile: its settings page */
+        let ht = 0;
+        t.addEventListener('pointerdown', () => { clearTimeout(ht); ht = setTimeout(() => { t._held = true; fx(null, 'medium'); Phone.toggleShade(false); Phone.open('settings'); }, 500); });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => t.addEventListener(ev, () => clearTimeout(ht)));
       });
       $('.t-ic', bright).innerHTML = IC.sun;
       const range = $('input', bright);
@@ -448,7 +803,7 @@
         h('button', { class: 'p23-edit', type: 'button', 'aria-label': 'Edit tiles', html: IC.edit, onclick: () => api.toast('Hold and drag to rearrange tiles') }),
         h('span', { class: 'p23-dots', 'aria-hidden': 'true' }, h('i', { class: 'on' }), h('i')),
         h('button', { class: 'p23-pw', type: 'button', 'aria-label': 'Power menu', html: IC.power,
-          onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.Menu.open([{ label: 'Power off', act: () => Phone.relock() }, { label: 'Restart', act: () => api.start(ID) }], r.right - 176, r.bottom + 6, { cls: 'phone-menu' }); } }),
+          onclick: e => { const r = e.currentTarget.getBoundingClientRect(); api.Menu.open([{ label: 'Power off', act: () => Phone.relock() }, { label: 'Restart', act: () => api.start(ID) }, { label: 'Lockdown', act: () => { Phone.toggleShade(false); aodOn(api, stage, screen); } }], r.right - 176, r.bottom + 6, { cls: 'phone-menu' }); } }),
         gear);
       bright.after(foot, handle);
       handle.setAttribute('role', 'button'); handle.setAttribute('aria-label', 'Expand quick settings'); handle.tabIndex = 0;
@@ -488,7 +843,11 @@
       document.addEventListener('deskera:phone-app', e => { if (stageOn()) dressApp(window.ErrorOS || api, e.detail); });
       setInterval(() => { if (stageOn()) document.querySelectorAll('#phonestage.p2023 .p23-ld').forEach(el => { el.textContent = shortDate(); }); }, 20000);
       /* The second pull: "control centre" on this phone is the fully expanded quick settings */
-      const P = api.Phone, orig = P.toggleCC;
+      const P = api.Phone, orig = P.toggleCC, origBack = P.back;
+      /* back closes the Wallpaper & style page first */
+      const stylePanel = () => document.querySelector('#phonestage.p2023 .p23-style:not(.out)');
+      P.back = function () { const sp = stylePanel(); if (sp) return sp._close(); return origBack.apply(this, arguments); };
+      document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const sp = stylePanel(); if (sp) { e.stopImmediatePropagation(); sp._close(); } }, true);
       P.toggleCC = function (show) {
         const sh = document.querySelector('#phonestage.p2023 .p-shade');
         if (!sh) return orig.apply(this, arguments);
@@ -499,4 +858,16 @@
   }
 
   (window.DeskEraHooks = window.DeskEraHooks || {})[ID] = { phone };
+  /* hardware keys + volume panel (shared by the Robot eras): eras/droid-keys.js, loaded once */
+  {
+    const hk = window.DeskEraHooks[ID], inner = hk.phone;
+    hk.phone = function (api, era) {
+      inner.call(this, api, era);
+      const go = () => window.ErrorOSDroidKeys && window.ErrorOSDroidKeys.install(api);
+      if (window.ErrorOSDroidKeys) return go();
+      let s = document.getElementById('droid-keys-js');
+      if (!s) { s = document.createElement('script'); s.id = 'droid-keys-js'; s.src = 'eras/droid-keys.js'; document.body.append(s); }
+      s.addEventListener('load', go, { once: true });
+    };
+  }
 })();

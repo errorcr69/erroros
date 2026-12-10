@@ -592,3 +592,35 @@ html.perf-lite .phonestage.p2009 .p-search { background: rgba(150,158,164,.55); 
 /* ======================= 2.1 Settings: the top list had no icons, just title + summary ======================= */
 .phonestage.p2009 .p9-cats .p9-row-ic { display: none; }
 .phonestage.p2009 .p9-cats .p9-row { padding-left: 15px; }
+
+/* ---------- frame keys, screen off, and the volume panel (eras/droid-keys.js) ---------- */
+.phonestage.p2009 .side-btns { display: block; position: absolute; inset: 0; pointer-events: none; }
+.phonestage.p2009 .side-btns i { position: absolute; display: block; pointer-events: auto; cursor: pointer; transition: transform .1s; }
+.phonestage.p2009 .side-btns .sb-action { display: none; }
+.phonestage.p2009 .dk-off { position: absolute; inset: 0; z-index: 120; background: #000; animation: dkOff .25s linear; outline: none; cursor: pointer; }
+.phonestage.p2009 .dk-off.out { opacity: 0; transition: opacity .25s linear; }
+@keyframes dkOff { from { opacity: 0; } }
+.phonestage.p2009 .dvol { position: absolute; z-index: 95; opacity: 0; transition: opacity .18s linear, transform .18s ease-out; touch-action: none; }
+.phonestage.p2009 .dvol.in { opacity: 1; transform: none; }
+.phonestage.p2009 .dvol.out { opacity: 0; transition: opacity .25s linear; }
+.phonestage.p2009 .dvol .dv-row { display: flex; align-items: center; gap: 14px; }
+.phonestage.p2009 .dvol .dv-ic svg { width: 24px; height: 24px; display: block; }
+.phonestage.p2009 .dvol .dv-track { position: relative; flex: 1; height: 30px; cursor: pointer; outline: none; }
+.phonestage.p2009 .dvol .dv-track::before, .phonestage.p2009 .dvol .dv-fill { content: ""; position: absolute; left: 0; right: 0; top: 50%; }
+.phonestage.p2009 .dvol .dv-fill { transform-origin: 0 50%; transform: scaleX(var(--v, .6)); transition: transform .12s; }
+.phonestage.p2009 .dvol .dv-thumb { position: absolute; inset: 0; transform: translateX(calc((var(--v, .6) - 1) * 100%)); transition: transform .12s; pointer-events: none; }
+.phonestage.p2009 .dvol.drag .dv-fill, .phonestage.p2009 .dvol.drag .dv-thumb { transition: none; }
+.phonestage.p2009 .dvol .dv-thumb::after { content: ""; position: absolute; top: 50%; right: 0; }
+@media (max-width: 700px), (max-height: 640px) { .phonestage.p2009 .side-btns { display: none; } }
+/* 2009: a dark rounded toast in the middle, "Ringer volume" and a yellow progress bar */
+.phonestage.p2009 .side-btns .sb-vol-up, .phonestage.p2009 .side-btns .sb-vol-down { left: -5px; width: 5px; height: 30px; background: linear-gradient(90deg, #111, #5b5e63 50%, #2a2c30); }
+.phonestage.p2009 .side-btns .sb-vol-up { top: 150px; border-radius: 3px 0 0 0; } .phonestage.p2009 .side-btns .sb-vol-down { top: 181px; border-radius: 0 0 0 3px; }
+.phonestage.p2009 .side-btns .sb-power { top: -5px; right: 60px; width: 34px; height: 5px; border-radius: 3px 3px 0 0; background: linear-gradient(#5b5e63, #1a1b1e); }
+.phonestage.p2009 .side-btns i.press { transform: translateX(1.5px); } .phonestage.p2009 .side-btns .sb-power:active { transform: translateY(1.5px); }
+.phonestage.p2009 .dvol { left: 9%; right: 9%; top: 34%; padding: 12px 16px 16px; border: 1px solid #5a5a5a; border-radius: 7px; background: rgba(32, 32, 32, .94); color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .6); transform: scale(.96); font: 400 16px/1.3 "Droid Sans", Roboto, Arial, sans-serif; }
+.phonestage.p2009 .dvol .dv-title { display: block; margin-bottom: 10px; }
+.phonestage.p2009 .dvol .dv-ic { color: #e8e8e8; }
+.phonestage.p2009 .dvol .dv-track { height: 22px; }
+.phonestage.p2009 .dvol .dv-track::before { height: 12px; margin-top: -6px; border-radius: 3px; background: linear-gradient(#444, #6e6e6e); box-shadow: inset 0 1px 2px rgba(0,0,0,.7); }
+.phonestage.p2009 .dvol .dv-fill { height: 12px; margin-top: -6px; border-radius: 3px; background: linear-gradient(#ffe88c, #ffc219 45%, #f29d00 55%, #ffcf3f); }
+.phonestage.p2009 .dvol .dv-thumb { display: none; }

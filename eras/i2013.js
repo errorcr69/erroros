@@ -659,3 +659,5 @@
 
   (window.DeskEraHooks = window.DeskEraHooks || {})[ID] = { phone };
 })();
+/* the shared iOS feel pack (ioswow.js) run after this era has dressed the phone */
+(H => { const o = H['i2013'], f = o && o.phone; if (!f || f.__iw) return; o.phone = function (api, e) { const r = f.apply(this, arguments); try { if (window.ErrorOSiOS) window.ErrorOSiOS.attach(api, e || api.era); } catch (err) { console.warn('iOS pack failed', err); } return r; }; o.phone.__iw = true; })(window.DeskEraHooks || {});

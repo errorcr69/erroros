@@ -1,0 +1,127 @@
+/* ErrorOS mac-wow.css: styles for mac-wow.js (era m2020). Transform and opacity animations only. */
+:root { --mw-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, sans-serif; }
+
+/* ---------- genie ---------- */
+body.era-m2020.mw-genieon .window.mw-gn { animation: none !important; opacity: 0 !important; transition: none !important; }
+.mw-genie { position: fixed; z-index: 960; pointer-events: none; contain: layout style; }
+.mw-genie .mw-slice { position: absolute; left: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+.mw-genie .window { box-shadow: none !important; }
+.mw-genie .window * { filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; transition: none !important; will-change: auto !important; }
+body.era-m2020 #dock-pins .m20-mini.mw-wait { opacity: 0; transition: none; }
+body.era-m2020 #dock-pins .m20-mini.mw-land .pin-ic, body.era-m2020 #dock-pins .m20-mini.mw-land .m20-mini-win { animation: mwLand .36s cubic-bezier(.2,.9,.25,1.2); }
+@keyframes mwLand { from { transform: scale(.82); } }
+
+/* ---------- spaces ---------- */
+body.era-m2020 .window.mw-away:not(.mw-sliding) { visibility: hidden !important; pointer-events: none !important; }
+.mw-hud { position: absolute; left: 50%; top: 42%; z-index: 990; padding: 14px 26px; border-radius: 14px; background: rgba(40,40,46,.78); color: #fff; font: 600 17px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(.92); transition: opacity .18s, transform .24s cubic-bezier(.2,.9,.25,1); }
+.mw-hud.in { opacity: 1; transform: translate(-50%, -50%); }
+
+/* ---------- Mission Control ---------- */
+.mw-mc-dim { position: absolute; inset: 0; z-index: 1; background: rgba(16,18,30,.5); animation: mwFade .3s ease-out; pointer-events: auto; }
+.mw-mc-dim.out, .mw-mc-top.out { animation: mwFadeOut .26s ease-in forwards; pointer-events: none; }
+@keyframes mwFade { from { opacity: 0; } }
+@keyframes mwFadeOut { to { opacity: 0; } }
+body.era-m2020.mw-mc .windows { z-index: 2; }
+body.era-m2020.mw-mc .window { cursor: default; will-change: transform; }
+body.era-m2020.mw-mc .window > * { pointer-events: none; }
+body.era-m2020.mw-mc .window::before { content: ""; position: absolute; inset: 0; z-index: 20; border-radius: var(--mw-font); box-shadow: inset 0 0 0 0 #2f7bf5; transition: box-shadow .12s; pointer-events: none; }
+body.era-m2020.mw-mc .window:hover::before { box-shadow: inset 0 0 0 7px #2f7bf5; }
+body.era-m2020.mw-mc .window.mw-mc-drag { z-index: 99999 !important; }
+body.era-m2020.mw-mc .menubar { opacity: 0; pointer-events: none; transition: opacity .2s; }
+.mw-mc-top { position: absolute; inset: 0; z-index: 958; pointer-events: none; animation: mwFade .3s ease-out; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif; }
+.mw-mc-bar { position: absolute; left: 0; right: 0; top: 0; height: 132px; display: flex; justify-content: center; align-items: flex-start; gap: 22px; padding: 14px 70px 0; pointer-events: auto; background: linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0)); animation: mwBarIn .36s cubic-bezier(.2,.9,.25,1); }
+@keyframes mwBarIn { from { transform: translateY(-40px); opacity: 0; } }
+.mw-space { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: #fff; cursor: default; font: 500 12px/1 var(--mw-font); }
+.mw-desk-mini { position: relative; width: 168px; height: 105px; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.35); transition: transform .2s cubic-bezier(.2,.9,.25,1), box-shadow .15s; }
+.mw-desk-mini i { position: absolute; border-radius: 2px; background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.mw-space.on .mw-desk-mini { box-shadow: 0 0 0 3px #fff, 0 6px 18px rgba(0,0,0,.35); }
+.mw-space:hover .mw-desk-mini { transform: scale(1.04); }
+.mw-space.drop .mw-desk-mini, .mw-space-add.drop { transform: scale(1.1); box-shadow: 0 0 0 3px #2f7bf5, 0 6px 18px rgba(0,0,0,.35); }
+.mw-space-name { text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.mw-space-x { position: absolute; left: -8px; top: -8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(60,60,66,.92); box-shadow: 0 0 0 1px rgba(255,255,255,.35); opacity: 0; transform: scale(.6); transition: opacity .12s, transform .16s; }
+.mw-space-x svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.mw-space:hover .mw-space-x, .mw-space:focus-visible .mw-space-x { opacity: 1; transform: none; }
+.mw-space-add { position: absolute; right: 18px; top: 22px; width: 64px; height: 88px; border: 0; border-radius: 8px; display: grid; place-items: center; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); cursor: default; transition: transform .2s cubic-bezier(.2,.9,.25,1), background .15s; }
+.mw-space-add:hover { background: rgba(255,255,255,.28); }
+.mw-space-add svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.mw-mc-label { position: absolute; display: flex; align-items: center; gap: 7px; padding: 4px 11px 4px 5px; border-radius: 8px; background: rgba(30,30,36,.7); color: #fff; font: 500 13px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; transform: translateX(-50%); animation: mwFade .3s .12s both; }
+.mw-mc-label svg { flex: none; width: 20px; height: 20px; border-radius: 5px; }
+.mw-mc-empty { padding: 10px 18px; transform: translate(-50%, -50%); background: rgba(30,30,36,.55); }
+
+/* ---------- hot corners and Show Desktop ---------- */
+.mw-corner { position: absolute; z-index: 990; width: 120px; height: 120px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255,255,255,.55), rgba(255,255,255,0)); animation: mwCorner .55s ease-out forwards; }
+.mw-corner-tl { left: -60px; top: -60px; } .mw-corner-tr { right: -60px; top: -60px; } .mw-corner-bl { left: -60px; bottom: -60px; } .mw-corner-br { right: -60px; bottom: -60px; }
+@keyframes mwCorner { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+
+/* ---------- Quick Look ---------- */
+.mw-ql { position: absolute; left: 50%; top: 50%; z-index: 975; width: min(640px, 92vw); height: min(470px, 74vh); margin: calc(min(470px, 74vh) / -2) 0 0 calc(min(640px, 92vw) / -2); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: #f6f6f6; box-shadow: 0 0 0 .5px rgba(0,0,0,.25), 0 22px 70px rgba(0,0,0,.45); font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif; color: #1d1d1f; }
+.mw-ql-bar { flex: none; height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: #ececec; border-bottom: 1px solid rgba(0,0,0,.1); }
+.mw-ql-x { width: 22px; height: 22px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.08); }
+.mw-ql-x:hover { background: rgba(0,0,0,.15); }
+.mw-ql-x svg { width: 11px; height: 11px; fill: none; stroke: #333; stroke-width: 1.6; stroke-linecap: round; }
+.mw-ql-name { flex: 1; min-width: 0; text-align: center; font: 600 13px/1 var(--mw-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mw-ql-open { height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 1px 1px rgba(0,0,0,.08); font: 500 12px/24px var(--mw-font); color: #1d1d1f; white-space: nowrap; }
+.mw-ql-open:active { background: #e8e8e8; }
+.mw-ql-view { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 26px; overflow: auto; background: #fff; }
+.mw-ql-view pre { align-self: stretch; flex: 1; margin: 0; padding: 22px 28px; font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; color: #1d1d1f; }
+.mw-ql-view img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.mw-ql-big svg { width: 150px; height: 150px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.18)); }
+.mw-ql-meta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #6e6e73; }
+.mw-ql-meta b { font-size: 22px; color: #1d1d1f; }
+
+/* ---------- Dock: Mission Control tile, drag to rearrange, drag off to remove ---------- */
+body.era-m2020 .m20i.mw-mc-ic { background: linear-gradient(180deg, #5d7cf4, #2b3fb8); }
+body.mw-dockdrag #taskbar .pin { --mag: 1 !important; }
+body.era-m2020 #dock-pins .pin.mw-dragging .pin-ic { opacity: 0; }
+body.era-m2020 #dock-pins .pin.mw-dragging .pin-label { display: none; }
+body.era-m2020 #dock-pins .pin.mw-dragging.mw-out { width: 0; margin: 0; padding: 0; overflow: hidden; transition: width .2s cubic-bezier(.2,.9,.25,1); }
+.mw-dock-ghost { position: fixed; left: 0; top: 0; z-index: 1500; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
+.mw-dock-ghost > * { width: 100%; height: 100%; }
+.mw-dock-ghost::after { content: "Remove"; position: absolute; left: 50%; top: -30px; padding: 3px 10px; border-radius: 6px; background: rgba(36,36,40,.86); color: #fff; font: 500 13px/18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif; white-space: nowrap; opacity: 0; transform: translateX(-50%) translateY(4px); transition: opacity .12s, transform .12s; }
+.mw-dock-ghost.remove::after { opacity: 1; transform: translateX(-50%); }
+.mw-dock-ghost.remove > * { opacity: .75; }
+.mw-poof { position: fixed; z-index: 1600; width: 0; height: 0; pointer-events: none; }
+.mw-poof i { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e7e9ee 55%, rgba(200,204,214,0) 72%); animation: mwPoof .6s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes mwPoof { 0% { transform: translate(0, 0) scale(.3); opacity: 1; } 60% { opacity: .9; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.5); opacity: 0; } }
+
+/* ---------- lock screen / login window ---------- */
+.mw-lock { position: fixed; inset: 0; z-index: 3000; overflow: hidden; background: #3b2f5c; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif; animation: mwFade .4s ease-out; }
+.mw-lock-bg { position: absolute; inset: 0; transform: scale(1.08); filter: blur(26px) saturate(1.2); }
+.mw-lock-bg > .wallpaper { position: absolute; inset: 0; }
+html.perf-lite .mw-lock-bg { filter: none; }
+.mw-lock-tint { position: absolute; inset: 0; background: rgba(10,10,20,.22); }
+html.perf-lite .mw-lock-tint { background: rgba(10,10,20,.45); }
+.mw-lock-ui { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; }
+.mw-lock-clock { margin-top: 8vh; display: flex; flex-direction: column; align-items: center; gap: 2px; text-shadow: 0 1px 12px rgba(0,0,0,.18); }
+.mw-lock-date { font: 600 20px/1.2 var(--mw-font); opacity: .9; }
+.mw-lock-time { font: 700 96px/1 var(--mw-font); letter-spacing: -2px; }
+.mw-login .mw-lock-clock { opacity: 0; }
+.mw-lock-user { margin-top: auto; margin-bottom: 14vh; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.mw-avatar { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #b8c4d6, #6c7a92); box-shadow: 0 6px 22px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.3); }
+.mw-avatar span { font: 600 42px/1 var(--mw-font); color: #fff; }
+.mw-lock-name { font: 600 17px/1.2 var(--mw-font); text-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.mw-pass { position: relative; width: 190px; height: 28px; }
+.mw-pass input { width: 100%; height: 100%; box-sizing: border-box; padding: 0 32px 0 12px; border: 0; border-radius: 14px; outline: 0; background: rgba(255,255,255,.28); color: #fff; font: 13px/28px var(--mw-font); caret-color: #fff; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.35); }
+.mw-pass input::placeholder { color: rgba(255,255,255,.72); }
+.mw-pass input:focus { box-shadow: inset 0 0 0 .5px rgba(255,255,255,.5), 0 0 0 3px rgba(255,255,255,.18); }
+.mw-go { position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.3); opacity: 0; transform: scale(.6); transition: opacity .15s, transform .18s cubic-bezier(.2,.9,.25,1.3); }
+.mw-pass.has .mw-go { opacity: 1; transform: none; }
+.mw-go svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mw-pass.shake { animation: mwShake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes mwShake { 0%, 100% { transform: none; } 12%, 52% { transform: translateX(-13px); } 32%, 72% { transform: translateX(13px); } 88% { transform: translateX(-5px); } }
+.mw-hint { margin: 2px 0 0; font: 12px/1.3 var(--mw-font); opacity: .7; text-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.mw-lock-foot { position: absolute; left: 0; right: 0; bottom: 5vh; display: flex; justify-content: center; gap: 40px; }
+.mw-lock-foot button { display: flex; flex-direction: column; align-items: center; gap: 7px; border: 0; background: none; color: #fff; font: 12px/1 var(--mw-font); text-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.mw-lock-foot i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.2); transition: background .15s; }
+.mw-lock-foot button:hover i { background: rgba(255,255,255,.34); }
+.mw-lock-foot svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mw-lock.out { animation: mwUnlock .5s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
+@keyframes mwUnlock { to { opacity: 0; transform: scale(1.06); } }
+.mw-lock.asleep::after { content: ""; position: absolute; inset: 0; z-index: 5; background: #000; animation: mwFade .5s ease-out; }
+@media (max-width: 700px) { .mw-lock-time { font-size: 72px; } .mw-lock-user { margin-bottom: 20vh; } .mw-mc-bar { gap: 10px; padding: 10px 70px 0 10px; overflow-x: auto; } .mw-desk-mini { width: 110px; height: 70px; } }
+
+/* motion off: everything appears in place */
+body.no-motion .mw-mc-dim, body.no-motion .mw-mc-top, body.no-motion .mw-mc-bar, body.no-motion .mw-mc-label, body.no-motion .mw-lock, body.no-motion .mw-pass.shake, body.no-motion .mw-corner { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .mw-mc-dim, .mw-mc-top, .mw-mc-bar, .mw-mc-label, .mw-lock, .mw-pass.shake, .mw-corner { animation: none !important; } }
+/* a phone-width Dock has no room for the extra tile; three-finger swipe up opens Mission Control there */
+@media (max-width: 700px) { body.era-m2020 #dock-pins .mw-mcpin { display: none; } }
