@@ -83,6 +83,8 @@ const ERAS = [
   { id: 'i2025', kind: 'phone', os: 'i', name: 'Slab · Island Glass', year: '2025', blurb: 'A living island up top and liquid glass everywhere.', nav: 'indicator', lock: 'swipe', bar: 'transparent', light: true, island: true },
   { id: 'i2027', kind: 'phone', os: 'i', name: 'Slab · Concept', year: '2027', blurb: 'Our own idea of what comes next: holographic glass and a floating dock.', nav: 'indicator', lock: 'swipe', bar: 'transparent', island: true, concept: true },
 ];
+/* Your own OSes (studio.js): era objects with a base era and overrides */
+if (window.ErrorOSStudio) ERAS.push(...window.ErrorOSStudio.eras(ERAS));
 const eraById = id => ERAS.find(e => e.id === id) || ERAS[4];
 
 /* ---------- icons (original artwork) ---------- */
@@ -637,17 +639,20 @@ function appClock(el) {
 }
 
 function eraThumb(e) {
+  if (e.custom && window.ErrorOSStudio) return window.ErrorOSStudio.thumb(e);
   return h('div', { class: `thumb t-${e.id}${e.kind === 'phone' ? ' phone-thumb' : ''}` }, h('b'), h('i'));
 }
 function appSettings(el, ctx) {
   const cur = store.get('era', '2021');
-  const row = kind => h('div', { class: 'era-row' }, ERAS.filter(e => e.kind === kind).map(e =>
+  const row = kind => h('div', { class: 'era-row' }, ERAS.filter(e => e.kind === kind && !e.custom).map(e =>
     h('button', { class: 'era-pick' + (e.id === cur ? ' on' : ''), onclick: () => start(e.id) }, eraThumb(e), h('strong', {}, e.name), h('div', { class: 'muted' }, e.year))));
+  // "Your own OS" (studio.js) sits inside the eras section of the running kind, so every era's Settings layout shows it
+  const own = kind => window.ErrorOSStudio && eraById(cur).kind === kind ? window.ErrorOSStudio.settingsSection(cur) : null;
   const motion = h('input', { type: 'checkbox', checked: !store.get('noMotion', false), onchange: e => { store.set('noMotion', !e.target.checked); document.body.classList.toggle('no-motion', !e.target.checked); } });
   const sparks = h('input', { type: 'checkbox', checked: store.get('sparks', true), onchange: e => store.set('sparks', e.target.checked) });
   el.append(h('div', { class: 'settings' },
-    h('section', {}, h('h3', {}, 'Desktop eras'), row('desk')),
-    h('section', {}, h('h3', {}, 'Phone eras'), row('phone')),
+    h('section', {}, h('h3', {}, 'Desktop eras'), row('desk'), own('desk')),
+    h('section', {}, h('h3', {}, 'Phone eras'), row('phone'), own('phone')),
     h('section', {}, h('h3', {}, 'You'),
       h('label', { class: 'switch' }, 'Your name ', h('input', { class: 'field', value: store.get('userName', 'User'), maxlength: 24, 'aria-label': 'Your name', onchange: e => { store.set('userName', e.target.value.trim() || 'User'); toast('Name saved'); } }))),
     h('section', {}, h('h3', {}, 'Effects'),
@@ -1276,7 +1281,7 @@ const Phone = (() => {
     stage.replaceChildren(
       h('div', { class: 'stage-glow' }),
       h('aside', { class: 'stage-side' }, h('h2', {}, e.name), h('p', {}, e.year + ' — ' + e.blurb),
-        h('div', { class: 'row' }, ERAS.filter(x => x.kind === 'phone').map(x => h('button', { class: x.id === e.id ? 'on' : '', type: 'button', onclick: () => start(x.id) }, x.year + ' ' + x.name.split(' · ')[1]))),
+        h('div', { class: 'row' }, ERAS.filter(x => x.kind === 'phone' && !x.custom).map(x => h('button', { class: x.id === e.id ? 'on' : '', type: 'button', onclick: () => start(x.id) }, x.year + ' ' + x.name.split(' · ')[1]))),
         h('p', { style: { marginTop: '14px', fontSize: '13px' } }, h('button', { type: 'button', onclick: showPicker }, '← All eras'))),
       h('div', { class: 'dev-shadow' }),
       device);
@@ -2032,6 +2037,7 @@ const Phone = (() => {
    ===================================================================== */
 function showPicker() {
   Desk.closeAll();
+  if (window.ErrorOSStudio) window.ErrorOSStudio.clear();
   $('#desktop').hidden = true; $('#phonestage').hidden = true; $('#picker').hidden = false;
   document.body.className = 'era-2021' + (store.get('noMotion', false) ? ' no-motion' : '');
   splitTitle();
@@ -2062,12 +2068,15 @@ function runHook(e, kind) {
 }
 let startTok = 0;
 function start(id) {
-  const e = eraById(id), tok = ++startTok;
-  store.set('era', e.id);
+  const S = window.ErrorOSStudio;
+  if (S) S.clear();
+  const e0 = eraById(id), e = S && e0.custom ? S.resolve(e0) : e0, tok = ++startTok; // a custom OS runs as its base era plus overrides
+  store.set('era', e0.id);
   Desk.closeAll(); Desk.closeFlyouts(); Menu.closeAll();
   $('#picker').hidden = true; $('#shutdown').hidden = true;
   document.body.className = (e.kind === 'desk' ? 'era-' + e.id + (e.mac ? ' mac' : '') : 'mode-phone phone-' + e.id + (e.os === 'i' ? ' phone-ios' : ' phone-droid')) + (store.get('noMotion', false) ? ' no-motion' : '');
   document.documentElement.dataset.era = e.id;
+  if (S && e.custom) S.apply(e);
   const boot = $('#boot');
   const go = () => {
     if (tok !== startTok) return;
@@ -2080,12 +2089,14 @@ function start(id) {
       Phone.build(e); runHook(e, 'phone');
     }
     if (window.ErrorOSIcons) window.ErrorOSIcons.apply(e);
+    if (S && e.custom) S.after(e);
   };
   const ready = loadEra(e.id);
   if (reduced()) { ready.then(go); return; }
   $('#desktop').hidden = true; $('#phonestage').hidden = true;
   boot.hidden = false; boot.classList.add('on'); $('.boot-text', boot).textContent = `Starting ${e.name} · ${e.year}`;
   runHook(e, 'boot');
+  if (S && e.custom) S.boot(e);
   Promise.all([ready, new Promise(r => setTimeout(r, e.kind === 'desk' ? 1400 : 900))]).then(go);
 }
 function toast(msg) {
@@ -2122,10 +2133,11 @@ function toast(msg) {
 const API = { h, $, $$, svg, ICON, GLYPH, UI, APPS, APP_ORDER, ERAS, DESK_CFG, PHONE_CFG, NOTIFS, store, FS, pad, reduced, lite, Desk, Phone, Menu, sortedApps,
   toast: m => toast(m), start: id => start(id), showPicker: () => showPicker(), get era() { return eraById(store.get('era', '2021')); } };
 window.ErrorOS = window.DeskEra = API;
+if (window.ErrorOSStudio) window.ErrorOSStudio.init(API);
 
 /* ---------- start ---------- */
-$('#era-grid').replaceChildren(...ERAS.filter(e => e.kind === 'desk').map(card));
-$('#phone-grid').replaceChildren(...ERAS.filter(e => e.kind === 'phone').map(card));
+$('#era-grid').replaceChildren(...ERAS.filter(e => e.kind === 'desk' && !e.custom).map(card));
+$('#phone-grid').replaceChildren(...ERAS.filter(e => e.kind === 'phone' && !e.custom).map(card));
 if (store.get('noMotion', false)) document.body.classList.add('no-motion');
 const saved = new URLSearchParams(location.search).get('era') || null;
 if (saved && ERAS.some(e => e.id === saved)) start(saved); else showPicker();

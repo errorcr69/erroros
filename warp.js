@@ -9,7 +9,8 @@
       c.className = 'eos-warp'; c.width = W * dpr; c.height = H * dpr;
       const label = document.createElement('div');
       label.className = 'eos-warp-label';
-      label.innerHTML = '<small>Travelling to</small><b>' + era.year + '</b><span>' + era.name + '</span>';
+      const sm = document.createElement('small'), yr = document.createElement('b'), nm = document.createElement('span');
+      sm.textContent = 'Travelling to'; yr.textContent = era.year; nm.textContent = era.name; label.append(sm, yr, nm);
       document.body.append(c, label);
       const x = c.getContext('2d', { alpha: false }); x.scale(dpr, dpr);
       const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;

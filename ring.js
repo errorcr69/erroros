@@ -5,33 +5,40 @@
   const API = window.ErrorOS, picker = document.getElementById('picker');
   if (!API || !picker) return;
   const WALL = { '1995': '1995-sky', '2001': '2001-hills', '2027': '2027-wall-light', i2007: 'i2007-earth' };
-  const eras = API.ERAS;
   const stage = document.createElement('div'); stage.className = 'eos-ring'; stage.setAttribute('aria-label', 'All eras, spin and pick one');
   const spin = document.createElement('div'); spin.className = 'eos-ring-spin'; stage.append(spin);
-  const n = eras.length, step = 360 / n;
-  const panels = eras.map((e, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'eos-ring-p' + (e.kind === 'phone' ? ' phone' : '');
-    const w = WALL[e.id] || (e.id + '-wall');
-    b.style.setProperty('--a', (i * step) + 'deg');
-    if (e.id !== 'm1988') b.style.backgroundImage = 'url(eras/' + w + '.webp)'; else b.classList.add('mono');
-    b.innerHTML = '<span><b>' + e.year + '</b>' + e.name + '</span>';
-    b.setAttribute('aria-label', e.name + ' ' + e.year);
-    b.addEventListener('click', ev => {
-      if (moved > 6) { ev.preventDefault(); return; }
-      const go = () => API.start(e.id);
-      const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('no-motion');
-      (window.ErrorOSWarp && motion ? window.ErrorOSWarp(e) : Promise.resolve()).then(go);
-    });
-    spin.append(b); return b;
-  });
+  let n = 1, step = 360;
+  /* Built from API.ERAS (custom OSes from the studio included); the studio calls rebuild() after a save or delete. */
+  function build() {
+    const eras = API.ERAS.filter(e => !e.temp);
+    n = eras.length; step = 360 / n;
+    spin.replaceChildren(...eras.map((e, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'eos-ring-p' + (e.kind === 'phone' ? ' phone' : '');
+      b.style.setProperty('--a', (i * step) + 'deg');
+      const label = document.createElement('span'), yr = document.createElement('b');
+      yr.textContent = e.year; label.append(yr, e.name); b.append(label);
+      if (e.custom && window.ErrorOSStudio) window.ErrorOSStudio.paint(b, e);
+      else if (e.id !== 'm1988') b.style.backgroundImage = 'url(eras/' + (WALL[e.id] || (e.id + '-wall')) + '.webp)'; else b.classList.add('mono');
+      b.setAttribute('aria-label', e.name + ' ' + e.year);
+      b.addEventListener('click', ev => {
+        if (moved > 6) { ev.preventDefault(); return; }
+        const go = () => API.start(e.id);
+        const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('no-motion');
+        (window.ErrorOSWarp && motion ? window.ErrorOSWarp(e) : Promise.resolve()).then(go);
+      });
+      return b;
+    }));
+    size();
+  }
   const sub = picker.querySelector('.picker-sub');
   (sub || picker.querySelector('.picker-inner')).after(stage);
-  const size = () => {
+  function size() {
     const pw = Math.max(120, Math.min(220, innerWidth * .3));
     stage.style.setProperty('--pw', pw + 'px');
-    stage.style.setProperty('--r', Math.round((pw / 2 + 6) / Math.tan(Math.PI / n)) + 'px');
-  };
-  size(); addEventListener('resize', size);
+    stage.style.setProperty('--r', Math.round((pw / 2 + 6) / Math.tan(Math.PI / Math.max(3, n))) + 'px');
+  }
+  build(); addEventListener('resize', size);
+  window.ErrorOSRing = { rebuild: () => { build(); kick(); } };
   let rot = 0, vel = 0, drag = null, moved = 0, raf = 0, last = 0, visible = true;
   const still = () => document.documentElement.classList.contains('perf-lite') || matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('no-motion');
   const tick = now => {
