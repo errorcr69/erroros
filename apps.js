@@ -220,7 +220,7 @@ const THREADS0 = () => { const n = Date.now(); return [
 ]; };
 const BOT = [
   [/^(hi|hello|hey|yo|hiya)\b/i, () => 'Hello! What would you like to know? Try “eras”, “files”, “weather” or “privacy”.'],
-  [/camera|selfie|webcam/i, () => 'Camera shows a simulated view until you press “Start camera”. Each photo is saved to Photos in this browser.'],
+  [/camera|selfie|webcam/i, () => 'Camera shows a simulated view until you press “Turn on camera”. Photos and videos are saved to Photos in this browser only.'],
   [/\b(eras?|themes?|retro|decades?|old|looks?|style)\b/i, () => 'Open Settings to switch eras: desktops from 1995 to 2027 and phones from 2009 on. Your files come with you.'],
   [/file|save|photo|picture|document|paint|note/i, () => 'Anything you save in Notepad, Paint or Camera stays in this browser. Open Files or Photos to find it again.'],
   [/privacy|private|track|data|safe|account/i, () => 'ErrorOS has no accounts and no tracking. Everything you make is stored in this browser only.'],
@@ -322,58 +322,7 @@ function liveScene(g, W, H, t) { // the simulated viewfinder: a sunny valley, wi
     g.lineTo(W, H); g.fill();
   });
 }
-A.camera = app((el, ctx) => {
-  const W = 960, H = 720;
-  let stream = null, raf = 0, last = Object.keys(api.FS.all()).filter(n => /^Photo /.test(n)).sort().pop() || null;
-  const sim = h('canvas', { class: 'cam-feed', width: W, height: H, role: 'img', 'aria-label': 'Simulated viewfinder' });
-  const video = h('video', { class: 'cam-feed cam-live', playsinline: '', autoplay: '', hidden: true }); video.muted = true;
-  const badge = h('span', { class: 'cam-badge' }, 'Simulated view');
-  const flash = h('div', { class: 'cam-flash' });
-  const thumb = h('button', { class: 'cam-thumb', type: 'button', 'aria-label': 'Open last photo', onclick: () => ctx.open('photos', last || undefined) });
-  const toggle = bt('Start camera', () => (stream ? stop() : start()), 'cam-toggle');
-  const r = mk(el, 'camera', ctx, h('div', { class: 'cam-view' }, sim, video, h('div', { class: 'cam-grid' }), h('div', { class: 'cam-focus' }), badge, flash),
-    h('div', { class: 'cam-bar' }, thumb, h('button', { class: 'cam-shutter', type: 'button', 'aria-label': 'Take photo', onclick: shoot }), toggle));
-  const g = sim.getContext('2d');
-  const frame = t => { if (!r.isConnected) return; liveScene(g, W, H, t / 1000); raf = requestAnimationFrame(frame); };
-  raf = requestAnimationFrame(frame);
-  const setThumb = () => { const f = last && api.FS.all()[last]; thumb.style.backgroundImage = f ? `url("${f.data}")` : ''; };
-  setThumb();
-  async function start() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { ctx.toast('This browser can’t use a camera here'); return; }
-    toggle.disabled = true;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (!r.isConnected) { stop(); return; }
-      video.srcObject = stream; video.hidden = false; sim.hidden = true; cancelAnimationFrame(raf);
-      await video.play().catch(() => {});
-      badge.textContent = 'Camera on'; toggle.textContent = 'Stop camera';
-    } catch (e) {
-      stream = null;
-      ctx.toast(e && e.name === 'NotAllowedError' ? 'Camera permission was not given' : 'No camera found. Showing the simulated view.');
-    }
-    toggle.disabled = false;
-  }
-  function stop() {
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = null; video.srcObject = null; video.hidden = true; sim.hidden = false;
-    badge.textContent = 'Simulated view'; toggle.textContent = 'Start camera';
-    cancelAnimationFrame(raf); if (r.isConnected) raf = requestAnimationFrame(frame);
-  }
-  function shoot() {
-    const src = stream ? video : sim, w = stream ? video.videoWidth : W, hh = stream ? video.videoHeight : H;
-    if (!w || !hh) return;
-    const k = Math.min(1, 1024 / Math.max(w, hh)), c = document.createElement('canvas');
-    c.width = Math.round(w * k); c.height = Math.round(hh * k);
-    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
-    let data = c.toDataURL('image/png'); if (data.length > 9e5) data = c.toDataURL('image/jpeg', .88); // keep the browser's storage happy
-    const d = new Date(), name = `Photo ${ymd(d)} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.png`;
-    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
-    api.FS.save(name, 'image', data);
-    if (!api.FS.all()[name]) { ctx.toast('Storage is full. Delete some photos first.'); return; }
-    last = name; setThumb(); ctx.toast('Saved ' + name);
-  }
-  gone(r, () => { cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); });
-});
+/* The Camera app itself lives in device.js (real camera, video, filters); it draws this scene when no camera is on. */
 
 /* =============================== PHOTOS =============================== */
 const SAMPLES = [
@@ -424,46 +373,8 @@ const samples = () => sampleCache || (sampleCache = SAMPLES.map(([name, draw], i
   draw(c.getContext('2d'), 900, 600, rng(i * 977 + 13));
   return { name, src: c.toDataURL('image/jpeg', .9), sample: true };
 }));
-A.photos = app((el, ctx) => {
-  let items = [], idx = -1, vw = null;
-  const grid = h('div', { class: 'ap-scroll pt-scroll' });
-  const r = mk(el, 'photos', ctx, grid);
-  r.tabIndex = -1;
-  const load = () => { const fs = api.FS.all(); items = [...Object.keys(fs).filter(n => fs[n].type === 'image').sort().reverse().map(n => ({ name: n, src: fs[n].data })), ...samples()]; };
-  const tile = it => h('button', { class: 'pt-tile', type: 'button', title: it.name, 'aria-label': it.name, onclick: () => view(items.indexOf(it)) }, h('img', { src: it.src, alt: '', decoding: 'async' }));
-  function draw() {
-    load(); const mine = items.filter(i => !i.sample);
-    grid.replaceChildren(head('Library', h('small', { class: 'ap-meta' }, items.length + ' photos')),
-      h('h3', { class: 'pt-sec' }, 'Your pictures'),
-      mine.length ? h('div', { class: 'pt-grid' }, mine.map(tile)) : empty('Photos you take in Camera and pictures you save in Paint show up here.', bt('Open Camera', () => ctx.open('camera'))),
-      h('h3', { class: 'pt-sec' }, 'Samples'), h('div', { class: 'pt-grid' }, items.filter(i => i.sample).map(tile)));
-  }
-  function view(i) {
-    if (vw) vw.remove(); vw = null;
-    if (i < 0 || !items.length) return;
-    idx = (i + items.length) % items.length; const it = items[idx];
-    const img = h('img', { src: it.src, alt: it.name, draggable: 'false' });
-    let x0 = null;
-    const stage = h('div', { class: 'pt-stage', onpointerdown: e => { x0 = e.clientX; }, onpointerup: e => { if (x0 != null && Math.abs(e.clientX - x0) > 50) view(idx + (e.clientX < x0 ? 1 : -1)); x0 = null; } }, img);
-    vw = h('div', { class: 'pt-view', role: 'dialog', 'aria-label': it.name },
-      h('div', { class: 'pt-vbar' }, ib('close', 'Close', () => view(-1)), h('span', { class: 'pt-vtitle' }, it.name), h('small', {}, `${idx + 1} of ${items.length}`)), stage,
-      h('div', { class: 'pt-vbar bottom' }, ib('back', 'Previous', () => view(idx - 1)),
-        it.sample ? h('span', { class: 'pt-tag' }, 'Sample photo') : h('span', { class: 'pt-acts' }, ib('edit', 'Edit in Paint', () => ctx.open('paint', it.name)), ib('trash', 'Delete', del)),
-        ib('next', 'Next', () => view(idx + 1))));
-    r.append(vw); r.focus({ preventScroll: true });
-  }
-  function del() {
-    const it = items[idx]; if (!it || it.sample || !confirm(`Delete “${it.name}”?`)) return;
-    api.FS.remove(it.name); ctx.toast('Deleted ' + it.name); draw(); view(Math.min(idx, items.length - 1));
-  }
-  r.addEventListener('keydown', e => {
-    if (!vw) return;
-    const k = { ArrowLeft: () => view(idx - 1), ArrowRight: () => view(idx + 1), Escape: () => view(-1), Delete: del }[e.key];
-    if (k) { e.preventDefault(); k(); }
-  });
-  draw();
-  if (ctx.arg) view(items.findIndex(i => i.name === ctx.arg));
-});
+/* The Photos app lives in device.js; it shows these samples under Recents. */
+A._camKit = { liveScene, samples };
 
 /* ============================== CALENDAR ============================== */
 const firstDay = () => { try { const l = new Intl.Locale(navigator.language || 'en-US'), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return w ? w.firstDay % 7 : 0; } catch { return 0; } };
@@ -733,7 +644,7 @@ A.music = app((el, ctx) => {
 const MAIL0 = () => { const n = Date.now(), from = 'ErrorOS Team <team@deskera.local>'; return {
   inbox: [
     { id: 'w1', from, subject: 'Welcome to ErrorOS', t: n - 72e5, unread: true, body: 'Hi there,\n\nWelcome to ErrorOS: desktops and phones from every era, running right in your browser.\n\nOpen apps from the Start menu, the dock or the home screen. Drag windows around, pull down the shade on phones, and switch eras any time in Settings.\n\nHave fun exploring!\nThe ErrorOS Team' },
-    { id: 'w2', from, subject: 'Five things to try today', t: n - 936e5, unread: true, body: '1. Take a photo in Camera (a simulated view until you press Start camera).\n2. Draw something in Paint and find it again in Files.\n3. Check the live forecast in Weather.\n4. Play an original tune in Music.\n5. Text the ErrorOS helper in Messages.\n\nEnjoy!\nThe ErrorOS Team' },
+    { id: 'w2', from, subject: 'Five things to try today', t: n - 936e5, unread: true, body: '1. Take a photo in Camera (a simulated view until you press Turn on camera).\n2. Draw something in Paint and find it again in Files.\n3. Check the live forecast in Weather.\n4. Play an original tune in Music.\n5. Text the ErrorOS helper in Messages.\n\nEnjoy!\nThe ErrorOS Team' },
     { id: 'w3', from, subject: 'Your mail stays on this device', t: n - 18e7, body: 'A quick note about this Mail app: it is local only.\n\nMessages you “send” are saved in your Sent folder in this browser. They are never delivered and never leave your device. No account, no server, no tracking.\n\nThe ErrorOS Team' }],
   sent: [], drafts: [] }; };
 A.mail = app((el, ctx) => {

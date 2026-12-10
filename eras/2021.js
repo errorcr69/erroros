@@ -288,7 +288,7 @@
       const names = Object.keys(all).sort((a, b) => (times[b] || 0) - (times[a] || 0));
       const recent = names.length ? H('div', { class: 'w21-rlist' }, H('div', { class: 'w21-rrow w21-rhead' }, H('span', {}, 'Name'), H('span', {}, 'Date modified'), H('span', {}, 'File location')),
         names.slice(0, 12).map(n => {
-          const img = all[n].type === 'image', act = () => A.Desk.open(img ? 'paint' : 'notepad', n);
+          const img = all[n].type === 'image', act = () => (window.ErrorOSDevice ? ErrorOSDevice.openFile(n, A.Desk.open) : A.Desk.open(img ? 'paint' : 'notepad', n));
           const r = H('button', { type: 'button', class: 'w21-rrow', html: `<span class="w21-rn">${img ? C.pictures : C.docs}<i></i></span>` }, H('span', {}, ago(times[n], true)), H('span', {}, 'Documents'));
           $('i', r).textContent = n; r.ondblclick = act; r.onclick = pick(r, '.w21-rrow', act); return r;
         }))
@@ -375,7 +375,7 @@
     const secs = $$(':scope > section', s);
     const PAGES = [['home', 'Home', C.home, null], ['system', 'System', C.system, [3, 4]], ['bt', 'Bluetooth & devices', C.bt, []], ['net', 'Network & internet', C.net, []],
       ['pers', 'Personalization', C.pers, [0, 1]], ['apps', 'Apps', C.apps, []], ['acct', 'Accounts', C.acct, [2]], ['time', 'Time & language', C.time, []],
-      ['game', 'Gaming', C.game, []], ['access', 'Accessibility', C.access, [3]], ['privacy', 'Privacy & security', C.privacy, []], ['update', 'Update', C.update, [4]]];
+      ['game', 'Gaming', C.game, []], ['access', 'Accessibility', C.access, [3]], ['privacy', 'Privacy & security', C.privacy, [4]], ['update', 'Update', C.update, [4]]];
     const h1 = H('h1', {}, 'Personalization');
     const empty = H('div', { class: 'w21-empty', hidden: true }, 'Nothing to change here in ErrorOS yet.');
     const page = H('div', { class: 'w21-spage' }, h1, s, empty);

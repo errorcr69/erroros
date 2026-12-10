@@ -217,6 +217,8 @@ const FS = {
   save(name, type, data) { const f = this.all(); f[name] = { type, data }; store.set('files', f); },
   remove(name) { const f = this.all(); delete f[name]; store.set('files', f); },
 };
+/* open a file in the right app (device.js: pictures and videos in Photos, sound in the Player) */
+const openFile = (open, n) => window.ErrorOSDevice ? ErrorOSDevice.openFile(n, open) : open(FS.all()[n].type === 'image' ? 'paint' : 'notepad', n);
 
 /* ---------- apps ---------- */
 const APPS = {
@@ -356,6 +358,7 @@ function appNotepad(el, ctx) {
   const ta = h('textarea', { spellcheck: 'false', 'aria-label': 'Text' });
   const f = FS.all()[name];
   if (f && f.type === 'text') ta.value = f.data;
+  else if (f && window.ErrorOSDevice) setTimeout(() => { if (ctx.close) ctx.close(); ErrorOSDevice.openFile(name, ctx.open); }, 0); // a picture, song or video: open it where it belongs
   ctx.setTitle(name + ' - Notepad');
   const save = () => {
     const n = prompt('Save as', name);
@@ -434,7 +437,8 @@ function appPaint(el, ctx) {
     g.scale(dpr, dpr);
   };
   new ResizeObserver(fit).observe(canvas);
-  if (ctx.arg) { const f = FS.all()[ctx.arg]; if (f) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, canvas.width / (devicePixelRatio || 1), canvas.height / (devicePixelRatio || 1)); im.src = f.data; } }
+  if (ctx.arg && window.ErrorOSDevice && FS.all()[ctx.arg] && FS.all()[ctx.arg].type !== 'image') setTimeout(() => { if (ctx.close) ctx.close(); ErrorOSDevice.openFile(ctx.arg, ctx.open); }, 0);
+  else if (ctx.arg) { const f = FS.all()[ctx.arg]; if (f) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, canvas.width / (devicePixelRatio || 1), canvas.height / (devicePixelRatio || 1)); if (window.ErrorOSDevice) ErrorOSDevice.url(ctx.arg).then(u => { im.src = u; }); else im.src = f.data; } }
   let last = null;
   const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); last = pos(e); draw(e); });
@@ -483,13 +487,14 @@ function appFiles(el, ctx) {
     if (!list.length) grid.append(h('p', { class: 'muted fx-empty' }, 'No files yet. Save something from Notepad or Paint.'));
     list.forEach(n => {
       const f = files[n];
-      const b = item(f.type === 'image' ? 'pic' : 'doc', n, () => ctx.open(f.type === 'image' ? 'paint' : 'notepad', n));
-      b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if (confirm('Delete ' + n + '?')) { FS.remove(n); draw(); } });
+      const b = item(window.ErrorOSDevice ? ErrorOSDevice.iconFor(f) : f.type === 'image' ? 'pic' : 'doc', n, () => openFile(ctx.open, n));
+      if (!window.ErrorOSDevice) b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if (confirm('Delete ' + n + '?')) { FS.remove(n); draw(); } });
       grid.append(b);
     });
   };
   el.append(h('div', { class: 'explorer' }, side, h('div', { class: 'fx-main' },
-    h('div', { class: 'toolbar fx-bar' }, h('button', { class: 'btn fx-up', type: 'button', 'aria-label': 'Up', html: UI.up, onclick: () => { place = place === 'docs' ? 'computer' : 'docs'; draw(); } }), crumb), grid)));
+    h('div', { class: 'toolbar fx-bar' }, h('button', { class: 'btn fx-up', type: 'button', 'aria-label': 'Up', html: UI.up, onclick: () => { place = place === 'docs' ? 'computer' : 'docs'; draw(); } }), crumb,
+      window.ErrorOSDevice ? ErrorOSDevice.filesHook(el, grid, toDocs => { if (toDocs === true) place = 'docs'; draw(); }, ctx) : null), grid)));
   draw();
 }
 
@@ -662,7 +667,8 @@ function appSettings(el, ctx) {
       h('label', { class: 'switch' }, sfx, 'Sounds'),
       h('label', { class: 'switch' }, 'Graphics ', gfxSelect())),
     h('section', {}, h('h3', {}, 'Storage'),
-      h('button', { class: 'btn', onclick: () => { if (confirm('Delete all saved files and settings?')) { Object.keys(localStorage).filter(k => k.startsWith('deskera.')).forEach(k => localStorage.removeItem(k)); location.reload(); } } }, 'Reset everything'))));
+      h('button', { class: 'btn', onclick: () => { if (confirm('Delete all saved files and settings?')) { Object.keys(localStorage).filter(k => k.startsWith('deskera.')).forEach(k => localStorage.removeItem(k)); Promise.resolve(window.ErrorOSDevice && ErrorOSDevice.clearAll()).then(() => location.reload()); } } }, 'Reset everything'),
+      window.ErrorOSDevice ? ErrorOSDevice.storageBlock() : null)));
   void ctx;
 }
 
@@ -973,7 +979,7 @@ const Desk = (() => {
       { label: 'Accessories', icon: 'folder', sub: () => ['calc', 'clock', 'notepad', 'paint', 'terminal'].map(id => ({ label: APPS[id].name, icon: id, act: () => open(id) })) },
       { label: 'Games', icon: 'folder', sub: () => [{ label: APPS.mines.name, icon: 'mines', act: () => open('mines') }] },
       ...sortedApps().filter(id => !['calc', 'clock', 'notepad', 'paint', 'terminal', 'mines'].includes(id)).map(id => ({ label: APPS[id].name, icon: id, act: () => open(id) }))];
-    if (act === 'recent') return () => { const f = Object.keys(FS.all()); return f.length ? f.slice(0, 12).map(n => ({ label: n, icon: FS.all()[n].type === 'image' ? 'pic' : 'doc', act: () => open(FS.all()[n].type === 'image' ? 'paint' : 'notepad', n) })) : [{ label: '(Empty)', disabled: true }]; };
+    if (act === 'recent') return () => { const f = Object.keys(FS.all()); return f.length ? f.slice(0, 12).map(n => ({ label: n, icon: FS.all()[n].type === 'image' ? 'pic' : 'doc', act: () => openFile(open, n) })) : [{ label: '(Empty)', disabled: true }]; };
     if (act === 'settingsSub') return () => [{ label: 'Control Panel', icon: 'settings', act: () => open('settings') }, { label: 'Printers', icon: 'printer', act: () => open('settings') }, { label: 'Taskbar...', icon: 'computer', act: () => open('settings') }];
     if (act === 'findSub') return () => [{ label: 'Files or Folders...', icon: 'find', act: () => open('files') }, { label: 'On the Internet...', icon: 'browser', act: () => open('browser') }];
     return null;
@@ -999,7 +1005,7 @@ const Desk = (() => {
     const freqIds = [...new Set([...recentApps(), ...(L.freq || [])])].filter(id => APPS[id] && !pinnedIds.some(p => p[0] === id)).slice(0, 6);
     const freq = h('div', { class: 'sm-freq' }, freqIds.map(id => appBtn(id, 'sm-app', id === 'about' && era.id === '2001' ? 'Tour ErrorOS' : id === 'about' ? 'Getting Started' : null)));
     const files = FS.all();
-    const recItems = [...Object.keys(files).slice(0, 4).map(n => ({ name: n, sub: 'Recently opened', icon: files[n].type === 'image' ? 'pic' : 'doc', act: () => { menu(false); open(files[n].type === 'image' ? 'paint' : 'notepad', n); } })),
+    const recItems = [...Object.keys(files).slice(0, 4).map(n => ({ name: n, sub: 'Recently opened', icon: files[n].type === 'image' ? 'pic' : 'doc', act: () => { menu(false); openFile(open, n); } })),
       ...recentApps().slice(0, 4).map(id => ({ name: APPS[id].name, sub: 'Recently used', icon: id, act: () => { menu(false); open(id); } }))].slice(0, 6);
     if (!recItems.length) recItems.push({ name: 'Welcome.txt', sub: 'Recently added', icon: 'doc', act: () => { menu(false); open('notepad', 'Welcome.txt'); } });
     const rec = h('div', { id: 'sm-rec', class: 'sm-rec' }, recItems.map(r => h('button', { class: 'sm-recent', type: 'button', onclick: r.act, html: `<span class="sm-ic">${ICON[r.icon]}</span>` }, h('span', { class: 'sm-name' }, h('b', {}, r.name), h('small', {}, r.sub)))));
