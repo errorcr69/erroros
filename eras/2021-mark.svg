@@ -1,12 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-<!-- The ErrorOS mark (screen, dot, stand) drawn in the rounded era's blue gradient. -->
-<defs>
-  <linearGradient id="g" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#4cc2ff"/>
-    <stop offset=".55" stop-color="#1a86ef"/>
-    <stop offset="1" stop-color="#0058c9"/>
-  </linearGradient>
-</defs>
-<path fill="url(#g)" fill-rule="evenodd" d="M5.2 2.5h13.6A3.2 3.2 0 0 1 22 5.7v9.1a3.2 3.2 0 0 1-3.2 3.2H5.2A3.2 3.2 0 0 1 2 14.8V5.7a3.2 3.2 0 0 1 3.2-3.2zM12 6.9a3.35 3.35 0 1 0 0 6.7 3.35 3.35 0 0 0 0-6.7z"/>
-<rect x="7.6" y="19.6" width="8.8" height="2.2" rx="1.1" fill="url(#g)"/>
+<!-- ErrorOS emblem, fluent era. Original. -->
+<defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28c8ff"/><stop offset=".5" stop-color="#2f6bff"/><stop offset="1" stop-color="#7a45ff"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>
+<g transform="scale(.24)"><path d="M96 50L95.96 65.45L95.84 70.37L95.64 73.93L95.37 76.79L95.01 79.21L94.57 81.33L94.04 83.19L93.43 84.86L92.73 86.36L91.93 87.72L91.04 88.94L90.05 90.05L88.94 91.04L87.72 91.93L86.36 92.73L84.86 93.43L83.19 94.04L81.33 94.57L79.21 95.01L76.79 95.37L73.93 95.64L70.37 95.84L65.45 95.96L50 96L34.55 95.96L29.63 95.84L26.07 95.64L23.21 95.37L20.79 95.01L18.67 94.57L16.81 94.04L15.14 93.43L13.64 92.73L12.28 91.93L11.06 91.04L9.95 90.05L8.96 88.94L8.07 87.72L7.27 86.36L6.57 84.86L5.96 83.19L5.43 81.33L4.99 79.21L4.63 76.79L4.36 73.93L4.16 70.37L4.04 65.45L4 50L4.04 34.55L4.16 29.63L4.36 26.07L4.63 23.21L4.99 20.79L5.43 18.67L5.96 16.81L6.57 15.14L7.27 13.64L8.07 12.28L8.96 11.06L9.95 9.95L11.06 8.96L12.28 8.07L13.64 7.27L15.14 6.57L16.81 5.96L18.67 5.43L20.79 4.99L23.21 4.63L26.07 4.36L29.63 4.16L34.55 4.04L50 4L65.45 4.04L70.37 4.16L73.93 4.36L76.79 4.63L79.21 4.99L81.33 5.43L83.19 5.96L84.86 6.57L86.36 7.27L87.72 8.07L88.94 8.96L90.05 9.95L91.04 11.06L91.93 12.28L92.73 13.64L93.43 15.14L94.04 16.81L94.57 18.67L95.01 20.79L95.37 23.21L95.64 26.07L95.84 29.63L95.96 34.55Z" fill="url(#t)"/><path d="M32 21H68.75A7.25 7.25 0 0 1 68.75 35.5H42A2.5 2.5 0 0 0 39.5 38V40.25A2.5 2.5 0 0 0 42 42.75H45.25A7.25 7.25 0 0 1 45.25 57.25H42A2.5 2.5 0 0 0 39.5 59.75V62A2.5 2.5 0 0 0 42 64.5H68.75A7.25 7.25 0 0 1 68.75 79H32A7 7 0 0 1 25 72V28A7 7 0 0 1 32 21Z" fill="#fff"/><circle cx="67.8" cy="50" r="8.2" fill="url(#k)"/></g>
 </svg>

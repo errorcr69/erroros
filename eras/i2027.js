@@ -231,51 +231,7 @@ isl.classList.remove('wide');
 if (t === 'Unlocked') { isl.classList.remove('i27-unlk'); void isl.offsetWidth; isl.classList.add('i27-unlk'); clearTimeout(isl._u); isl._u = setTimeout(() => isl.classList.remove('i27-unlk'), 900); }
 }).observe(isl, { attributes: true, attributeFilter: ['class'] });
 }
-/* the home indicator: flick up to go home, flick and hold to see recent apps, press and hold for recents too.
-The open app shrinks under the finger like a card. */
-const navEl = $('.p-nav', screen), oldPill = navEl && $('.pill', navEl);
-if (navEl && oldPill) {
-const pill = oldPill.cloneNode(true); /* a fresh copy drops the stock tap and hold handlers */
-oldPill.replaceWith(pill);
-pill.addEventListener('click', e => { if (e.detail === 0) Phone.home(); });
-let g = null;
-const view = () => [...screen.children].find(el => el.classList.contains('p-appview') && !el.classList.contains('closing'));
-const paint = dy => {
-const v = view(); if (!v) return;
-const k = Math.min(1, Math.max(0, -dy / 420));
-v.style.transition = 'none';
-v.style.transform = `translateY(${(dy * .55).toFixed(1)}px) scale(${(1 - k * .42).toFixed(3)})`;
-v.style.borderRadius = (50 + k * 10).toFixed(0) + 'px';
-};
-const reset = () => { const v = view(); if (v) { v.style.transition = 'transform .45s var(--i27-spring), border-radius .45s'; v.style.transform = ''; v.style.borderRadius = ''; setTimeout(() => { v.style.transition = ''; }, 460); } };
-navEl.addEventListener('pointerdown', e => {
-if (!live()) return;
-g = { y0: e.clientY, last: e.clientY, tl: performance.now(), dy: 0, held: false, pause: false };
-try { navEl.setPointerCapture(e.pointerId); } catch (_) { }
-g.hold = setTimeout(() => { if (g && Math.abs(g.dy) < 12) { g.held = true; Phone.toggleRecents(); } }, 480);
-});
-navEl.addEventListener('pointermove', e => {
-if (!g) return;
-g.dy = e.clientY - g.y0;
-if (Math.abs(e.clientY - g.last) > 3) { g.last = e.clientY; g.tl = performance.now(); g.pause = false; clearTimeout(g.pt); g.pt = setTimeout(() => { if (g && g.dy < -70) { g.pause = true; stage.classList.add('i27-pause'); } }, 260); }
-if (Math.abs(g.dy) > 12) clearTimeout(g.hold);
-if (g.dy < 0) paint(g.dy);
-});
-const end = () => {
-if (!g) return;
-const s0 = g; g = null;
-clearTimeout(s0.hold); clearTimeout(s0.pt); stage.classList.remove('i27-pause');
-if (s0.held) return;
-if (s0.dy < -50) {
-if (s0.pause && view()) { reset(); Phone.toggleRecents(); return; }
-const v = view(); if (v) { v.style.transition = ''; v.style.transform = ''; v.style.borderRadius = ''; v.classList.add('i27-flick'); }
-Phone.home(); return;
-}
-reset();
-if (Math.abs(s0.dy) < 8) Phone.home();
-};
-navEl.addEventListener('pointerup', end); navEl.addEventListener('pointercancel', end);
-}
+/* the home indicator (swipe up into the icon, pause for recents, hold for recents) is the shared Phone engine's homeSwipe in app.js */
 /* unlock: the home screen zooms in under the finger while the lock sheet follows it */
 const lockEl = $('.p-lock', screen);
 if (lockEl) {

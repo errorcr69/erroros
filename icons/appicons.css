@@ -1,0 +1,26 @@
+/* ErrorOS app icons (icons/appicons.js). Object icons fill their box; era tiles fill the era's icon shape. */
+#eoi-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Tiles swapped in by ErrorOSIcons.apply() on phone home screens */
+html.eoi-tiles .phonestage .p-app-ic .ic.eoi-ic { overflow: visible; }
+html.eoi-tiles .phonestage .p-app-ic .ic.eoi-ic > svg.eoi-tile { position: relative; z-index: 1; display: block; width: 100%; height: 100%; filter: none; }
+
+/* 2025 glass: squircle tile under the era's glass rim */
+html.eoi-tiles .phonestage.i2025 .p-app-ic .ic.eoi-ic { background: none; box-shadow: 0 4px 12px rgba(20, 0, 60, .22); }
+html.eoi-tiles .phonestage.i2025 .p-app-ic .ic.eoi-ic > svg.eoi-tile { clip-path: inset(0 round 15px); }
+
+/* 2027 concept: round holographic tiles */
+html.eoi-tiles .phonestage.i2027 .p-app-ic .ic.eoi-ic { background: none; box-shadow: 0 5px 14px rgba(20, 0, 60, .3); }
+html.eoi-tiles .phonestage.i2027 .p-app-ic .ic.eoi-ic > svg.eoi-tile { clip-path: circle(50%); }
+
+/* 2023 pastel: full-colour adaptive icons in a circle */
+html.eoi-tiles .phonestage.p2023 .p-app-ic .ic.eoi-ic { background: none; box-shadow: 0 1px 3px rgba(40, 20, 80, .18); }
+html.eoi-tiles .phonestage.p2023 .p-app-ic .ic.eoi-ic > svg.eoi-tile { clip-path: circle(50%); }
+
+/* 2020 desktop dock, Launchpad and Spotlight: the era's squircle mask clips the tile */
+html.eoi-tiles body.era-m2020 .m20i.eoi-ic { background: #fff; }
+html.eoi-tiles body.era-m2020 .m20i.eoi-ic > svg.eoi-tile { width: 100%; height: 100%; margin: 0; }
+
+/* 2014 paper: long shadow behind the white glyph, clipped by the circle */
+.phonestage.p2014 .p-app-ic .ic > svg.eoi-long { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; overflow: visible; z-index: 0; pointer-events: none; }
+.phonestage.p2014 .p-app-ic .ic > svg.eoi-long g { stroke-width: 2.1; }

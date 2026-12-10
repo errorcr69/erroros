@@ -120,6 +120,11 @@
       /* the footer already has its own era button, so the power menu keeps to power */
       const era = [...m.querySelectorAll('.menu-item')].find(b => /era/i.test(b.textContent));
       if (era) { const sep = era.previousElementSibling; era.hidden = true; if (sep && sep.classList.contains('menu-sep')) sep.hidden = true; }
+      if (!m.querySelector('.x27-lock-it')) {
+        const lk = mk('button', 'menu-item x27-lock-it', `<span class="mi-ic">${I.lock}</span><span class="mi-label">Lock</span>`); lk.type = 'button';
+        lk.addEventListener('click', () => { API.Menu.closeAll(); API.Desk.menu(false); lock(); });
+        m.prepend(lk);
+      }
     }
   }
 
@@ -432,12 +437,13 @@
     };
     const card = (title, ...kids) => { const c = mk('section', 'x27-gen'); c.append(mk('h3', '', title), ...kids); return c; };
     const row = (a, b) => { const r = mk('div', 'x27-row'); r.append(mk('span', '', a), mk('span', 'x27-row-v', b)); return r; };
+    const themeCard = () => { const l = mk('label', 'switch'); const i = mk('input', 'x27-theme-sw'); i.type = 'checkbox'; i.checked = isDark(); i.addEventListener('change', () => applyTheme(i.checked)); l.append(i, document.createTextNode('Dark mode')); return card('Colours', l, row('Wallpaper', 'Lilac silk (light) · Aurora (dark)')); };
     const C = { sys: '#5fa8ff', dev: '#4fc3f7', net: '#7aa2ff', per: '#ff9d6c', apps: '#b38cff', acc: '#4fd1a5', time: '#ffc857', ax: '#7cc7ff' };
     const PAGES = [
       ['system', 'System', C.sys, line('<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 19.5h6M12 16v3.5"/>'), () => [secs.Effects, secs.Storage]],
       ['devices', 'Bluetooth & devices', C.dev, line('<path d="M7.5 7.5l9 9-4.5 4V3.5l4.5 4-9 9"/>'), () => [card('Bluetooth', sw('Bluetooth', 'bt'), row('Devices', 'None paired'))]],
       ['network', 'Network & internet', C.net, line('<path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/><circle cx="12" cy="19" r=".6"/>'), () => [card('Connections', sw('Wi-Fi', 'wifi'), sw('Airplane mode', 'plane'))]],
-      ['personal', 'Personalisation', C.per, line('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.7-.9 1.3-1.8-.4-1 .3-2.1 1.4-2.1h1.8a4 4 0 0 0 4-4c0-5-3.8-9.1-8.5-9.1z"/><circle cx="8" cy="10.5" r="1"/><circle cx="11.5" cy="7.3" r="1"/><circle cx="15.5" cy="8.8" r="1"/>'), () => [secs['Desktop eras'], secs['Phone eras']], 'Personalisation › Themes'],
+      ['personal', 'Personalisation', C.per, line('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.7-.9 1.3-1.8-.4-1 .3-2.1 1.4-2.1h1.8a4 4 0 0 0 4-4c0-5-3.8-9.1-8.5-9.1z"/><circle cx="8" cy="10.5" r="1"/><circle cx="11.5" cy="7.3" r="1"/><circle cx="15.5" cy="8.8" r="1"/>'), () => [themeCard(), secs['Desktop eras'], secs['Phone eras']], 'Personalisation › Themes'],
       ['apps', 'Apps', C.apps, G.view, () => { const c = card('Installed apps'); API.sortedApps().forEach(id => { const r = mk('div', 'x27-row x27-app'); r.append(mk('span', 'x27-app-ic', API.ICON[id]), mk('span', '', API.APPS[id].name), btn('btn', null, null, () => API.Desk.open(id))); r.lastChild.textContent = 'Open'; c.append(r); }); swapIcons(c); return [c]; }],
       ['accounts', 'Accounts', C.acc, line('<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.6-4 3.6-6.4 7.5-6.4s6.9 2.4 7.5 6.4"/>'), () => [secs.You]],
       ['time', 'Time & language', C.time, line('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'), () => { const n = new Date(); return [card('Date & time', row('Time', n.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })), row('Date', n.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), row('Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local'), row('Language', navigator.language || 'English'))]; }],
@@ -606,6 +612,250 @@
     p.classList.add('x27-out'); setTimeout(() => p.remove(), 180);
   }
 
+  /* ================================================================ concept shell
+     Light / dark theme, the floating status pills in the top corners, the lock screen,
+     the Assistant side panel and the taskbar pill's extra buttons. */
+  const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="x27sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb4ff"/><stop offset=".5" stop-color="#8a6bff"/><stop offset="1" stop-color="#e46bd0"/></linearGradient></defs><path fill="url(#x27sp)" d="M10.5 2.5c.7 4.4 2.6 6.4 7 7.2-4.4.8-6.3 2.8-7 7.2-.7-4.4-2.6-6.4-7-7.2 4.4-.8 6.3-2.8 7-7.2zM18.5 14c.4 2.2 1.2 3 3.2 3.4-2 .4-2.8 1.2-3.2 3.4-.4-2.2-1.2-3-3.2-3.4 2-.4 2.8-1.2 3.2-3.4z"/></svg>';
+  const spark = () => SPARK.replace(/x27sp/g, 'x27sp' + (++uid));
+  const I = {
+    wifi: line('<path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M10 16a3 3 0 0 1 4 0"/><circle cx="12" cy="19" r=".6"/>'),
+    vol: line('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+    mute: line('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+    batt: line('<rect x="3" y="7.5" width="16" height="9" rx="2.2"/><path d="M21 10.5v3"/><rect x="5.2" y="9.7" width="9.5" height="4.6" rx=".8" fill="currentColor" stroke="none"/>'),
+    bell: line('<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+    sun: line('<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>'),
+    moon: line('<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'),
+    lock: line('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+    send: line('<path d="M4.5 12L20 4.5 16.5 20l-4-6.5z"/><path d="M12.5 13.5L20 4.5"/>'),
+    mic: line('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
+    chat: line('<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/>'),
+    check: line('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    cal: line('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'),
+    note: line('<path d="M6 3.5h9l4 4V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M8 11h8M8 14.5h8M8 18h5"/>'),
+  };
+  const timeText = () => new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const longDate = () => new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  /* Performance: the shared glass light writes --lx/--ly on <html> at every pointer move. Inherited, that
+     restyles the whole page each frame (it halved the frame rate while dragging a window). This era draws
+     no pointer-tracked light, so while it is active the two properties are registered as non-inherited. */
+  function lightProps() {
+    let st = document.getElementById('x27-props');
+    if (on() && !st) { st = document.createElement('style'); st.id = 'x27-props'; st.textContent = "@property --lx { syntax: '*'; inherits: false; } @property --ly { syntax: '*'; inherits: false; }"; document.head.append(st); }
+    else if (!on() && st) st.remove();
+  }
+
+  /* another era started: take away everything this era added outside its own windows */
+  function cleanup() {
+    $$('.x27-top, #x27-ai, #x27-lock, #x27-widgets, #x27-ai-btn, #qs-panel .qs-tile[data-k="x27dark"]').forEach(e => e.remove());
+  }
+
+  /* ---------------------------------------------------------------- theme */
+  const isDark = () => API.store.get('x27.theme', 'light') === 'dark';
+  function applyTheme(dark) {
+    if (dark != null) API.store.set('x27.theme', dark ? 'dark' : 'light');
+    const d = isDark();
+    document.body.classList.toggle('x27-dark', d);
+    const t = $('#qs-panel .qs-tile[data-k="x27dark"]'); if (t) { t.classList.toggle('on', d); t.setAttribute('aria-pressed', d); }
+    $$('.x27-theme-sw').forEach(i => { i.checked = d; });
+    const tp = $('#x27-theme-pill'); if (tp) { tp.innerHTML = d ? I.moon : I.sun; tp.title = d ? 'Switch to light theme' : 'Switch to dark theme'; tp.setAttribute('aria-label', tp.title); }
+  }
+  function themeTile() {
+    const tiles = $('#qs-panel .qs-tiles'); if (!tiles || tiles.querySelector('[data-k="x27dark"]')) return;
+    const b = btn('qs-tile', `<span class="qs-ic">${I.moon}</span><span class="qs-label">Dark mode</span>`, 'Dark mode', () => applyTheme(!isDark()));
+    b.dataset.k = 'x27dark';
+    const tab = tiles.querySelector('[data-k="tablet"]'); tiles.insertBefore(b, tab || null);
+  }
+
+  /* ---------------------------------------------------- top status pills */
+  /* app.js closes every flyout on any pointerdown outside its own buttons, so a pill notes what was open first */
+  let wasOpen = null;
+  function flyToggle(sel, from) {
+    const el = $(sel);
+    if (wasOpen === sel) { API.Desk.closeFlyouts(); wasOpen = null; return; }
+    wasOpen = null;
+    document.body.classList.toggle('x27-fly-low', !!(from && from.closest('#taskbar')));
+    closeWidgets(); closeAI();
+    API.Desk.toggleFly(sel, from && from.closest('#taskbar') ? from : null);
+    syncPills(); void el;
+  }
+  function syncPills() {
+    const q = $('#qs-panel'), c = $('#cal-panel');
+    const qo = q && !q.hidden, co = c && !c.hidden;
+    $$('.x27-pill-qs').forEach(b => b.classList.toggle('on-open', qo && !document.body.classList.contains('x27-fly-low')));
+    $$('.x27-pill-cal').forEach(b => b.classList.toggle('on-open', co && !document.body.classList.contains('x27-fly-low')));
+    const w = $('#x27-w-pill'); if (w) w.classList.toggle('on-open', !!$('#x27-widgets'));
+  }
+  function topPills() {
+    $$('.x27-top').forEach(e => e.remove());
+    const down = sel => e => { const f = $(sel); wasOpen = f && !f.hidden ? sel : null; void e; };
+    const L = mk('div', 'x27-top x27-tl');
+    const wx = btn('x27-pill x27-pill-btn', `<span class="x27-wx-ic">${API.GLYPH.weather}</span><span class="x27-pt"><b>21°C</b><small>Sunny</small></span>`, 'Weather and widgets', () => { API.Desk.closeFlyouts(); closeAI(); widgets(); syncPills(); });
+    wx.id = 'x27-w-pill';
+    const nt = btn('x27-pill x27-pill-btn x27-pill-cal x27-notif-pill', `<span class="x27-bell">${I.bell}</span><span class="x27-pt"><b class="x27-nc">Notifications</b><small class="x27-ns">You're all caught up</small></span>`, 'Notifications and calendar', e => flyToggle('#cal-panel', e.currentTarget));
+    nt.addEventListener('pointerdown', down('#cal-panel'));
+    L.append(wx, nt);
+    const R = mk('div', 'x27-top x27-tr');
+    const th = btn('x27-pill x27-pill-btn x27-pill-ic', I.sun, 'Switch theme', () => applyTheme(!isDark())); th.id = 'x27-theme-pill';
+    const st = mk('div', 'x27-pill x27-status');
+    const sys = btn('x27-pill-btn x27-pill-qs x27-sys-ic', `<span class="x27-i-wifi">${I.wifi}</span><span class="x27-i-vol">${I.vol}</span><span class="x27-i-batt">${I.batt}</span><span class="x27-pct">86%</span>`, 'Quick settings', e => flyToggle('#qs-panel', e.currentTarget));
+    sys.addEventListener('pointerdown', down('#qs-panel'));
+    const tm = btn('x27-pill-btn x27-pill-cal x27-time', `<b class="x27-tt">${timeText()}</b>`, 'Calendar', e => flyToggle('#cal-panel', e.currentTarget));
+    tm.addEventListener('pointerdown', down('#cal-panel'));
+    st.append(sys, tm);
+    R.append(th, st);
+    const C = mk('div', 'x27-top x27-tc');
+    const sr = btn('x27-pill x27-pill-btn x27-search-pill', `${G.search}<span>Ask or search anything</span>${spark()}`, 'Ask or search anything', () => { closeAI(); API.Desk.menu(true); setTimeout(() => { const s = $('#sm-search'); if (s) s.focus(); }, 30); });
+    C.append(sr);
+    $('#desktop').append(L, C, R);
+    updateNotifPill(); applyTheme();
+  }
+  function updateNotifPill() {
+    const n = $$('#cal-panel .notif-card').length;
+    const nc = $('.x27-nc'), ns = $('.x27-ns'), p = $('.x27-notif-pill');
+    if (!nc) return;
+    const first = $('#cal-panel .notif-card .nc-body b');
+    nc.textContent = n ? (first ? first.textContent : 'Notifications') : 'Notifications';
+    ns.textContent = n ? (n === 1 ? '1 new notification' : n + ' new notifications') : "You're all caught up";
+    p.classList.toggle('x27-has', !!n);
+  }
+  function tickTop() {
+    const t = $('.x27-tt'); if (t) t.textContent = timeText();
+    const lt = $('#x27-lock .x27-lk-time'); if (lt) { lt.textContent = timeText().replace(/\s?[AP]M$/i, ''); $('#x27-lock .x27-lk-date').textContent = longDate(); }
+    const b = document.body;
+    const w = $('.x27-i-wifi'); if (w) w.style.opacity = b.classList.contains('wifi-off') || b.classList.contains('plane-on') ? '.35' : '';
+    const v = $('.x27-i-vol'); if (v) v.innerHTML = b.classList.contains('muted') ? I.mute : I.vol;
+  }
+
+  /* ------------------------------------------------------- taskbar pill */
+  function taskbar() {
+    const bar = $('#taskbar'); if (!bar) return;
+    const s = $('#tb-search'); if (s) { const sp = s.querySelector('span'); if (sp) sp.textContent = 'Search'; }
+    if (!$('#x27-ai-btn')) {
+      const a = btn('x27-ai-btn', spark(), 'Assistant', e => { e.stopPropagation(); toggleAI(); });
+      a.id = 'x27-ai-btn';
+      const tv = $('#tb-taskview'); bar.insertBefore(a, tv || $('#dock-pins'));
+    }
+    const sd = $('#show-desk'); if (sd) sd.title = 'Show desktop';
+  }
+
+  /* ------------------------------------------------------- lock screen */
+  function lock() {
+    if (!on()) return;
+    let L = $('#x27-lock');
+    if (L) return;
+    API.Desk.closeFlyouts(); API.Menu.closeAll(); closeWidgets(); closeAI();
+    const now = new Date();
+    L = mk('section', 'x27-lock'); L.id = 'x27-lock'; L.tabIndex = 0;
+    L.setAttribute('role', 'dialog'); L.setAttribute('aria-label', 'Lock screen. Click, press a key or swipe up to unlock');
+    const top = mk('div', 'x27-lk-top');
+    top.append(mk('span', 'x27-lk-lock', I.lock), mk('div', 'x27-lk-time', timeText().replace(/\s?[AP]M$/i, '')), mk('div', 'x27-lk-date', longDate()));
+    const card = (cls, ...k) => { const c = mk('div', 'x27-lk-card ' + cls); c.append(...k); return c; };
+    const wx = card('x27-lk-wx', mk('small', 'x27-lk-lab', 'Weather · Your city'), (() => { const r = mk('div', 'x27-lk-wxnow'); r.append(mk('span', 'x27-wx-ic', API.GLYPH.weather), mk('b', '', '21°'), mk('span', '', '<span>Sunny</span><small>H 24° · L 13°</small>')); return r; })());
+    const evs = mk('div', 'x27-lk-evs');
+    [['09:30', 'Stand-up', 'a'], ['13:00', 'Lunch with Sam', 'b'], ['16:30', 'Design review', 'c']].forEach(([t, n, k]) => { const r = mk('div', 'x27-lk-ev x27-ev-' + k); r.append(mk('i'), mk('span', '', n), mk('small', '', t)); evs.append(r); });
+    const cal = card('x27-lk-cal', mk('small', 'x27-lk-lab', now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })), evs);
+    const nw = card('x27-lk-news', mk('small', 'x27-lk-lab', 'Top stories'), mk('b', '', 'Bright aurora expected across the north tonight'), mk('span', '', 'City Desk · 2h'));
+    const row = mk('div', 'x27-lk-cards'); row.append(wx, cal, nw);
+    const foot = mk('div', 'x27-lk-foot');
+    foot.append(mk('span', 'x27-lk-hint', 'Click, press any key or swipe up to unlock'), mk('span', 'x27-lk-ic', I.wifi + I.batt));
+    L.append(top, row, foot);
+    document.body.append(L);
+    requestAnimationFrame(() => L.focus({ preventScroll: true }));
+    let y0 = null, dy = 0;
+    L.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; L.setPointerCapture(e.pointerId); });
+    L.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.min(0, e.clientY - y0); if (dy < -4) { L.classList.add('x27-drag'); L.style.transform = `translateY(${dy}px)`; } });
+    const end = () => { if (y0 == null) return; y0 = null; L.classList.remove('x27-drag'); if (dy > -6 || dy < -60) unlock(); else L.style.transform = ''; };
+    L.addEventListener('pointerup', end); L.addEventListener('pointercancel', () => { y0 = null; L.classList.remove('x27-drag'); L.style.transform = ''; });
+    L.addEventListener('keydown', e => { if (e.key === 'Tab') return; e.preventDefault(); unlock(); });
+  }
+  function unlock() {
+    const L = $('#x27-lock'); if (!L || L.classList.contains('x27-out')) return;
+    L.style.transform = ''; L.classList.add('x27-out');
+    setTimeout(() => L.remove(), 460);
+  }
+
+  /* ------------------------------------------------------- Assistant */
+  const AI_SET = () => API.store.get('x27.ai', { on: true, files: true, act: true, local: false });
+  function toggleAI() { if ($('#x27-ai') && !$('#x27-ai').classList.contains('x27-out')) closeAI(); else openAI(); }
+  function closeAI() {
+    const p = $('#x27-ai'); if (!p || p.classList.contains('x27-out')) return;
+    p.classList.add('x27-out'); const b = $('#x27-ai-btn'); if (b) b.classList.remove('on-open');
+    setTimeout(() => p.remove(), 240);
+  }
+  function openAI() {
+    API.Desk.closeFlyouts(); API.Menu.closeAll(); closeWidgets();
+    const old = $('#x27-ai'); if (old) old.remove();
+    const p = mk('aside', 'x27-ai'); p.id = 'x27-ai'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Assistant');
+    const hr = new Date().getHours();
+    const head = mk('header', 'x27-ai-h');
+    head.append(mk('span', 'x27-ai-logo', spark()), mk('b', '', 'Assistant'), mk('span', 'x27-sp'),
+      btn('x27-wh-btn', I.chat, 'New chat', () => { log.replaceChildren(); intro.hidden = false; inp.value = ''; inp.focus(); }),
+      btn('x27-wh-btn', G.x, 'Close', closeAI));
+    const body = mk('div', 'x27-ai-body');
+    const intro = mk('div', 'x27-ai-intro');
+    intro.append(mk('h2', '', hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'), mk('p', '', 'How can I help you today?'));
+    const chips = mk('div', 'x27-ai-chips');
+    ['Summarise my day', 'Find my notes', 'Turn on dark mode', 'Open Settings', 'Plan a focus session'].forEach(t => chips.append(btn('x27-chip', t, null, () => ask(t))));
+    intro.append(chips);
+    /* Hybrid intelligence card */
+    const s = AI_SET();
+    const hc = mk('section', 'x27-ai-card');
+    const hh = mk('div', 'x27-ai-ch');
+    const master = mk('label', 'x27-tgl'); const mi = mk('input'); mi.type = 'checkbox'; mi.checked = s.on; mi.setAttribute('aria-label', 'Hybrid intelligence'); master.append(mi, mk('i'));
+    hh.append(mk('span', 'x27-ai-mini', spark()), mk('b', '', 'Hybrid intelligence'), master);
+    hc.append(hh, mk('p', '', 'Let the Assistant use your files, take actions and run local models on this PC.'));
+    const opts = [['files', 'Access your files', 'Find and use documents on this PC'], ['act', 'Take actions', 'Open apps and change settings for you'], ['local', 'Use local models', 'Run tasks on this PC at no extra cost']];
+    opts.forEach(([k, t, sub]) => {
+      const r = btn('x27-ai-opt' + (s[k] ? ' on' : ''), `<span class="x27-ck">${I.check}</span><span><b>${t}</b><small>${sub}</small></span>`, null, () => {
+        const v = AI_SET(); v[k] = !v[k]; API.store.set('x27.ai', v); r.classList.toggle('on', v[k]); r.setAttribute('aria-pressed', v[k]);
+      });
+      r.dataset.k = k; r.setAttribute('aria-pressed', !!s[k]); hc.append(r);
+    });
+    const setMaster = () => hc.classList.toggle('x27-off', !mi.checked);
+    mi.addEventListener('change', () => { const v = AI_SET(); v.on = mi.checked; API.store.set('x27.ai', v); setMaster(); });
+    setMaster();
+    intro.append(hc);
+    const log = mk('div', 'x27-ai-log'); log.setAttribute('aria-live', 'polite');
+    body.append(intro, log);
+    const form = mk('form', 'x27-ai-form');
+    const inp = mk('textarea', 'x27-ai-in'); inp.rows = 1; inp.placeholder = 'Message the Assistant'; inp.setAttribute('aria-label', 'Message the Assistant');
+    const mic = btn('x27-ai-ib', I.mic, 'Talk', () => API.toast('Voice input is not available here, type instead'));
+    const send = btn('x27-ai-ib x27-ai-send', I.send, 'Send'); send.type = 'submit';
+    form.append(inp, mic, send);
+    form.addEventListener('submit', e => { e.preventDefault(); if (inp.value.trim()) { ask(inp.value.trim()); inp.value = ''; } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    p.append(head, body, form);
+    $('#desktop').append(p);
+    const b = $('#x27-ai-btn'); if (b) b.classList.add('on-open');
+    if (matchMedia('(pointer: fine)').matches) setTimeout(() => inp.focus({ preventScroll: true }), 60);
+    function say(cls, text) { const m = mk('div', 'x27-msg ' + cls); m.textContent = text; log.append(m); body.scrollTop = body.scrollHeight; return m; }
+    function ask(q) {
+      intro.hidden = true;
+      say('x27-me', q);
+      const wait = say('x27-bot x27-typing', '');
+      wait.innerHTML = '<i></i><i></i><i></i>';
+      setTimeout(() => { wait.remove(); const r = reply(q); say('x27-bot', r.text); if (r.act) setTimeout(r.act, 250); }, 650);
+    }
+    function reply(q) {
+      const v = AI_SET(), t = q.toLowerCase();
+      const can = v.on && v.act;
+      const need = 'I can do that once "Take actions" is on in Hybrid intelligence (start a new chat to see it).';
+      if (/dark|light|theme/.test(t)) { const d = /light/.test(t) ? false : /dark/.test(t) ? true : !isDark(); return can ? { text: `Done. Switched to the ${d ? 'dark' : 'light'} theme.`, act: () => applyTheme(d) } : { text: need }; }
+      if (/setting/.test(t)) return can ? { text: 'Opening Settings for you.', act: () => API.Desk.open('settings') } : { text: need };
+      if (/focus|timer/.test(t)) return can ? { text: 'A 25-minute focus session is a good start. I opened Clock so you can set it.', act: () => API.Desk.open('clock') } : { text: 'Try 25 minutes of focus, then a 5-minute break.' };
+      if (/note|file|document/.test(t)) {
+        if (!(v.on && v.files)) return { text: 'Turn on "Access your files" in Hybrid intelligence and I can look through your documents.' };
+        let names = []; try { names = Object.keys(API.FS.all()).slice(0, 5); } catch (e) { names = []; }
+        return { text: names.length ? 'Here is what I found in Documents: ' + names.join(', ') + (can ? '. Opening Files.' : '.') : 'Documents is empty right now.', act: can ? () => API.Desk.open('files') : null };
+      }
+      if (/day|summar|calendar|today/.test(t)) return { text: `It's ${longDate()}. You have 3 things today: Stand-up at 09:30, Lunch with Sam at 13:00 and a Design review at 16:30. It's 21° and sunny.` };
+      if (/weather/.test(t)) return { text: "It's 21° and sunny, with a high of 24° and a low of 13°." };
+      if (/^(hi|hello|hey)\b/.test(t)) return { text: 'Hi! Ask me to find files, change a setting or summarise your day.' };
+      return { text: (v.local && v.on ? 'Answered on this PC: ' : '') + "I'm a demo Assistant, so my answers are canned. Try \"Summarise my day\", \"Find my notes\" or \"Turn on dark mode\"." };
+    }
+  }
+
   /* ---------------------------------------------------------- install once */
   function installOnce(api) {
     if (window.__era_2027) return;
@@ -620,14 +870,23 @@
       const a = e.target.closest('.start-menu[data-view="search"] .sm-app');
       if (a) preview(a.dataset.app);
     });
-    setInterval(() => { if (!on()) return; const d = $('#clock .x27-date'); if (d) d.textContent = dateText(); }, 20000);
+    setInterval(() => { if (!on()) return; const d = $('#clock .x27-date'); if (d) d.textContent = dateText(); tickTop(); }, 15000);
+    /* flyouts opened from the taskbar pill rise from the bottom; from a top pill they drop from the top */
+    document.addEventListener('click', e => {
+      if (!on() || !e.target.closest) return;
+      if (e.target.closest('#taskbar #tray-icons, #taskbar #clock, #taskbar #tray-bell')) { document.body.classList.add('x27-fly-low'); closeAI(); closeWidgets(); }
+    }, true);
+    new MutationObserver(() => { if (on()) { syncPills(); updateNotifPill(); } }).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+    new MutationObserver(() => { lightProps(); if (on()) tickTop(); else cleanup(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(list => {
       if (!on()) return;
+      list.forEach(r => r.removedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('sleep-screen')) lock(); if (n.nodeType === 1 && n.classList.contains('notif-card')) updateNotifPill(); }));
       list.forEach(r => r.addedNodes.forEach(n => {
         if (n.nodeType !== 1) return;
         swapIcons(n);
         if (n.classList.contains('menu-list') && n.parentNode === document.body) { menuIcons(n); placeMenu(n); }
         if (n.classList.contains('tv-cards')) thumbs();
+        if (n.classList.contains('notif-card') || n.classList.contains('cal-notifs')) updateNotifPill();
         if (n.id === 'sm-apps' || (r.target && r.target.id === 'sm-apps')) searchChanged();
       }));
     }).observe(document.body, { childList: true, subtree: true });
@@ -681,18 +940,34 @@
       if ($('#x27-widgets') && !e.target.closest('#x27-widgets, #tb-widgets')) closeWidgets();
       const c = $('.tray-chev.menu-open'); if (c && !e.target.closest('.menu-list')) c.classList.remove('menu-open');
     }, true);
-    document.addEventListener('keydown', e => { if (on() && e.key === 'Escape') { closeWidgets(); const c = $('.tray-chev.menu-open'); if (c) c.classList.remove('menu-open'); } });
+    document.addEventListener('keydown', e => { if (on() && e.key === 'Escape') { closeWidgets(); closeAI(); syncPills(); const c = $('.tray-chev.menu-open'); if (c) c.classList.remove('menu-open'); } });
     document.addEventListener('deskera:window', e => {
       if (!on()) return;
       const d = e.detail || {};
       const f = { notepad, paint, calc: calculator, files, settings, browser, terminal, clock, about, mines }[d.app];
       if (f) f(d);
       swapIcons(d.el);
+      unlock();
     });
     void api;
   }
 
-  (window.DeskEraHooks = window.DeskEraHooks || {})[ID] = {
-    desk(api) { API = api; installOnce(api); dress(api); },
+  let booted = false;
+  const hook = {
+    boot() { const t = $('#boot .boot-text'); if (t) t.textContent = 'Getting ready'; },
+    desk(api) {
+      API = api; installOnce(api); dress(api);
+      lightProps(); taskbar(); themeTile(); topPills(); applyTheme();
+      $('#x27-ai') && $('#x27-ai').remove(); $('#x27-lock') && $('#x27-lock').remove();
+      /* the lock screen greets every start of this era (skipped for automated screenshot runs, which
+         need the desktop; ?lock=1 forces it, and Lock in the power menu always shows it) */
+      const q = new URLSearchParams(location.search).get('lock');
+      if (q === '1' || (q !== '0' && !navigator.webdriver)) lock();
+      booted = true;
+    },
+    lock: () => lock(), unlock: () => unlock(), assistant: () => openAI(), theme: d => applyTheme(d),
   };
+  (window.DeskEraHooks = window.DeskEraHooks || {})[ID] = hook;
+  (window.ErrorOSHooks = window.ErrorOSHooks || {})[ID] = hook;
+  void booted;
 })();

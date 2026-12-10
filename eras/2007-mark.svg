@@ -1,25 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".55" stop-color="#d9f4ff"/>
-      <stop offset="1" stop-color="#7fd2ff"/>
-    </linearGradient>
-    <radialGradient id="d" cx=".4" cy=".35" r=".7">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".6" stop-color="#bff0ff"/>
-      <stop offset="1" stop-color="#5cc6ff"/>
-    </radialGradient>
-    <filter id="g" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/>
-      <feFlood flood-color="#9fe6ff" flood-opacity=".85"/>
-      <feComposite in2="b" operator="in" result="glow"/>
-      <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-  <g filter="url(#g)">
-    <rect x="9" y="12" width="46" height="32" rx="6" fill="none" stroke="url(#s)" stroke-width="5"/>
-    <circle cx="32" cy="28" r="6.5" fill="url(#d)"/>
-    <rect x="25" y="47" width="14" height="4.5" rx="2.2" fill="url(#s)"/>
-  </g>
+<!-- ErrorOS emblem, glass era: a glass orb ring around a glassy E + spark. Original. -->
+<defs><radialGradient id="o" cx=".5" cy=".85" r=".75"><stop offset="0" stop-color="#7fe0ff" stop-opacity=".55"/><stop offset=".6" stop-color="#2a7fd6" stop-opacity=".18"/><stop offset="1" stop-color="#0a2a66" stop-opacity=".05"/></radialGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9fe2ff"/><stop offset="1" stop-color="#3fb4ff"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#eefaff"/><stop offset="1" stop-color="#7fd3ff"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="k" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff7b1c"/></radialGradient></defs>
+<g transform="scale(.64)"><circle cx="50" cy="50" r="45" fill="url(#o)"/>
+<circle cx="50" cy="50" r="45" fill="none" stroke="url(#r)" stroke-width="4"/>
+<circle cx="50" cy="50" r="41.5" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+<path d="M18 40A33 26 0 0 1 82 40C70 34 30 34 18 40Z" fill="url(#h)"/>
+<path d="M37 28H65.25A5.75 5.75 0 0 1 65.25 39.5H44A2.5 2.5 0 0 0 41.5 42V41.75A2.5 2.5 0 0 0 44 44.25H44.25A5.75 5.75 0 0 1 44.25 55.75H44A2.5 2.5 0 0 0 41.5 58.25V58A2.5 2.5 0 0 0 44 60.5H65.25A5.75 5.75 0 0 1 65.25 72H37A7 7 0 0 1 30 65V35A7 7 0 0 1 37 28Z" fill="url(#g)"/><circle cx="64.4" cy="50" r="6.6" fill="url(#k)"/></g>
 </svg>

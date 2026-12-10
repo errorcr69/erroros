@@ -135,6 +135,7 @@ Object.assign(ICON, {
   launch: svg('<rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#8e9aaf"/><g fill="#fff"><rect x="5.5" y="5.5" width="3.4" height="3.4" rx="1"/><rect x="10.3" y="5.5" width="3.4" height="3.4" rx="1"/><rect x="15.1" y="5.5" width="3.4" height="3.4" rx="1"/><rect x="5.5" y="10.3" width="3.4" height="3.4" rx="1"/><rect x="10.3" y="10.3" width="3.4" height="3.4" rx="1"/><rect x="15.1" y="10.3" width="3.4" height="3.4" rx="1"/><rect x="5.5" y="15.1" width="3.4" height="3.4" rx="1"/><rect x="10.3" y="15.1" width="3.4" height="3.4" rx="1"/><rect x="15.1" y="15.1" width="3.4" height="3.4" rx="1"/></g>'),
   store: svg('<path d="M4 8h16l-1.2 12a1.5 1.5 0 0 1-1.5 1.3H6.7a1.5 1.5 0 0 1-1.5-1.3z" fill="#3b82f6"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" stroke="#3b82f6" stroke-width="1.8" fill="none"/><rect x="8" y="11" width="3.5" height="3.5" fill="#ff6b6b"/><rect x="12.5" y="11" width="3.5" height="3.5" fill="#6bcb77"/><rect x="8" y="15.5" width="3.5" height="3.5" fill="#4d96ff"/><rect x="12.5" y="15.5" width="3.5" height="3.5" fill="#ffd93d"/>'),
 });
+if (window.ErrorOSIcons) Object.assign(ICON, window.ErrorOSIcons.default); /* detailed original art: icons/appicons.js */
 /* White line glyphs: the flat "tile" look (phone icons, live tiles). Same artwork idea, drawn as a single colour. */
 const gl = body => svg(`<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</g>`);
 const GLYPH = {
@@ -1290,10 +1291,11 @@ const Phone = (() => {
     screen.append(lock, status);
     if (e.os === 'i') screen.append(nc, cc, h('div', { class: 'cc-grab', 'aria-hidden': 'true' })); else screen.append(shade);
     screen.append(nav, h('div', { class: 'p-dim' }), h('div', { class: 'p-torch' }));
+    if (e.nav === 'indicator') { const zone = h('div', { class: 'p-homezone', 'aria-hidden': 'true' }); zone.addEventListener('pointerdown', ev => homeSwipe(ev, false)); screen.insertBefore(zone, nav); }
     if (island) screen.append(island);
     if (e.id === 'i2017') screen.append(h('div', { class: 'notch' }));
     screen.append(h('span', { class: 'punch' }));
-    tick(); setStatusTone('lock');
+    tick(); setStatusTone('lock'); refreshWidgets(); requestAnimationFrame(refreshWidgets);
     battery();
     $('.p-dim', screen).style.opacity = ((100 - store.get('pbright', 100)) / 100 * .8).toFixed(2);
     stage.onpointermove = ev => {
@@ -1383,14 +1385,139 @@ const Phone = (() => {
     const pages = [pc.grid, ...(rest.length ? [rest] : [])];
     let n = 0;
     const pagesEl = h('div', { class: 'p-pages' }, pages.map(list => h('div', { class: 'p-grid' }, list.slice(0, per).map(id => appIcon(id, n++)))));
-    const dots = h('div', { class: 'p-dots' }, pages.map((_, i) => h('i', { class: i ? '' : 'on' })));
-    pagesEl.addEventListener('scroll', () => { const i = Math.round(pagesEl.scrollLeft / Math.max(1, pagesEl.clientWidth)); $$('i', dots).forEach((d, j) => d.classList.toggle('on', i === j)); }, { passive: true });
+    /* iOS: a third page of big widgets, made from ErrorOS's own data */
+    if (era.os === 'i') pagesEl.append(buildWidgetPage());
+    const dots = h('div', { class: 'p-dots' }, [...pagesEl.children].map((_, i) => h('i', { class: i ? '' : 'on' })));
+    const syncDots = () => { const i = Math.round(pagesEl.scrollLeft / Math.max(1, pagesEl.clientWidth)); [...dots.children].forEach((d, j) => d.classList.toggle('on', i === j)); };
+    let pagingT = 0;
+    pagesEl.addEventListener('scroll', () => { syncDots(); const hm = pagesEl.parentElement; if (!hm) return; hm.classList.add('paging'); clearTimeout(pagingT); pagingT = setTimeout(() => hm.classList.remove('paging'), 900); }, { passive: true });
+    dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target); if (i >= 0) pagesEl._go ? pagesEl._go(i) : pagesEl.scrollTo({ left: i * pagesEl.clientWidth, behavior: 'smooth' }); });
+    pageDrag(pagesEl);
     const dock = h('div', { class: 'p-dock' }, pc.dock.map(id => id === '@drawer'
       ? h('button', { class: 'p-app-ic p-drawer-btn', type: 'button', 'aria-label': 'All apps', onclick: () => toggleDrawer(true) }, h('span', { class: 'ic', html: UI.apps }), h('span', { class: 'lbl' }, 'Apps'))
       : appIcon(id, n++)));
     const el = h('div', { class: 'p-home' }, w, glance, h('div', { class: 'p-widgets' }, wx, calw), search, pagesEl, dots, dock);
     el._w = w;
     return el;
+  }
+  /* ---------- home page 3: big widgets (weather, activity rings, calendar, battery) ---------- */
+  function buildWidgetPage() {
+    const tap = id => e => openApp(id, null, e.currentTarget);
+    const wx = h('button', { class: 'wg wg-wx', type: 'button', 'aria-label': 'Weather', onclick: tap('weather') },
+      h('span', { class: 'wg-city' }), h('b', { class: 'wg-temp' }, '21°'), h('span', { class: 'wg-sky', html: UI.sun }),
+      h('span', { class: 'wg-cond' }, 'Sunny'), h('span', { class: 'wg-hl' }, 'H:24° L:15°'), h('span', { class: 'wg-hours' }));
+    const ring = (r, c, cls) => `<circle cx="50" cy="50" r="${r}" stroke="${c}" opacity=".26"/><circle class="${cls}" cx="50" cy="50" r="${r}" stroke="${c}" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/>`;
+    const act = h('button', { class: 'wg wg-act', type: 'button', 'aria-label': 'Activity', onclick: tap('clock') },
+      h('span', { class: 'wg-rings', html: `<svg viewBox="0 0 100 100" fill="none" stroke-width="11" stroke-linecap="round">${ring(42, '#fa114f', 'r1')}${ring(29, '#a6ff00', 'r2')}${ring(16, '#00d7ff', 'r3')}</svg>` }),
+      h('span', { class: 'wg-stats' }, h('b', { class: 's1' }), h('b', { class: 's2' }), h('b', { class: 's3' })));
+    const cal = h('button', { class: 'wg wg-cal', type: 'button', 'aria-label': 'Calendar', onclick: tap('calendar') },
+      h('span', { class: 'wg-wd' }), h('b', { class: 'wg-day' }), h('span', { class: 'wg-evs' }));
+    const bat = h('button', { class: 'wg wg-bat', type: 'button', 'aria-label': 'Batteries', onclick: tap('settings') },
+      h('span', { class: 'wg-bring', html: `<svg viewBox="0 0 100 100" fill="none" stroke-width="9" stroke-linecap="round"><circle cx="50" cy="50" r="42" stroke="currentColor" opacity=".18"/><circle class="bl" cx="50" cy="50" r="42" stroke="#30d158" pathLength="100" stroke-dasharray="86 100" transform="rotate(-90 50 50)"/></svg>` }, h('i', { html: GLYPH.phone || '' })),
+      h('span', { class: 'wg-btxt' }, h('small', {}, 'This phone'), h('b', { class: 'wg-bpct' }, '86%'), h('span', { class: 'wg-bbar' }, h('i'))));
+    return h('div', { class: 'p-wpage', role: 'group', 'aria-label': 'Widgets' }, wx, act, cal, bat);
+  }
+  function refreshWidgets() {
+    const pg = home && $('.p-wpage', home); if (!pg) return;
+    const d = new Date(), hr = d.getHours(), mins = hr * 60 + d.getMinutes();
+    const place = store.get('apps.wxPlace', null);
+    let city = place && place.name;
+    if (!city) { try { city = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g, ' '); } catch { city = 'Your city'; } }
+    $('.wg-city', pg).textContent = city;
+    const tAt = x => Math.round(19.5 + 4.5 * Math.sin((x - 9) / 24 * Math.PI * 2));
+    $('.wg-temp', pg).textContent = tAt(hr) + '°';
+    $('.wg-hours', pg).replaceChildren(...[1, 2, 3, 4, 5].map(k => { const x = (hr + k) % 24, night = x < 6 || x > 20;
+      return h('span', {}, h('small', {}, pad(x)), h('i', { html: night ? GLYPH.weather : UI.sun }), h('b', {}, tAt(x) + '°')); }));
+    $('.wg-cond', pg).textContent = hr < 6 || hr > 20 ? 'Clear' : 'Sunny';
+    const g1 = $('.p-pages > .p-grid', home);
+    if (g1) { const cs = getComputedStyle(g1); pg.style.paddingTop = Math.max(8, parseFloat(cs.paddingTop) || 0) + 'px'; const px = Math.max(16, Math.min(28, parseFloat(cs.paddingLeft) || 0)) + 'px'; pg.style.paddingLeft = pg.style.paddingRight = px; }
+    const f = Math.min(1, mins / 1260);
+    const move = Math.round(520 * f * 1.08), ex = Math.round(30 * f * .9), st = Math.min(12, Math.round(hr * .62));
+    $('.r1', pg).setAttribute('stroke-dasharray', `${Math.min(99.9, move / 500 * 100).toFixed(1)} 100`);
+    $('.r2', pg).setAttribute('stroke-dasharray', `${Math.min(99.9, ex / 30 * 100).toFixed(1)} 100`);
+    $('.r3', pg).setAttribute('stroke-dasharray', `${Math.min(99.9, st / 12 * 100).toFixed(1)} 100`);
+    $('.s1', pg).textContent = `${move}/500`; $('.s2', pg).textContent = `${ex}/30`; $('.s3', pg).textContent = `${st}/12`;
+    $('.wg-wd', pg).textContent = d.toLocaleDateString(undefined, { weekday: 'long' }).toUpperCase();
+    $('.wg-day', pg).textContent = d.getDate();
+    const ymd = x => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`, today = ymd(d);
+    const evs = (store.get('apps.events', null) || []).filter(e => e && e.date >= today).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 2);
+    const when = e => { if (e.date === today) return e.time || 'Today'; const x = new Date(e.date + 'T12:00'); return x.toLocaleDateString(undefined, { weekday: 'short' }) + (e.time ? ' ' + e.time : ''); };
+    $('.wg-evs', pg).replaceChildren(...(evs.length ? evs.map(e => h('span', { class: 'wg-ev' }, h('b', {}, e.title), h('small', {}, when(e)))) : [h('span', { class: 'wg-none' }, 'No more events today')]));
+  }
+  function setWidgetBattery(l) {
+    const pg = home && $('.p-wpage', home); if (!pg) return;
+    const pct = Math.round(l * 100);
+    $('.bl', pg).setAttribute('stroke-dasharray', `${Math.max(1, pct)} 100`);
+    $('.bl', pg).setAttribute('stroke', pct <= 20 ? '#ff453a' : '#30d158');
+    $('.wg-bpct', pg).textContent = pct + '%';
+    $('.wg-bbar i', pg).style.width = pct + '%';
+  }
+
+  /* ---------- home pages: drag with a mouse or pen, 1:1, with momentum and rubber-banding at the ends.
+     Touch keeps the browser's own scroll-snap paging. A drag never opens an app. ---------- */
+  function pageDrag(el) {
+    let g = null, raf = 0, eat = false;
+    const W = () => el.clientWidth || 1, N = () => Math.max(1, Math.round(el.scrollWidth / W()));
+    const band = x => (1 - 1 / (x * .55 / W() + 1)) * W();
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    const settle = () => { el.style.scrollSnapType = ''; el.style.scrollBehavior = ''; el.style.translate = ''; };
+    const go = (i, v = 0) => {
+      stop();
+      const to = Math.max(0, Math.min(N() - 1, i)) * W(), from = el.scrollLeft, rb0 = parseFloat(el.style.translate) || 0;
+      if (reduced()) { el.style.scrollSnapType = 'none'; el.scrollLeft = to; settle(); return; }
+      el.style.scrollSnapType = 'none'; el.style.scrollBehavior = 'auto';
+      const dist = Math.abs(to - from) + Math.abs(rb0), dur = Math.max(260, Math.min(560, 300 + dist / W() * 260 - Math.abs(v) * 60)), t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3.2);
+        el.scrollLeft = from + (to - from) * e;
+        el.style.translate = rb0 ? `${(rb0 * (1 - e)).toFixed(1)}px 0` : '';
+        if (p < 1) raf = requestAnimationFrame(step); else { raf = 0; el.scrollLeft = to; settle(); }
+      };
+      raf = requestAnimationFrame(step);
+    };
+    el._go = go;
+    el.addEventListener('pointerdown', e => {
+      eat = false;
+      if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('input, textarea, select')) return;
+      g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, s0: el.scrollLeft, drag: false, pts: [[performance.now(), e.clientX]] };
+    });
+    el.addEventListener('pointermove', e => {
+      if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+      if (!g.drag) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) { if (Math.abs(dy) > 12) g = null; return; }
+        g.drag = true; eat = true; stop();
+        g.s0 = el.scrollLeft - (parseFloat(el.style.translate) || 0);
+        g.x0 = e.clientX; el.classList.add('dragging');
+        el.style.scrollSnapType = 'none'; el.style.scrollBehavior = 'auto';
+        try { el.setPointerCapture(g.id); } catch { /* the pointer is gone */ }
+      }
+      const k = screen.offsetWidth / (screen.getBoundingClientRect().width || 1);
+      const want = g.s0 - (e.clientX - g.x0) * k, max = (N() - 1) * W();
+      if (want < 0) { el.scrollLeft = 0; el.style.translate = `${band(-want).toFixed(1)}px 0`; }
+      else if (want > max) { el.scrollLeft = max; el.style.translate = `${(-band(want - max)).toFixed(1)}px 0`; }
+      else { el.scrollLeft = want; el.style.translate = ''; }
+      g.pts.push([performance.now(), e.clientX]); if (g.pts.length > 8) g.pts.shift();
+    });
+    const end = e => {
+      if (!g || e.pointerId !== g.id) return;
+      const s = g; g = null;
+      if (!s.drag) return;
+      el.classList.remove('dragging');
+      const now = performance.now(), last = s.pts[s.pts.length - 1], recent = s.pts.filter(p => now - p[0] < 120), a = recent.length > 1 ? recent[0] : s.pts[Math.max(0, s.pts.length - 2)];
+      const v = now - last[0] > 120 ? 0 : (last[1] - a[1]) / Math.max(16, last[0] - a[0]); // px per ms; > 0 = moving right
+      const k = screen.offsetWidth / (screen.getBoundingClientRect().width || 1);
+      const cur = Math.round(s.s0 / W()), moved = s.s0 - (e.clientX - s.x0) * k, off = moved - cur * W();
+      let to = Math.round((moved - v * 260 * k) / W());
+      if (to === cur && Math.abs(off) > W() * .35) to = cur + Math.sign(off); // past a third of a page: go on
+      to = Math.max(cur - 1, Math.min(cur + 1, to));
+      go(to, v);
+    };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+    /* the click that ends a drag must not open the app under the pointer */
+    el.addEventListener('click', e => { if (eat) { e.stopPropagation(); e.preventDefault(); eat = false; } }, true);
+    el.addEventListener('dragstart', e => e.preventDefault());
   }
   function buildDrawer() {
     const q = h('input', { class: 'dr-search', type: 'search', placeholder: 'Search apps', 'aria-label': 'Search apps' });
@@ -1413,7 +1540,14 @@ const Phone = (() => {
       n.append(h('button', { type: 'button', 'aria-label': 'Back', html: icons[0], onclick: back }), h('button', { type: 'button', 'aria-label': 'Home', html: icons[1], onclick: homeKey }), h('button', { type: 'button', 'aria-label': 'Recent apps', html: icons[2], onclick: toggleRecents }));
     } else if (era.nav === 'hw') {
       n.append(h('button', { type: 'button', 'aria-label': 'Back', html: UI.back, onclick: back }), h('button', { type: 'button', 'aria-label': 'Home', html: UI.home, onclick: homeKey }), h('button', { type: 'button', 'aria-label': 'Recent apps', html: UI.recents, onclick: toggleRecents }));
-    } else if (era.nav === 'pill' || era.nav === 'indicator') {
+    } else if (era.nav === 'indicator') {
+      /* the home indicator: swipe up (handled by homeSwipe), hold for recent apps, Enter/Space for Home */
+      const pill = h('button', { class: 'pill', type: 'button', 'aria-label': 'Home (swipe up to go home, hold for recent apps)' });
+      pill.addEventListener('pointerdown', e => homeSwipe(e, true));
+      pill.addEventListener('click', e => { if (e.detail === 0) homeKey(); });
+      n.addEventListener('pointerdown', e => { if (e.target === n && appview) homeSwipe(e, false); });
+      n.append(pill);
+    } else if (era.nav === 'pill') {
       const pill = h('button', { class: 'pill', type: 'button', 'aria-label': 'Home (hold for recent apps)' });
       let t, held, y0;
       pill.addEventListener('pointerdown', e => { held = false; y0 = e.clientY; t = setTimeout(() => { held = true; toggleRecents(); }, 420); });
@@ -1521,20 +1655,24 @@ const Phone = (() => {
     const bar = h('header', { class: 'p-appbar' }, backBtn, h('span', { class: 'ab-ic', html: ICON[id] }), title, h('button', { class: 'ab-more', type: 'button', 'aria-label': 'More options', html: UI.dots, onclick: e => { const r = e.currentTarget.getBoundingClientRect(); Menu.open([{ label: 'Settings', act: () => openApp('settings') }, { label: 'Help', act: () => openApp('about') }, { label: 'Close app', act: back }], r.left - 140, r.bottom, { cls: 'phone-menu' }); } }));
     if (era.os === 'i') { backBtn.innerHTML = '<span class="chev">‹</span><span class="ab-back-txt">Home</span>'; backBtn.classList.add('ios-back'); }
     appview = h('section', { class: 'p-appview', role: 'dialog', 'data-app': id, 'aria-label': app.name, style: { '--bar': appBar(id), '--c': app.c } }, bar, body);
-    appview._id = id;
+    appview._id = id; appview._from = fromEl || null;
     if (fromEl && !reduced()) {
       const r = fromEl.getBoundingClientRect(), s = screen.getBoundingClientRect();
       appview.style.setProperty('--ox', ((r.left + r.width / 2 - s.left) / s.width * 100) + '%');
       appview.style.setProperty('--oy', ((r.top + r.height / 2 - s.top) / s.height * 100) + '%');
     }
+    /* measure the tapped icon before anything moves: the app card will grow out of exactly that rectangle */
+    const box = fromEl && zoomy() && !reduced() ? iconBox(fromEl) : null;
     appview.classList.add('opening');
+    if (box) { appview.classList.add('zoomfx'); zooming(true); }
     screen.insertBefore(appview, lock);
     open = [id, ...open.filter(x => x !== id)].slice(0, 8);
     setStatusTone('app');
     islandPulse(ICON[id], app.name, true);
     app.render(body, { arg, setTitle: t => { title.textContent = t.replace(/ - \w+$/, ''); }, close: back, open: (i, a) => openApp(i, a), toast, phone: true });
     document.dispatchEvent(new CustomEvent('deskera:phone-app', { detail: { app: id, el: appview, body, era } }));
-    setTimeout(() => appview && appview.classList.remove('opening'), 450);
+    if (box) zoomOpen(appview, box);
+    else { const v = appview; setTimeout(() => v.classList.remove('opening'), 450); }
   }
   function appBar(id) {
     if (era.id === 'p2014') return APPS[id].c;
@@ -1543,8 +1681,231 @@ const Phone = (() => {
   function closeApp() {
     if (!appview) return;
     const v = appview; appview = null;
-    if (reduced()) v.remove(); else { v.classList.add('closing'); setTimeout(() => v.remove(), 300); }
+    if (reduced()) { v.remove(); dropHomeHold(); }
+    else if (zoomy()) { v.classList.add('closing'); zoomClose(v); }
+    else { v.classList.add('closing'); setTimeout(() => v.remove(), 300); }
     setStatusTone('home');
+  }
+
+  /* ---------- the iPhone-style app zoom ----------
+     Open: the app card starts exactly on the tapped icon (same size, same corner radius) and springs out to
+     full screen, with the icon art on top for the first ~40%; the home screen zooms up and fades, the wallpaper
+     zooms a little. Close: the card shrinks back into its icon (looked up again at close time) or, when that
+     icon is not on screen, to the centre-bottom while fading. Transform and opacity only (Web Animations). */
+  const zoomy = () => era.os === 'i' || era.id === 'p2023';
+  const zoomHome = () => era.id !== 'i2007'; // 2007 flies its icons out instead (eras/i2007.css)
+  const homeScale = () => era.id === 'p2023' ? .94 : 1.1;
+  /* the wallpaper zoom: skipped under the live-glass eras' blurred dock and widgets (every frame would re-blur them), kept in Smooth mode */
+  const zoomWall = () => lite() || !(era.id === 'i2025' || era.id === 'i2027');
+  const SPRING = (() => {
+    try { if (!CSS.supports('animation-timing-function', 'linear(0, 1)')) return null; } catch { return null; }
+    const z = .82, w = 7.6, wd = w * Math.sqrt(1 - z * z), pts = [];
+    for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(i === 40 ? '1' : (1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t))).toFixed(4)); }
+    return `linear(${pts.join(', ')})`;
+  })();
+  const EASE = SPRING || 'cubic-bezier(.2,.9,.25,1)';
+  const OPEN_MS = 500, CLOSE_MS = 470;
+  const toLocal = () => { const s = screen.getBoundingClientRect(), k = screen.offsetWidth / (s.width || 1); return (x, y) => [(x - s.left) * k, (y - s.top) * k]; };
+  const radiusOf = (el, w) => { const v = getComputedStyle(el).borderTopLeftRadius, n = parseFloat(v) || 0; return /%/.test(v) ? n / 100 * w : n; };
+  /* the icon's rectangle in screen pixels, at rest (undoes a transform on the button, e.g. the 2007 fly-out) */
+  function iconBox(btn) {
+    if (!btn || !btn.isConnected) return null;
+    const ic = btn.matches('.wg') ? btn : $('.ic', btn) || btn, w = ic.offsetWidth, hh = ic.offsetHeight;
+    if (!w || !hh || getComputedStyle(btn).visibility === 'hidden') return null;
+    const L = toLocal(), r = ic.getBoundingClientRect();
+    let [cx, cy] = L(r.left + r.width / 2, r.top + r.height / 2);
+    const cs = getComputedStyle(btn);
+    if (cs.transform && cs.transform !== 'none') {
+      const m = new DOMMatrix(cs.transform);
+      if (m.a > .01 && m.d > .01) {
+        const b = btn.getBoundingClientRect(), [bl, bt] = L(b.left, b.top), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+        cx = bl - ox + m.a * ox - m.e + (cx - bl) / m.a; cy = bt - oy + m.d * oy - m.f + (cy - bt) / m.d;
+      }
+    }
+    return { cx, cy, w, h: hh, rad: radiusOf(ic, w) || Math.round(w * .225), ic };
+  }
+  /* where an app's icon is right now, if it is on the visible home page or in the dock */
+  function findIcon(v) {
+    const W = screen.offsetWidth, H = screen.offsetHeight;
+    const ok = b => b && b.cx > 0 && b.cx < W && b.cy > 0 && b.cy < H;
+    const from = v._from && v._from.isConnected && home.contains(v._from) ? iconBox(v._from) : null;
+    if (ok(from)) return from;
+    for (const btn of $$(`.p-app-ic[data-app="${v._id}"]`, home)) { const b = iconBox(btn); if (ok(b)) return b; }
+    return null;
+  }
+  /* a copy of the icon art that rides on top of the card */
+  function ghostOf(box) {
+    const g = box.ic.cloneNode(true);
+    const P = ['display', 'width', 'height', 'color', 'opacity', 'position', 'top', 'left', 'right', 'bottom', 'padding', 'background-color', 'background-image', 'background-size', 'background-position', 'background-repeat',
+      'border-radius', 'border', 'box-shadow', 'overflow', 'clip-path', 'transform', 'place-items', 'align-items', 'justify-content', 'font', 'text-align', 'line-height', 'gap', 'flex-direction', 'object-fit'];
+    const src = [box.ic, ...box.ic.querySelectorAll('*')], dst = [g, ...g.querySelectorAll('*')];
+    src.forEach((el, i) => { if (el instanceof SVGElement && el.tagName.toLowerCase() !== 'svg') return; const cs = getComputedStyle(el), d = dst[i]; P.forEach(k => d.style.setProperty(k, cs.getPropertyValue(k))); });
+    g.removeAttribute('onclick'); g.setAttribute('aria-hidden', 'true'); g.classList.add('p-zoomicon');
+    Object.assign(g.style, { position: 'absolute', left: (box.cx - box.w / 2) + 'px', top: (box.cy - box.h / 2) + 'px', width: box.w + 'px', height: box.h + 'px',
+      margin: '0', transform: 'none', transformOrigin: '50% 50%', zIndex: 31, pointerEvents: 'none', boxSizing: 'border-box' });
+    if (box.ic.matches('.wg')) g.style.padding = getComputedStyle(box.ic).padding;
+    return g;
+  }
+  const cardOf = v => ({ w: v.offsetWidth, h: v.offsetHeight, x: v.offsetLeft + v.offsetWidth / 2, y: v.offsetTop + v.offsetHeight / 2 });
+  const stateAt = (c, box) => ({ sx: box.w / c.w, sy: box.h / c.h, tx: box.cx - c.x, ty: box.cy - c.y, rad: box.rad });
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const OFFS = [0, .06, .14, .25, .4, .58, .78, 1];
+  function cardFrames(a, b) {
+    return OFFS.map(p => { const sx = lerp(a.sx, b.sx, p), sy = lerp(a.sy, b.sy, p), r = Math.max(0, lerp(a.rad, b.rad, p));
+      return { offset: p, transform: `translate(${lerp(a.tx, b.tx, p).toFixed(2)}px, ${lerp(a.ty, b.ty, p).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`, borderRadius: `${(r / sx).toFixed(2)}px / ${(r / sy).toFixed(2)}px` }; });
+  }
+  function ghostFrames(c, a, b, box) {
+    return OFFS.map(p => { const sx = lerp(a.sx, b.sx, p), sy = lerp(a.sy, b.sy, p), s = Math.min(sx * c.w, sy * c.h) / box.w;
+      return { offset: p, transform: `translate(${(c.x + lerp(a.tx, b.tx, p) - box.cx).toFixed(2)}px, ${(c.y + lerp(a.ty, b.ty, p) - box.cy).toFixed(2)}px) scale(${s.toFixed(4)})` }; });
+  }
+  /* the home screen and wallpaper behind the card. p = 0: home at rest; p = 1: zoomed away behind an app */
+  const homeFrame = p => ({ transform: `scale(${(1 + (homeScale() - 1) * p).toFixed(4)})`, opacity: +(1 - p).toFixed(3) });
+  const wallFrame = p => ({ scale: (1 + .06 * p).toFixed(4) });
+  let homeAnims = [], homeAB = [0, 1], homeHold = null, zoomT = 0;
+  /* where the home screen is right now (0..1), even halfway through an animation */
+  function homeNow() {
+    if (homeHold) return homeHold.p;
+    const a = homeAnims[0];
+    if (a && a.playState === 'running') { const pr = a.effect.getComputedTiming().progress; if (pr != null) return homeAB[0] + (homeAB[1] - homeAB[0]) * pr; }
+    return 1;
+  }
+  function zooming(on) { clearTimeout(zoomT); stage.classList.toggle('zooming', on); }
+  function homeTo(a, b, ms, easing) {
+    homeAnims.forEach(x => x.cancel());
+    homeAnims = []; homeAB = [a, b];
+    if (zoomHome()) homeAnims.push(home.animate([homeFrame(a), homeFrame(b)], { duration: ms, easing }));
+    if (zoomWall()) homeAnims.push(wall.animate([wallFrame(a), wallFrame(b)], { duration: ms, easing }));
+    return homeAnims;
+  }
+  /* a paused version for the finger to scrub */
+  function holdHome(p) {
+    if (!homeHold) {
+      homeAnims.forEach(x => x.cancel()); homeAnims = [];
+      const list = [];
+      if (zoomHome()) list.push(home.animate([homeFrame(0), homeFrame(1)], { duration: 1000, fill: 'both' }));
+      if (zoomWall()) list.push(wall.animate([wallFrame(0), wallFrame(1)], { duration: 1000, fill: 'both' }));
+      list.forEach(x => x.pause());
+      homeHold = { list, p: 1 };
+    }
+    homeHold.p = Math.max(0, Math.min(1, p));
+    homeHold.list.forEach(x => { x.currentTime = homeHold.p * 1000; });
+  }
+  function dropHomeHold() { if (homeHold) { homeHold.list.forEach(x => x.cancel()); homeHold = null; } }
+  function zoomOpen(v, box) {
+    zooming(true);
+    const c = cardOf(v), a = stateAt(c, box), b = { sx: 1, sy: 1, tx: 0, ty: 0, rad: radiusOf(screen, c.w) };
+    const g = ghostOf(box);
+    v.after(g); v._ghost = g;
+    const card = v.animate(cardFrames(a, b), { duration: OPEN_MS, easing: EASE, fill: 'backwards' });
+    g.animate(ghostFrames(c, a, b, box), { duration: OPEN_MS, easing: EASE, fill: 'both' });
+    g.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: OPEN_MS * .4, easing: 'linear', fill: 'forwards' });
+    dropHomeHold(); homeTo(0, 1, OPEN_MS, EASE);
+    const gen = v._zgen = (v._zgen || 0) + 1;
+    const done = () => { g.remove(); if (v._ghost === g) v._ghost = null; if (v._zgen !== gen) return; if (!v.classList.contains('closing')) { v.classList.add('zoomed'); v.classList.remove('zoomfx', 'opening'); } if (!homeHold) zoomT = setTimeout(() => zooming(false), 30); };
+    card.onfinish = done; card.oncancel = () => g.remove();
+  }
+  function zoomClose(v, vel = 0) {
+    const cs = getComputedStyle(v), c = cardOf(v);
+    const m = new DOMMatrix(cs.transform && cs.transform !== 'none' ? cs.transform : undefined), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+    const sx = m.a || 1, sy = m.d || 1;
+    const a = { sx, sy, tx: m.e + (ox - c.w / 2) * (1 - sx), ty: m.f + (oy - c.h / 2) * (1 - sy), rad: (parseFloat(cs.borderTopLeftRadius) || 0) * Math.min(sx, sy) };
+    if (a.rad < 1) a.rad = radiusOf(screen, c.w);
+    v._zgen = (v._zgen || 0) + 1;
+    v.getAnimations().forEach(x => x.cancel());
+    if (v._ghost) { v._ghost.remove(); v._ghost = null; }
+    v.classList.add('zoomfx'); v.classList.remove('zoomed', 'opening');
+    zooming(true);
+    const hp = homeNow();
+    dropHomeHold();
+    stage.classList.remove('on-app'); stage.classList.add('on-home');
+    const box = findIcon(v);
+    const ms = Math.round(CLOSE_MS - Math.min(120, Math.abs(vel) * 60));
+    let anim;
+    if (box) {
+      const b = stateAt(c, box), g = ghostOf(box);
+      v.after(g); v._ghost = g;
+      anim = v.animate(cardFrames(a, b), { duration: ms, easing: EASE, fill: 'forwards' });
+      g.animate(ghostFrames(c, a, b, box), { duration: ms, easing: EASE, fill: 'both' });
+      g.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1, offset: .72 }, { opacity: 1 }], { duration: ms, easing: 'linear', fill: 'both' });
+    } else {
+      const s = .3, b = { sx: s, sy: s, tx: 0, ty: c.h / 2 - c.h * s / 2 - c.h * .08, rad: 34 };
+      anim = v.animate(cardFrames(a, b), { duration: ms, easing: EASE, fill: 'forwards' });
+      v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .8, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    }
+    homeTo(hp, 0, ms, EASE);
+    let gone = false;
+    const done = () => { if (gone) return; gone = true; v.remove(); if (v._ghost) v._ghost.remove(); if (!appview) zoomT = setTimeout(() => zooming(false), 30); };
+    anim.onfinish = done; setTimeout(done, ms + 1500);
+  }
+  /* spring the card back to full screen after a swipe that did not go far enough */
+  function zoomRestore(v) {
+    const cs = getComputedStyle(v), m = new DOMMatrix(cs.transform && cs.transform !== 'none' ? cs.transform : undefined), c = cardOf(v);
+    const a = { sx: m.a || 1, sy: m.d || 1, tx: m.e, ty: m.f, rad: (parseFloat(cs.borderTopLeftRadius) || 0) * Math.min(m.a || 1, m.d || 1) };
+    const b = { sx: 1, sy: 1, tx: 0, ty: 0, rad: radiusOf(screen, c.w) };
+    v.style.transform = ''; v.style.borderRadius = '';
+    const hp = homeHold ? homeHold.p : 1;
+    dropHomeHold();
+    const anim = v.animate(cardFrames(a, b), { duration: 380, easing: EASE });
+    homeTo(hp, 1, 380, EASE);
+    const gen = v._zgen = (v._zgen || 0) + 1;
+    anim.onfinish = () => { if (v._zgen !== gen) return; if (appview === v) { v.classList.add('zoomed'); v.classList.remove('zoomfx'); } zoomT = setTimeout(() => zooming(false), 30); };
+  }
+
+  /* ---------- the home indicator (2017+): the card follows the finger up, shrinks and rounds its corners;
+     let go high enough or flick to go home (into the icon), pause to see recent apps, else it springs back ---------- */
+  function homeSwipe(e, fromPill) {
+    if (e.button > 0 || locked) return;
+    const overlay = shade.classList.contains('open') || (cc && cc.classList.contains('open'));
+    const L = toLocal(), [x0, y0] = L(e.clientX, e.clientY), H = screen.offsetHeight;
+    const v = appview, id = e.pointerId;
+    let moved = false, held = false, paused = false, grabbed = false, dx = 0, dy = 0, pt = 0, c = null, rad0 = 0;
+    const pts = [[performance.now(), y0]];
+    const hold = fromPill ? setTimeout(() => { if (!moved) { held = true; toggleRecents(); } }, 420) : 0;
+    const grab = () => {
+      grabbed = true; zooming(true);
+      v._zgen = (v._zgen || 0) + 1;
+      v.getAnimations().forEach(x => x.cancel());
+      if (v._ghost) { v._ghost.remove(); v._ghost = null; }
+      v.classList.add('zoomfx'); v.classList.remove('zoomed', 'opening');
+      c = cardOf(v); rad0 = radiusOf(screen, c.w);
+    };
+    const paint = () => {
+      const up = Math.max(0, -dy), s = Math.max(.3, 1 - up / H * 1.05);
+      const fingerY = y0 + dy, ty = Math.min(0, fingerY + 12 - (c.y + c.h * s / 2));
+      const r = lerp(rad0, Math.max(rad0, 40), Math.min(1, up / 70));
+      v.style.transform = `translate(${(dx * .7).toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      v.style.borderRadius = (r / s).toFixed(1) + 'px';
+      holdHome(1 - Math.min(1, up / (H * .42)));
+    };
+    const mv = ev => {
+      if (ev.pointerId !== id) return;
+      const [x, y] = L(ev.clientX, ev.clientY);
+      const ndy = y - y0;
+      if (Math.abs(ndy - dy) > 3 || Math.abs(x - x0 - dx) > 3) {
+        clearTimeout(pt);
+        pt = setTimeout(() => { if (grabbed && -dy > H * .14) paused = true; }, 260);
+        if (Math.abs(ndy - dy) > 3) paused = false;
+      }
+      dx = x - x0; dy = ndy;
+      pts.push([performance.now(), y]); if (pts.length > 8) pts.shift();
+      if (!moved && (Math.abs(dy) > 8 || Math.abs(dx) > 8)) { moved = true; clearTimeout(hold); }
+      if (moved && v && v === appview && !overlay && !recentsEl) { if (!grabbed) grab(); paint(); ev.preventDefault(); }
+    };
+    const up = ev => {
+      if (ev.pointerId !== id) return;
+      removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true);
+      clearTimeout(hold); clearTimeout(pt);
+      if (moved) { const eat = ce => { ce.stopPropagation(); ce.preventDefault(); }; addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 350); }
+      if (held) return;
+      if (overlay) { if (!moved || dy < -20) { toggleShade(false); toggleCC(false); } return; }
+      if (!grabbed) { if (fromPill && (!moved || dy < -20)) homeKey(); return; }
+      const now = performance.now(), last = pts[pts.length - 1], a = pts.find(p => now - p[0] < 100) || last, vy = now - last[0] > 100 ? 0 : (last[1] - a[1]) / Math.max(16, last[0] - a[0]);
+      if (v !== appview) { dropHomeHold(); return; }
+      if (paused && ev.type === 'pointerup') { v.style.transform = ''; v.style.borderRadius = ''; dropHomeHold(); v.classList.add('zoomed'); v.classList.remove('zoomfx'); zooming(false); toggleRecents(); return; }
+      if (ev.type === 'pointerup' && (-dy > H * .16 || vy < -.55)) { appview = null; v.classList.add('closing'); zoomClose(v, vy); setStatusTone('home'); return; }
+      zoomRestore(v);
+    };
+    addEventListener('pointermove', mv, { capture: true, passive: false }); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
   }
   function closeAll() { toggleShade(false); toggleCC(false); toggleDrawer(false); if (recentsEl) closeRecents(); closeApp(); }
   function back() {
@@ -1558,7 +1919,7 @@ const Phone = (() => {
     if (locked) { unlock(); return; }
     const wasHome = !appview && !recentsEl && !(drawer && drawer.classList.contains('open'));
     closeAll();
-    if (wasHome) { const p = $('.p-pages', home); if (p) p.scrollTo({ left: 0, behavior: reduced() ? 'auto' : 'smooth' }); }
+    if (wasHome) { const p = $('.p-pages', home); if (p) p._go && era.os === 'i' ? p._go(0) : p.scrollTo({ left: 0, behavior: reduced() ? 'auto' : 'smooth' }); }
   }
   function toggleRecents() { recentsEl ? closeRecents() : showRecents(); }
   function showRecents() {
@@ -1619,11 +1980,12 @@ const Phone = (() => {
     const g = $('.g-date', home); if (g) g.textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
     const cd = $('.cw-day', home); if (cd) { cd.textContent = d.toLocaleDateString(undefined, { weekday: 'long' }).toUpperCase(); $('.cw-num', home).textContent = d.getDate(); }
     if (nc) { $('.nc-time', nc).textContent = `${t12 ? h12 : hh}:${mm}`; $('.nc-date', nc).textContent = dateTxt; }
+    if (d.getSeconds() === 0) refreshWidgets();
     if (shade && $('.qs-time', shade)) { $('.qs-time', shade).textContent = `${hh}:${mm}`; $('.qs-date', shade).textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
   }
   setInterval(tick, 1000);
   function battery() {
-    const set = l => { $('.batt', status).style.setProperty('--lvl', Math.round(l * 100) + '%'); $('.batt-pct', status).textContent = Math.round(l * 100) + '%'; };
+    const set = l => { $('.batt', status).style.setProperty('--lvl', Math.round(l * 100) + '%'); $('.batt-pct', status).textContent = Math.round(l * 100) + '%'; setWidgetBattery(l); };
     set(.86);
     if (navigator.getBattery) navigator.getBattery().then(b => { set(b.level); b.onlevelchange = () => set(b.level); }).catch(() => {});
   }
@@ -1707,6 +2069,7 @@ function start(id) {
       $('#desktop').hidden = true; $('#phonestage').hidden = false;
       Phone.build(e); runHook(e, 'phone');
     }
+    if (window.ErrorOSIcons) window.ErrorOSIcons.apply(e);
   };
   const ready = loadEra(e.id);
   if (reduced()) { ready.then(go); return; }
@@ -1764,9 +2127,11 @@ setTimeout(GFX.probe, 2600);
     const SEL = '.p-app-ic .ic, .p-dock, .tile, .p-widget, .taskbar, .start-menu, .window';
     const root = document.documentElement.style;
     let raf = 0, pe = null, tx = 0, ty = 0, cx = 0, cy = 0, tiltRaf = 0;
-    const setL = (x, y) => { root.setProperty('--lx', x.toFixed(3)); root.setProperty('--ly', y.toFixed(3)); };
+    // Quantised and skipped while a button is held (dragging): each change restyles the whole page.
+    let lx = '', ly = '';
+    const setL = (x, y) => { const nx = (Math.round(x * 20) / 20).toFixed(2), ny = (Math.round(y * 20) / 20).toFixed(2); if (nx !== lx) root.setProperty('--lx', lx = nx); if (ny !== ly) root.setProperty('--ly', ly = ny); };
     addEventListener('pointermove', e => {
-      if (lite() || e.pointerType === 'touch') return;
+      if (lite() || e.pointerType === 'touch' || e.buttons) return;
       pe = e; if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;

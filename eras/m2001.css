@@ -91,7 +91,7 @@ body.era-m2001 .mb-logo.menu-open, body.era-m2001 .mb-appname.menu-open { backgr
 body.era-m2001 .mb-logo:not(.menu-open), body.era-m2001 .mb-appname:not(.menu-open) { background: none; }
 body.era-m2001 .mb-logo::before, body.era-m2001 .mb-logo::after { content: none; display: none; }
 body.era-m2001 .mb-logo .logo-mark { width: 16px; height: 16px; background: url(m2001-mark.svg) center / contain no-repeat; filter: drop-shadow(0 1px 0 rgba(0,0,0,.12)); }
-body.era-m2001 .mb-logo.menu-open .logo-mark, body.era-m2001 .mb-logo:active .logo-mark { filter: brightness(0) invert(1); }
+body.era-m2001 .mb-logo.menu-open .logo-mark, body.era-m2001 .mb-logo:active .logo-mark { filter: drop-shadow(0 0 1px rgba(255,255,255,.8)); }
 body.era-m2001 .mb-right { gap: 0; align-items: center; height: 22px; }
 body.era-m2001 #mb-era, body.era-m2001 .mb-spot, body.era-m2001 .mb-cc { display: none !important; }
 body.era-m2001 .mb-status { display: flex; align-items: center; height: 22px; gap: 0; }

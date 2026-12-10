@@ -1388,3 +1388,66 @@ html.perf-lite .p-app-ic, html.perf-lite .p-home.in .p-app-ic { animation-durati
 /* Performance: a moving window skips live blur and transitions. */
 .window.dragging, .window.dragging * { transition: none !important; }
 .window.dragging { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; will-change: left, top; }
+
+/* =====================================================================
+   PHONE ENGINE: iPhone-style app zoom, home indicator swipe, mouse paging, widget page
+   ===================================================================== */
+/* while the zoom runs, JS (Web Animations) owns transform/opacity: era keyframes and transitions stand aside */
+.phonestage .p-appview.zoomfx { animation: none !important; transition: none !important; transform-origin: 50% 50% !important; overflow: hidden; will-change: transform; }
+.phonestage .p-appview.zoomed { animation: none !important; }
+.phonestage.zooming .p-home, .phonestage.zooming .p-appview { transition: none !important; }
+.p-zoomicon { will-change: transform, opacity; }
+/* the bottom strip over an app that catches the swipe up (2017+ eras) */
+.p-homezone { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; z-index: 54; touch-action: none; }
+.phonestage.on-app .p-homezone { display: block; }
+.phonestage.recents-open .p-homezone, .phonestage.shade-open .p-homezone, .phonestage.cc-open .p-homezone { display: none; }
+.ios .p-nav .pill, .i2017 .p-nav, .i2025 .p-nav, .i2027 .p-nav { touch-action: none; }
+/* paging with a mouse */
+.p-pages { -webkit-user-select: none; user-select: none; }
+.p-pages.dragging { cursor: grabbing; }
+.p-pages.dragging .p-app-ic:active .ic, .p-pages.dragging .wg:active { transform: none; }
+.p-dots i { cursor: pointer; }
+
+/* home page 3: widgets */
+.p-pages > .p-wpage { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; padding: 8px 20px; display: grid; grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 158px) minmax(0, 158px) minmax(0, 92px); gap: 18px; align-content: start; }
+.wg { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; border-radius: 22px; padding: 13px 15px; margin: 0; text-align: left; color: #fff;
+  font: 400 13px/1.2 -apple-system, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(0,0,0,.16); cursor: pointer;
+  transition: transform .25s cubic-bezier(.2,.9,.3,1.4); -webkit-tap-highlight-color: transparent; }
+.wg:active { transform: scale(.96); }
+.wg-wx, .wg-bat { grid-column: span 2; }
+.wg-wx { background: linear-gradient(#2f7fe6, #63aef5); display: grid; grid-template: "city sky" auto "temp cond" auto "temp hl" auto "hours hours" 1fr / 1fr auto; column-gap: 8px; }
+.wg-city { grid-area: city; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-temp { grid-area: temp; font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -1px; }
+.wg-sky { grid-area: sky; justify-self: end; width: 20px; height: 20px; color: #ffd60a; }
+.wg-sky svg, .wg-hours i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; }
+.wg-cond, .wg-hl { justify-self: end; font-size: 12px; font-weight: 600; }
+.wg-cond { grid-area: cond; } .wg-hl { grid-area: hl; }
+.wg-hours { grid-area: hours; align-self: end; display: flex; justify-content: space-between; }
+.wg-hours span { display: grid; justify-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
+.wg-hours small { opacity: .8; font-size: 11px; }
+.wg-hours i { width: 17px; height: 17px; color: #ffd60a; }
+.wg-act { background: #0c0c0e; padding: 12px; gap: 6px; }
+.wg-rings { flex: 1; min-height: 0; display: grid; place-items: center; }
+.wg-rings svg { height: 100%; max-width: 100%; aspect-ratio: 1; }
+.wg-stats { display: flex; justify-content: space-between; gap: 2px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.wg-stats .s1 { color: #fa114f; } .wg-stats .s2 { color: #a6ff00; } .wg-stats .s3 { color: #00d7ff; }
+.wg-cal { background: #fff; color: #111; }
+.wg-wd { color: #ff3b30; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.wg-day { font-size: 38px; font-weight: 400; line-height: 1.05; }
+.wg-evs { display: grid; gap: 5px; margin-top: auto; min-height: 0; overflow: hidden; }
+.wg-ev { display: grid; border-left: 3px solid #ff3b30; padding-left: 6px; font-size: 11px; line-height: 1.25; min-width: 0; }
+.wg-ev b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-ev small { color: #8e8e93; font-size: 10.5px; }
+.wg-none { font-size: 12px; color: #8e8e93; }
+.wg-bat { background: #1c1c1e; flex-direction: row; align-items: center; gap: 16px; padding: 12px 18px; }
+.wg-bring { position: relative; flex: none; height: 100%; max-height: 64px; aspect-ratio: 1; }
+.wg-bring svg { width: 100%; height: 100%; display: block; }
+.wg-bring i { position: absolute; inset: 0; display: grid; place-items: center; }
+.wg-bring i svg { width: 42%; height: 42%; }
+.wg-btxt { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.wg-btxt small { opacity: .65; font-size: 12px; }
+.wg-btxt b { font-size: 24px; font-weight: 600; line-height: 1; }
+.wg-bbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
+.wg-bbar i { display: block; height: 100%; width: 86%; background: #30d158; border-radius: 3px; }
+html.perf-lite .wg { box-shadow: none; }

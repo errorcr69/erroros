@@ -102,7 +102,13 @@ radial-gradient(140px 140px at var(--gx,30%) var(--gy,18%),#ffffff14,transparent
 .phonestage.i2027.on-lock .p-home{visibility:hidden}
 .phonestage.i2027 .p-home{padding:62px 0 0;transition:transform .55s var(--i27-spring-soft);transform-origin:50% 46%}
 .phonestage.i2027.on-app .p-home{transform:scale(1.08)}
-.phonestage.i2027 :is(.p-widget,.p-glance,.p-dots){display:none}
+.phonestage.i2027 :is(.p-widget,.p-glance){display:none}
+/* page dots: like the real thing, they take the Search pill's place while you swipe between pages */
+.phonestage.i2027 .p-dots{display:none;order:2;align-self:center;align-items:center;justify-content:center;gap:9px;height:30px;margin:0 0 13px;padding:0}
+.phonestage.i2027 .p-dots i{width:7px;height:7px;background:#ffffff66}
+.phonestage.i2027 .p-dots i.on{background:#fff}
+.phonestage.i2027 .p-home.paging .p-dots{display:flex}
+.phonestage.i2027 .p-home.paging .p-search{display:none}
 .phonestage.i2027 .p-pages{order:1;margin:0}
 .phonestage.i2027 .p-pages>.p-grid{padding:0 27px;display:grid;grid-template-columns:repeat(4,58px);justify-content:space-between;grid-auto-rows:77px;gap:14px 0;align-content:start}
 .phonestage.i2027 .p-app-ic{gap:5px;color:#fff;font:400 11px/1.27 var(--i27-font);letter-spacing:.005em;opacity:1;transform:none;animation:none}

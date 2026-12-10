@@ -432,7 +432,7 @@
     let x0 = 0, y0 = 0, sl0 = 0, pid = null, drag = false, moved = false, t = 0;
     const W = () => el.clientWidth || 1;
     el.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch' || e.button !== 0) return;
+      if (e.pointerType === 'touch' || e.button !== 0 || el._go) return; // home pages: the shared Phone engine drags them
       x0 = e.clientX; y0 = e.clientY; sl0 = el.scrollLeft; pid = e.pointerId; drag = false; moved = false;
     });
     el.addEventListener('pointermove', e => {

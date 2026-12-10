@@ -110,17 +110,8 @@
   function pager(pages, dots) {
     if (pages.dataset.e7pager) return; pages.dataset.e7pager = '1';
     const go = i => pages.scrollTo({ left: Math.max(0, i) * pages.clientWidth, behavior: 'smooth' });
-    let x0 = null, s0 = 0, moved = false;
-    pages.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; x0 = e.clientX; s0 = pages.scrollLeft; moved = false; });
-    pages.addEventListener('pointermove', e => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 6) moved = true; if (moved) { pages.style.scrollSnapType = 'none'; pages.scrollLeft = s0 - dx; } });
-    const end = e => {
-      if (x0 == null) return; const dx = e.clientX - x0; x0 = null; pages.style.scrollSnapType = '';
-      if (!moved) return; const w = pages.clientWidth || 1;
-      go(Math.round(s0 / w) + (dx < -w * .15 ? 1 : dx > w * .15 ? -1 : 0));
-    };
-    pages.addEventListener('pointerup', end); pages.addEventListener('pointercancel', end); pages.addEventListener('pointerleave', end);
-    pages.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-    dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target); if (i >= 0) go(i); });
+    /* mouse dragging, momentum and rubber-banding come from the shared Phone engine (app.js pageDrag); the dots already page on click */
+    void go; void dots;
   }
 
   /* ---------- the apps, dressed the 2007 way ---------- */
@@ -340,7 +331,7 @@
 
       /* home: original full-bleed icon art. The first OS had one springboard: pull the overflow page onto page 1 (4 x 4 grid). */
       const pagesEl = $('.p-pages', screen), grids = pagesEl ? [...pagesEl.querySelectorAll('.p-grid')] : [];
-      if (grids.length > 1) {
+      if (grids.length > 1 && !pagesEl.querySelector('.p-wpage')) {
         const room = 16 - grids[0].children.length;
         const extra = grids.slice(1).flatMap(g => [...g.children]);
         if (extra.length <= room) {
