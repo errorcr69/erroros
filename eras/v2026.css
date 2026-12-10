@@ -519,3 +519,9 @@ body.phone-v2026 .menu-list.vo-pop .menu-item { border-radius: 12px; color: var(
 html.perf-lite .phonestage.v2026 .p-dock { background: rgba(255, 255, 255, .7); }
 body.no-motion .phonestage.v2026 *, body.no-motion .phonestage.v2026 *::before, body.no-motion .phonestage.v2026 *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 @media (prefers-reduced-motion: reduce) { .phonestage.v2026 *, .phonestage.v2026 *::before, .phonestage.v2026 *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* base style caps every span inside an icon at 70 px: atoms need their full size */
+.phonestage.v2026 .vo-atom .ic, .phonestage.v2026 .vo-face span { max-width: none; text-shadow: none; }
+.phonestage.v2026 .vo-face span { white-space: normal; overflow: visible; }
+.phonestage.v2026 .vo-face .f-cond, .phonestage.v2026 .vo-face .f-sub, .phonestage.v2026 .vo-face .f-artist, .phonestage.v2026 .vo-face .f-line { white-space: nowrap; overflow: hidden; }
+.phonestage.v2026 .vo-face .f-nb { overflow: hidden; }
+.phonestage.v2026 .vx-slider.vx-h { background: rgba(22, 25, 58, .1); }

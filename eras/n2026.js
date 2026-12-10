@@ -1041,7 +1041,7 @@
         };
         top = h('div', { class: 'sp-voice' }, pb, h('span', { class: 'sp-wave' }, w), h('b', {}, `0:${pad(it.dur || 0)}`));
       }
-      return h('article', { class: 'sp-card sp-' + it.kind }, top, h('div', { class: 'sp-meta' }, h('span', {}, h('b', {}, it.title), h('small', {}, when(it.t))), del), note);
+      return h('article', { class: 'sp-card sp-k-' + it.kind }, top, h('div', { class: 'sp-meta' }, h('span', {}, h('b', {}, it.title), h('small', {}, when(it.t))), del), note);
     }
     function draw() {
       const items = spaceItems().filter(x => filter === 'all' || x.kind === filter);
@@ -1062,7 +1062,7 @@
   function openSettings(page) {
     A.Phone.open('settings');
     if (!page) return;
-    setTimeout(() => { const host = scr() && scr().querySelector('.p-appview[data-app="settings"] .n26-set'); if (host && host._go) host._go(page); }, 60);
+    let n = 0; const go = () => { const host = scr() && [...scr().querySelectorAll('.p-appview[data-app="settings"]:not(.closing) .n26-set')].pop(); if (host && host._go) host._go(page); else if (n++ < 10) setTimeout(go, 60); }; setTimeout(go, 60);
   }
   function dressSettings(v) {
     const { h, $, Phone } = A;

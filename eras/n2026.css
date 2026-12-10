@@ -376,7 +376,7 @@ html.perf-lite .phonestage.n2026 .p-lock.gone, html.perf-lite .phonestage.n2026 
 .phonestage.n2026 .n26-spgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .phonestage.n2026 .n26-spgrid > .n26-empty { grid-column: 1 / -1; }
 .phonestage.n2026 .sp-card { display: flex; flex-direction: column; border-radius: 22px; background: #121212; overflow: hidden; }
-.phonestage.n2026 .sp-card.sp-voice { grid-column: 1 / -1; }
+.phonestage.n2026 .sp-card.sp-k-voice { grid-column: 1 / -1; }
 .phonestage.n2026 .sp-shot { position: relative; height: 210px; overflow: hidden; background: #000; cursor: zoom-in; }
 .phonestage.n2026 .sp-scale { position: absolute; left: 0; top: 0; width: 366px; height: 796px; transform-origin: 0 0; transform: scale(.42); pointer-events: none; }
 .phonestage.n2026 .sp-shot .sp-scale { transform: scale(calc(170 / 366)); }
@@ -454,7 +454,7 @@ body.phone-n2026 .menu-list .mi-ic svg { width: 18px; height: 18px; }
 /* calls (calls.js) in monochrome: dot field, grey avatar, red to decline, white to answer */
 .cl-root.cl-en2026, .cl-sheet.cl-en2026 { font-family: Inter, sans-serif; }
 .cl-en2026 .cl-bg { background: radial-gradient(circle, #1f1f1f 1.3px, transparent 1.8px) 0 0 / 10px 10px, #000; }
-.cl-en2026 .cl-av { background: #262626 !important; color: #fff; }
+.cl-en2026 .cl-av, .cl-sheet.cl-en2026 .cl-av { background: #262626 !important; color: #fff !important; }
 .cl-en2026 .cl-av.hero { background: radial-gradient(circle, #3a3a3a 2px, transparent 2.6px) 0 0 / 8px 8px, #161616 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font-family: 'JetBrains Mono', monospace; font-weight: 500; }
 .cl-en2026 .cl-name { font-weight: 500; letter-spacing: -.01em; }
 .cl-en2026 .cl-sub, .cl-en2026 .cl-st { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em; color: #9a9a9a; }

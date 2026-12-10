@@ -2003,3 +2003,85 @@ contacts|contactos|contacts|kontakte;recent|recientes|récents|neueste;favourite
     errorosx: ({ orig }) => [h('div', { class: 's26-erroros' }, orig || h('p', {}, 'Open Settings again to switch eras.'))],
   };
   function fixRows(c) { return c; }
+
+  /* =====================================================================
+     STATUS BAR, STYLUS SILO, TICK, THE HOOK
+     ===================================================================== */
+  function paintStatus(screen) {
+    const pct = parseInt((($('.batt-pct', screen) || {}).textContent) || '86', 10) || 86;
+    $$('.s26-bp', screen).forEach(b => { $('b', b).textContent = pct; b.style.setProperty('--p', (pct / 100).toFixed(2)); b.classList.toggle('low', pct <= 15); });
+  }
+  function buildPen(stage, screen) {
+    const device = $('.device', stage); if (!device || $('.s26-silo', device)) return;
+    const silo = h('button', { type: 'button', class: 's26-silo', 'aria-label': 'Stylus: pull out or put back', title: 'Stylus', onclick: () => penToggle(stage, screen) });
+    const pen = h('button', { type: 'button', class: 's26-pen', 'aria-label': 'Stylus', tabindex: '-1', onclick: () => penToggle(stage, screen) }, h('i'));
+    device.append(silo, pen);
+    const ac = h('button', { type: 'button', class: 's26-ac-btn', 'aria-label': 'Air command', html: IC.pen, onclick: () => { const o = $('.s26-ac', screen); if (o) o._close(); else airCommand(stage, screen); } });
+    screen.append(ac);
+  }
+  function tickAll() {
+    const stage = stageOn(), screen = scr(); if (!stage || !screen) return;
+    nowTick();
+    const d = new Date(), key = d.getHours() * 60 + d.getMinutes();
+    if (screen._s26min !== key) { screen._s26min = key; paintWidgets(screen); $$('[data-s26-clock]', screen).forEach(paintClock); paintStatus(screen); }
+  }
+  function phone(api) {
+    A = api;
+    const stage = stageOn(); const screen = stage && $('.screen', stage);
+    if (!screen || screen._s26) return;
+    screen._s26 = true;
+    applyTheme(stage);
+    stage.classList.toggle('s26-nolocknotif', A.store.get('s26.locknotif', true) === false);
+    stage.classList.toggle('s26-nolabels', A.store.get('s26.labels', true) === false);
+    stage.classList.toggle('s26-bold', !!A.store.get('s26.bold', false));
+    const ic = $('.p-status .p-ic', screen);
+    if (ic) ic.append(h('span', { class: 's26-bp', 'aria-hidden': 'true' }, h('b', {}, '86')));
+    const steps = [() => buildLock(stage, screen), () => buildHome(stage, screen), () => homeGestures(stage, screen, $('.p-home', screen)), () => buildDrawer(stage, screen),
+      () => buildPanel(stage, screen), () => panelPull(stage, screen), () => buildNav(stage, screen), () => edgeBack(stage, screen), () => buildEdge(stage, screen), () => buildPen(stage, screen)];
+    steps.forEach(f => { try { f(); } catch (err) { console.warn('[s2026]', err); } });
+    const pw = $('.sb-power', stage); if (pw) pw.onclick = () => powerKey(stage, screen);
+    new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('p-recents')) { try { dressRecents(screen, n); } catch (err) { console.warn('[s2026]', err); } } })))
+      .observe(screen, { childList: true });
+    paintWidgets(screen); paintStatus(screen);
+    setTimeout(() => paintStatus(screen), 600);
+
+    if (!window.__era_s2026) {
+      window.__era_s2026 = true;
+      setInterval(tickAll, 1000);
+      const P = api.Phone, origCC = P.toggleCC, origBack = P.back, origHome = P.home;
+      P.toggleCC = function (show) {
+        const sh = stageOn() && $('.p-shade', scr());
+        if (!sh) return origCC.apply(this, arguments);
+        const on = show ?? !(sh.classList.contains('open') && sh.dataset.v === 'q');
+        if (on) { setView(sh, 'q'); P.toggleShade(true); } else P.toggleShade(false);
+      };
+      P.back = function () { if (stageOn()) { const s = scr(); if (s && $('.s26-edge.open', s)) { edgeClose(s); return; } if (closeTop()) return; } return origBack.apply(this, arguments); };
+      if (origHome) P.home = function () { if (stageOn()) { closeAllOverlays(); const s = scr(); if (s) edgeClose(s); } return origHome.apply(this, arguments); };
+      document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !stageOn()) return; const s = scr(); if (s && $('.s26-edge.open', s)) { e.stopImmediatePropagation(); edgeClose(s); return; } if (closeTop()) e.stopImmediatePropagation(); }, true);
+      document.addEventListener('deskera:phone-app', e => {
+        if (!stageOn() || !e.detail) return;
+        const s = scr(); closeAllOverlays(); if (s) edgeClose(s);
+        const { app, el, body } = e.detail;
+        try {
+          if (app === 'settings') dressSettings(el, body, stageOn(), s);
+          if (app === 'notepad') noteAssist(el);
+        } catch (err) { console.warn('[s2026]', err); }
+      });
+    }
+  }
+  function boot() { const t = document.querySelector('#boot .boot-text'); if (t) t.textContent = 'Horizon UI'; }
+  if (window.ErrorOSIcons && ErrorOSIcons.perEra) ErrorOSIcons.perEra[ID] = { sel: '.p-app-ic[data-app] .ic', fin: 'flat' };
+
+  (window.DeskEraHooks = window.DeskEraHooks || {})[ID] = { phone, boot };
+  {
+    const hk = window.DeskEraHooks[ID], inner = hk.phone;
+    hk.phone = function (api, era) {
+      inner.call(this, api, era);
+      const go = () => window.ErrorOSDroidKeys && window.ErrorOSDroidKeys.install(api);
+      if (window.ErrorOSDroidKeys) return go();
+      let s = document.getElementById('droid-keys-js');
+      if (!s) { s = document.createElement('script'); s.id = 'droid-keys-js'; s.src = 'eras/droid-keys.js'; document.body.append(s); }
+      s.addEventListener('load', go, { once: true });
+    };
+  }
+})();

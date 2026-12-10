@@ -529,8 +529,8 @@
   function dressDevice(api, stage) {
     const { h } = api;
     const device = stage.querySelector('.device');
-    if (!device || device.querySelector('.g26-back')) return;
-    device.append(h('div', { class: 'g26-back', 'aria-hidden': 'true' },
+    if (!device || device.querySelector('.g26-rear')) return;
+    device.append(h('div', { class: 'g26-rear', 'aria-hidden': 'true' },
       h('div', { class: 'g26-visor' }, h('i', { class: 'l1' }), h('i', { class: 'l2' }), h('i', { class: 'l3' }), h('i', { class: 'fl' }), h('i', { class: 'sn' })),
       h('span', { class: 'g26-bmark', html: IC.mark })));
     const flip = h('button', { type: 'button', class: 'g26-flip', 'aria-label': 'Flip the phone over', html: IC.flip }, h('span', {}, 'Flip'));

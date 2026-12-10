@@ -1,4 +1,4 @@
-/* ErrorOS: shared touch behaviour for the 2026 Robot eras g2026 (Prism) and o2026 (Aura). Loaded once by
+/* ErrorOS: shared touch behaviour for the 2026 Robot era g2026 (Prism). Loaded once by
    their hooks (window.ErrorOSKit26). Every function takes the era's own callbacks, so each era keeps its own
    look while the physics stay the same:
    - gestureNav: the gesture handle. Swipe up = home (the app card shrinks with the finger and flies into its icon),

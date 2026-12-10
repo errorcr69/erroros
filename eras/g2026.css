@@ -46,9 +46,9 @@ body.phone-g2026 #sparks, body.phone-g2026 .sparks { display: none !important; }
   .phonestage.g2026 .screen { border-radius: 0; }
 }
 /* the back: matte glass and the camera visor */
-.phonestage.g2026 .g26-back { display: none; position: absolute; inset: 10px; border-radius: 42px; overflow: hidden;
+.phonestage.g2026 .g26-rear { display: none; position: absolute; inset: 10px; border-radius: 42px; overflow: hidden;
   background: radial-gradient(120% 60% at 30% 10%, rgba(255,255,255,.22), transparent 60%), linear-gradient(170deg, #c5ced9, #9aa6b5 55%, #8793a3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
-.phonestage.g2026.g26-showback .g26-back { display: block; }
+.phonestage.g2026.g26-showback .g26-rear { display: block; }
 .phonestage.g2026.g26-showback .screen, .phonestage.g2026.g26-showback .punch { visibility: hidden; }
 .phonestage.g2026 .g26-visor { position: absolute; left: 9%; right: 9%; top: 8.5%; height: 11.5%; border-radius: 999px; background: linear-gradient(180deg, #e8edf3, #9ba5b2 50%, #d9e0e8);
   box-shadow: 0 10px 18px rgba(20, 30, 50, .35), 0 2px 3px rgba(0,0,0,.25), inset 0 1px 0 #fff; }
