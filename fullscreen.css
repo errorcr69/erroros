@@ -26,3 +26,15 @@ html.eos-fullscreen, html.eos-fullscreen body { height: 100%; overscroll-behavio
 #picker .era-card.fx-in { animation: fxWipe .7s cubic-bezier(.2,.8,.2,1) var(--fx-d, 0ms) both; }
 @keyframes fxWipe { from { clip-path: inset(0 0 100% 0 round 14px); opacity: .2; transform: translateY(24px); } to { clip-path: inset(0 0 0 0 round 14px); opacity: 1; transform: none; } }
 html.perf-lite #picker::after { display: none; }
+
+/* 3D era ring (ring.js) */
+.eos-ring { --pw: 200px; --r: 600px; position: relative; height: calc(var(--pw) * .62 + 56px); margin: 0 auto 18px; perspective: 1500px; perspective-origin: 50% 30%; touch-action: pan-y; user-select: none; cursor: grab;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.eos-ring:active { cursor: grabbing; }
+.eos-ring-spin { position: absolute; left: 50%; top: 20px; width: var(--pw); height: calc(var(--pw) * .62); margin-left: calc(var(--pw) / -2); transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)); will-change: transform; }
+.eos-ring-p { position: absolute; inset: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 0; background: #223 center / cover no-repeat; transform: rotateY(var(--a)) translateZ(var(--r)); backface-visibility: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.45); overflow: hidden; cursor: pointer; color: #fff; }
+.eos-ring-p.mono { background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 4px 4px; }
+.eos-ring-p span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; text-align: left; font: 500 12px var(--font-ui, system-ui, sans-serif); background: linear-gradient(transparent, rgba(0,0,0,.7)); }
+.eos-ring-p b { display: block; font: 700 18px/1 var(--font-brand, system-ui, sans-serif); }
+.eos-ring-p:hover, .eos-ring-p:focus-visible { border-color: #fff; outline: none; }
+.eos-ring-p.phone { border-radius: 16px; }
