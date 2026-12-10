@@ -139,7 +139,7 @@ html.perf-lite .phonestage.n2026 .p-lock.gone, html.perf-lite .phonestage.n2026 
 .phonestage.n2026 .p-app-ic span { text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .phonestage.n2026 .p-home.in .p-app-ic { animation: n26IconIn .34s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i, 0) * 16ms); }
 @keyframes n26IconIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
-.phonestage.n2026 .p-app-ic .ic { position: relative; width: 58px; height: 58px; border-radius: 50%; background: #0c0c0c; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); transition: transform .14s var(--n-ease); }
+.phonestage.n2026 .p-app-ic .ic { max-width: none; overflow: visible; position: relative; width: 58px; height: 58px; border-radius: 50%; background: #0c0c0c; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); transition: transform .14s var(--n-ease); }
 .phonestage.n2026 .p-app-ic:active .ic { transform: scale(.9); }
 .phonestage.n2026 .p-app-ic .ic .art { display: none; }
 .phonestage.n2026 .p-app-ic .ic .gl { display: contents; }
@@ -204,6 +204,7 @@ html.perf-lite .phonestage.n2026 .p-lock.gone, html.perf-lite .phonestage.n2026 
 .phonestage.n2026 .n26-drsearch > svg { width: 18px; height: 18px; flex: none; }
 .phonestage.n2026 .n26-drsearch .dr-search { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: #fff; font: 400 15px Inter, sans-serif; outline: none; }
 .phonestage.n2026 .n26-drsearch .dr-search::placeholder { color: #8a8a8a; }
+.phonestage.n2026 .n26-drsearch .dr-search::-webkit-search-cancel-button { filter: grayscale(1) brightness(2.2); cursor: pointer; }
 .phonestage.n2026 .n26-drmore { flex: none; width: 36px; height: 36px; padding: 8px; border: 0; border-radius: 50%; background: none; color: #bbb; }
 .phonestage.n2026 .n26-drmore svg { width: 100%; height: 100%; }
 .phonestage.n2026 .dr-grid { gap: 18px 4px; padding-bottom: 20px; scrollbar-width: none; }
@@ -450,9 +451,20 @@ body.phone-n2026 .menu-list .mi-ic svg { width: 18px; height: 18px; }
 .phonestage.n2026 .rcard .snap .rc-g { width: 76px; height: 76px; } .phonestage.n2026 .rcard .snap .rc-g svg { width: 34px; height: 34px; }
 .phonestage.n2026 .rc-clear { background: #fff; color: #000; font: 600 13px Inter, sans-serif; }
 
-/* calls (calls.js) in monochrome */
-.phonestage.n2026 .cl-root.cl-full { background: #000 !important; }
-.phonestage.n2026 .cl-root .cl-b.on { background: #fff; color: #000; }
+/* calls (calls.js) in monochrome: dot field, grey avatar, red to decline, white to answer */
+.cl-root.cl-en2026, .cl-sheet.cl-en2026 { font-family: Inter, sans-serif; }
+.cl-en2026 .cl-bg { background: radial-gradient(circle, #1f1f1f 1.3px, transparent 1.8px) 0 0 / 10px 10px, #000; }
+.cl-en2026 .cl-av { background: #262626 !important; color: #fff; }
+.cl-en2026 .cl-av.hero { background: radial-gradient(circle, #3a3a3a 2px, transparent 2.6px) 0 0 / 8px 8px, #161616 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+.cl-en2026 .cl-name { font-weight: 500; letter-spacing: -.01em; }
+.cl-en2026 .cl-sub, .cl-en2026 .cl-st { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em; color: #9a9a9a; }
+.cl-en2026 .cl-bi { background: #161616 !important; color: #fff; border-radius: 50% !important; }
+.cl-en2026 .cl-b.on .cl-bi { background: #fff !important; color: #000 !important; }
+.cl-en2026 .cl-end, .cl-en2026 .cl-dec .cl-bi { background: var(--n-red, #d71921) !important; color: #fff !important; }
+.cl-en2026 .cl-acc .cl-bi { background: #fff !important; color: #000 !important; }
+.cl-en2026 .cl-slide { background: #161616; }
+.cl-pill.cl-en2026 { background: #fff; color: #000; }
+.cl-pill.cl-en2026.held { background: #555; color: #fff; }
 
 /* ---------- the see-through back ---------- */
 .phonestage.n2026 .n26-back { display: none; position: absolute; inset: 0; z-index: 6; border-radius: inherit; container-type: size; background: linear-gradient(215deg, #47484d, #18191b 42%, #0f1012 58%, #3a3b40); }
