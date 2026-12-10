@@ -1,0 +1,12 @@
+# ErrorOS
+
+> ErrorOS is a free website that recreates desktop and phone operating-system eras (1988 to 2027) in the browser, with working apps, plus a page that boots real operating systems with an emulator. It is a static site: no sign-up, nothing to install, works on phones and PCs.
+
+## Pages
+- [ErrorOS desktop](https://errorcr69.github.io/erroros/): pick an era (classic 1990s desktop, 2000s, glass, flat, modern, a 2027 concept; classic and modern Mac-style; early to modern phones) and use apps such as Files, Notepad, Paint, Calculator, Mines, Terminal, Clock, Music, Photos, Maps, a web browser with Seekr search, and Settings.
+- [ErrorOS PC](https://errorcr69.github.io/erroros/run.html): boots real operating systems in the browser with the v86 emulator (KolibriOS, FreeDOS, Tiny Core Linux) or your own ISO/disk image. Nothing is uploaded.
+- [Install guide](https://errorcr69.github.io/erroros/install.html): how to try an OS in a virtual machine, make a bootable USB, dual boot safely and verify downloads.
+
+## Notes
+- Free and open: source at https://github.com/errorcr69/erroros
+- Data you create (files, settings) stays in your own browser.

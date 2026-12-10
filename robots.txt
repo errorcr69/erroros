@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://errorcr69.github.io/erroros/sitemap.xml
