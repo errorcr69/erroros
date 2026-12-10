@@ -1451,3 +1451,21 @@ html.perf-lite .p-app-ic, html.perf-lite .p-home.in .p-app-ic { animation-durati
 .wg-bbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
 .wg-bbar i { display: block; height: 100%; width: 86%; background: #30d158; border-radius: 3px; }
 html.perf-lite .wg { box-shadow: none; }
+
+/* ---------- Seekr: the Browser start page ---------- */
+.browser iframe[hidden], .seekr[hidden] { display: none; }
+.seekr { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; background: #fff; color: #202124; font-family: var(--font-ui, system-ui, sans-serif); }
+.seekr-logo { font: 700 clamp(44px, 9vw, 72px)/1 var(--font-brand, system-ui, sans-serif); letter-spacing: -.02em; user-select: none; }
+.seekr-logo b { font-weight: inherit; }
+.browser form.seekr-box { flex: none; width: min(560px, 100%); display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border: 1px solid #dfe1e5; border-radius: 24px; background: #fff; box-shadow: 0 1px 6px rgba(32,33,36,.12); }
+.seekr-box:focus-within { box-shadow: 0 2px 10px rgba(32,33,36,.22); border-color: transparent; }
+.seekr-ic { color: #9aa0a6; display: grid; }
+.seekr-q { flex: 1; min-width: 0; border: 0; outline: 0; font: 16px var(--font-ui, system-ui, sans-serif); background: none; color: inherit; }
+.seekr-btns, .seekr-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.seekr-btn { padding: 9px 16px; border: 1px solid #f1f3f4; border-radius: 6px; background: #f8f9fa; color: #3c4043; font: 14px var(--font-ui, system-ui, sans-serif); cursor: pointer; }
+.seekr-btn:hover { border-color: #dadce0; box-shadow: 0 1px 1px rgba(0,0,0,.1); }
+.seekr-link { padding: 7px 14px; border: 0; border-radius: 16px; background: #eef1ff; color: #3d4bd6; font: 13px var(--font-ui, system-ui, sans-serif); cursor: pointer; }
+.seekr-link:hover { background: #e0e5ff; }
+.seekr-note { margin: 4px 0 0; color: #70757a; font-size: 12px; text-align: center; max-width: 420px; }
+.browser .seekr form.seekr-box { height: 46px !important; min-height: 0 !important; max-height: 46px; padding: 0 18px !important; margin: 0 !important; flex: 0 0 auto !important; }
+.browser .seekr .seekr-q { height: 100% !important; padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; min-height: 0 !important; }

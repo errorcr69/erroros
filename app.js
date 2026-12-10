@@ -548,25 +548,35 @@ function appMines(el) {
 }
 
 function appBrowser(el) {
-  const home = `<!doctype html><meta name=viewport content="width=device-width"><style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:28px;color:#222;background:linear-gradient(#f6f9ff,#fff)}h1{margin:0 0 6px;font-weight:600}a{display:block;padding:10px 12px;margin:6px 0;border-radius:10px;background:#eef3ff;color:#1a4fd6;text-decoration:none}p{color:#666}</style>
-<h1>Start page</h1><p>Type an address above. Many big sites refuse to open inside another page. If one stays blank, use "New tab".</p>
-<a href="https://en.wikipedia.org/wiki/Special:Random" target="_self">A random Wikipedia article</a>
-<a href="https://www.openstreetmap.org/export/embed.html" target="_self">OpenStreetMap</a>
-<a href="https://archive.org/details/softwarelibrary_msdos_games" target="_self">Old games at the Internet Archive</a>`;
-  const frame = h('iframe', { title: 'Web page', srcdoc: home, sandbox: 'allow-scripts allow-forms allow-popups', referrerpolicy: 'no-referrer' });
-  const url = h('input', { class: 'field', type: 'url', placeholder: 'Type an address', 'aria-label': 'Address', autocapitalize: 'off', spellcheck: 'false' });
-  const go = e => {
-    e && e.preventDefault();
-    let u = url.value.trim(); if (!u) return;
-    if (!/^https?:\/\//i.test(u)) u = /\s/.test(u) || !/\./.test(u) ? 'https://duckduckgo.com/html/?q=' + encodeURIComponent(u) : 'https://' + u;
-    url.value = u; frame.removeAttribute('srcdoc'); frame.src = u;
+  // Start page is "Seekr", ErrorOS's own search page. Results come from a web search that allows being shown inside a page.
+  const SEARCH = q => 'https://www.google.com/search?igu=1&q=' + encodeURIComponent(q);
+  const frame = h('iframe', { title: 'Web page', sandbox: 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin', referrerpolicy: 'no-referrer', hidden: '' });
+  const url = h('input', { class: 'field', type: 'text', placeholder: 'Search Seekr or type an address', 'aria-label': 'Address', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'go' });
+  const show = u => { url.value = u; seek.hidden = true; frame.hidden = false; frame.src = u; };
+  const open = raw => {
+    let u = (raw || '').trim(); if (!u) return;
+    if (!/^https?:\/\//i.test(u)) u = /\s/.test(u) || !/\.[a-z]{2,}(\/|$)/i.test(u) ? SEARCH(u) : 'https://' + u;
+    show(u);
   };
+  const goHome = () => { frame.hidden = true; frame.removeAttribute('src'); seek.hidden = false; url.value = ''; q.value = ''; setTimeout(() => q.focus(), 50); };
+  const q = h('input', { class: 'seekr-q', type: 'search', placeholder: 'Search the web', 'aria-label': 'Search the web', enterkeyhint: 'search', autocomplete: 'off' });
+  const links = [['Wikipedia', 'https://en.wikipedia.org/wiki/Special:Random'], ['Maps', 'https://www.openstreetmap.org/export/embed.html'], ['Old games', 'https://archive.org/details/softwarelibrary_msdos_games'], ['News', SEARCH('news today')], ['Weather', SEARCH('weather')]];
+  const seek = h('div', { class: 'seekr' },
+    h('div', { class: 'seekr-logo', 'aria-label': 'Seekr', html: '<b style="color:#6c5ce7">S</b><b style="color:#ff7a45">e</b><b style="color:#00b894">e</b><b style="color:#fd79a8">k</b><b style="color:#0984e3">r</b>' }),
+    h('form', { class: 'seekr-box', onsubmit: e => { e.preventDefault(); open(q.value); } },
+      h('span', { class: 'seekr-ic', html: '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' }), q),
+    h('div', { class: 'seekr-btns' },
+      h('button', { class: 'seekr-btn', type: 'button', onclick: () => open(q.value) }, 'Seekr Search'),
+      h('button', { class: 'seekr-btn', type: 'button', onclick: () => show('https://en.wikipedia.org/wiki/Special:Random') }, "I'm feeling curious")),
+    h('div', { class: 'seekr-links' }, links.map(([n, u]) => h('button', { class: 'seekr-link', type: 'button', onclick: () => show(u) }, n))),
+    h('p', { class: 'seekr-note' }, 'Some sites refuse to open inside another page. If one stays blank, press "New tab".'));
   el.append(h('div', { class: 'browser' },
     h('div', { class: 'toolbar' },
-      h('button', { class: 'btn', 'aria-label': 'Home', onclick: () => { frame.removeAttribute('src'); frame.srcdoc = home; url.value = ''; } }, '⌂'),
-      h('form', { onsubmit: go }, url, h('button', { class: 'btn' }, 'Go')),
-      h('button', { class: 'btn', onclick: () => { if (url.value) window.open(url.value, '_blank', 'noopener'); } }, 'New tab')),
-    frame));
+      h('button', { class: 'btn', 'aria-label': 'Home', onclick: goHome }, '⌂'),
+      h('form', { onsubmit: e => { e.preventDefault(); open(url.value); } }, url, h('button', { class: 'btn' }, 'Go')),
+      h('button', { class: 'btn', onclick: () => window.open(url.value || 'https://www.google.com/search?q=' + encodeURIComponent(q.value), '_blank', 'noopener') }, 'New tab')),
+    seek, frame));
+  setTimeout(() => q.focus(), 300);
 }
 
 function appTerminal(el, ctx) {
