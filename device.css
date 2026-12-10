@@ -191,3 +191,52 @@ body.no-motion .pe, body.no-motion .dv-sheet, body.no-motion .dv-sheet-card, bod
 body.era-1995 .c2-shutter i, body.era-m1988 .c2-shutter i { display: none; }
 body.era-1995 .dv-fxbar.dv-float, body.era-m1988 .dv-fxbar.dv-float { background: #c0c0c0; }
 body.era-m1988 .dv-fxbar.dv-float { background: #fff; border: 1px solid #000; }
+
+/* ---------- Camera, modern phone layout (i2025 / i2027: .c2-ios) ----------
+   zoom pill .5 / 1x / 2 / 5, a snapping mode carousel, flash / live / night on top, a big white shutter */
+.c2-ios .c2-view { border-radius: 0; }
+.c2-ios .c2-top { top: var(--c2-top, 10px); left: 12px; right: 12px; gap: 10px; }
+.c2-ios .c2-top-b { width: 34px; height: 34px; background: rgba(0, 0, 0, .38); }
+.c2-ios .c2-top-b svg.ln { width: 19px; height: 19px; }
+.c2-ios .c2-top-b.off::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 2px; margin: -1px 0 0 -11px; border-radius: 1px; background: currentColor; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .55); transform: rotate(-45deg); pointer-events: none; }
+.c2-ios .c2-flash.on, .c2-ios .c2-night.on, .c2-ios .c2-livep.on { color: #ffd60a; }
+.c2-ios .c2-flash small { background: #ffd60a; }
+.c2-ios .c2-mid { flex: 1; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+.c2-ios .c2-mid > * { pointer-events: auto; }
+.c2-ios .c2-mid .c2-rec { margin: 0; }
+.c2-ios.c2-recording .c2-chev { display: none; }
+.c2-ios .c2-chev { width: 30px; height: 30px; background: rgba(0, 0, 0, .28); transition: transform .22s ease; }
+.c2-ios .c2-chev.open { transform: rotate(180deg); }
+.c2-ios .c2-tools { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--c2-top, 10px) + 44px); display: flex; justify-content: center; gap: 14px; }
+.c2-ios .cam-badge { position: absolute; z-index: 2; left: 50%; top: auto; bottom: 64px; transform: translateX(-50%); font-size: 11px; opacity: .85; }
+/* zoom pill: one dark capsule, the active stop bigger and yellow */
+.c2-ios .c2-zoom { bottom: 14px; gap: 4px; padding: 4px; border-radius: 22px; background: rgba(0, 0, 0, .32); }
+.c2-ios .c2-z { min-width: 30px; height: 30px; padding: 0 4px; border-radius: 50%; background: rgba(28, 28, 30, .6); color: #fff; font: 600 11px/30px system-ui, sans-serif; transform: scale(.86); transition: transform .2s cubic-bezier(.2, 1.3, .4, 1); }
+.c2-ios .c2-z.on { min-width: 38px; color: #ffd60a; transform: scale(1); font-size: 12px; }
+/* mode carousel: a track that slides, the chosen mode centred */
+.c2-ios .c2-modes { position: relative; display: block; height: 34px; padding: 0; overflow: hidden; white-space: nowrap; cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.c2-ios .c2-mtrack { position: absolute; left: 0; top: 0; display: flex; gap: 20px; padding: 8px 0 0; transition: transform .34s cubic-bezier(.22, 1, .36, 1); will-change: transform; }
+.c2-ios .c2-mode { flex: none; padding: 2px 0; font: 600 12.5px system-ui, sans-serif; letter-spacing: .07em; color: rgba(255, 255, 255, .78); }
+.c2-ios .c2-mode.on { color: #ffd60a; }
+/* shutter: big white disc in a white ring, squeezes when pressed */
+.c2-ios .cam-bar { padding: 16px 26px 20px; }
+.ap.c2-ios .c2-shutter { width: 76px; height: 76px; border: 4px solid #fff; }
+.c2-ios .c2-shutter i { inset: 4px; transition: transform .18s cubic-bezier(.2, 1.4, .4, 1), border-radius .2s, background-color .2s; }
+.c2-ios .c2-shutter:active i { transform: scale(.86); }
+.ap.c2-ios .c2-shutter:active { transform: none; }
+.c2-ios.c2-recording .c2-shutter i { transform: scale(.46); border-radius: 18%; }
+.c2-ios.c2-m-timelapse .c2-shutter i { background: #ff3b30; }
+.c2-ios .c2-thumb { width: 50px; height: 50px; border-radius: 10px; border-width: 1.5px; }
+.c2-ios .c2-flip { width: 50px; height: 50px; background: rgba(255, 255, 255, .14); }
+/* mode looks: portrait vignette, pano guide, night warmth; flash "on" whites out fully */
+.c2-ios .c2-view::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.c2-ios.c2-m-portrait .c2-view::after { opacity: 1; background: radial-gradient(ellipse 46% 40% at 50% 46%, transparent 60%, rgba(0, 0, 0, .5)); }
+.c2-ios.c2-m-pano .c2-view::after { opacity: 1; background: linear-gradient(transparent calc(50% - 1px), rgba(255, 255, 255, .85) calc(50% - 1px), rgba(255, 255, 255, .85) calc(50% + 1px), transparent calc(50% + 1px)) 50% 50% / 70% 100% no-repeat; }
+.c2-ios.c2-nightm .c2-stage { filter: brightness(1.18) saturate(.9); }
+.c2-ios .cam-flash.c2-strong { background: #fff; }
+.c2-ios .cam-flash.c2-strong.go { animation-duration: .6s; }
+/* i2027 accent: lilac instead of yellow */
+.c2-i2027 .c2-mode.on, .c2-i2027 .c2-z.on, .c2-i2027 .c2-flash.on, .c2-i2027 .c2-night.on, .c2-i2027 .c2-livep.on { color: #c9a7ff; }
+html.perf-lite .c2-ios .c2-mtrack, body.no-motion .c2-ios .c2-mtrack, html.perf-lite .c2-ios .c2-z, body.no-motion .c2-ios .c2-z, body.no-motion .c2-ios .c2-chev { transition: none; }
+@media (prefers-reduced-motion: reduce) { .c2-ios .c2-mtrack, .c2-ios .c2-z, .c2-ios .c2-chev, .c2-ios .c2-shutter i { transition: none; } }

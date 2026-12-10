@@ -32,6 +32,8 @@ const I = {
   play: S('<path class="f" d="M8 5.2v13.6L19 12z"/>'), file: S('<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>'),
   music: S('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
   filt: S('<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="14.5" r="5"/>'),
+  bolt: S('<path d="M13.5 3L5.5 13.5h6L10.5 21l8-11h-6z"/>'), live: S('<circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="8.8" stroke-dasharray="1.6 2.2"/>'),
+  moon: S('<path d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1z"/>'), chev: S('<path d="M7 10l5-5 5 5"/>'),
 };
 const H = (...a) => E().h(...a);
 const gone2 = (el, fn) => { const t = setInterval(() => { if (!el.isConnected) { clearInterval(t); fn(); } }, 1000); };
@@ -333,6 +335,14 @@ A.camera = (el, ctx, api) => {
   const W = 800, Hh = 600, phone = !!ctx.phone || touchy();
   let stream = null, raf = 0, mode = 'photo', fid = 'none', timer = 0, grid = false, zoom = 1, facing = phone ? 'environment' : 'user', mirror = !phone;
   let rec = null, recT0 = 0, recTick = 0, recRaf = 0, counting = 0, countT = 0, busy = false, lastT = 0;
+  /* i2025 / i2027 phones: the modern layout (.5 / 1x / 2 / 5 zoom pill, five-mode carousel, flash / live / night) */
+  const eraId = document.documentElement.dataset.era || '';
+  const modern = !!ctx.phone && (eraId === 'i2025' || eraId === 'i2027');
+  const ZL = modern ? [.5, 1, 2, 5] : [1, 2], zMin = modern ? .5 : 1, zMax = modern ? 5 : 3;
+  /* .5 is the full field; the stage scale grows from there (the picture never shrinks below the frame) */
+  const eff = z => modern ? .8 + .4 * z : z;
+  const zLabel = (z, on) => (z === .5 ? '.5' : String(z)) + (on || !modern ? '×' : '');
+  let sub = 'photo', flashSt = 'off', liveOn = true, nightOn = false;
   const sim = h('canvas', { class: 'cam-feed', width: W, height: Hh, role: 'img', 'aria-label': 'Simulated viewfinder' });
   const video = h('video', { class: 'cam-feed cam-live', playsinline: '', autoplay: '', muted: '', hidden: true }); video.muted = true;
   const tint = h('div', { class: 'c2-tint' });
@@ -354,17 +364,42 @@ A.camera = (el, ctx, api) => {
   const filtBtn = h('button', { class: 'c2-top-b', type: 'button', 'aria-label': 'Filters', 'aria-pressed': 'false', title: 'Filters', html: I.filt, onclick: () => {
     const on = filt.hidden; filt.hidden = !on; filtBtn.classList.toggle('on', on); filtBtn.setAttribute('aria-pressed', String(on)); sfx('tap');
   } });
-  const zBtns = [1, 2].map(z => h('button', { type: 'button', class: 'c2-z' + (z === 1 ? ' on' : ''), 'data-z': z, 'aria-label': `Zoom ${z}x`, onclick: () => setZoom(z, true) }, z + '×'));
+  const zBtns = ZL.map(z => h('button', { type: 'button', class: 'c2-z' + (z === 1 ? ' on' : ''), 'data-z': z, 'aria-label': `Zoom ${z}x`, onclick: () => setZoom(z, true) }, zLabel(z, z === 1)));
   const zoomRow = h('div', { class: 'c2-zoom' }, zBtns);
-  const view = h('div', { class: 'cam-view c2-view' }, stage, gridEl, h('div', { class: 'c2-top' }, offBtn, timerBtn, gridBtn, filtBtn, badge, recBadge), count, zoomRow, startBtn, flash);
+  let topRow;
+  if (modern) {
+    const FL = { off: 'Flash: off', auto: 'Flash: auto', on: 'Flash: on' };
+    const flashBtn = h('button', { class: 'c2-top-b c2-flash off', type: 'button', 'aria-label': FL.off, title: 'Flash', html: I.bolt + '<small></small>', onclick: () => {
+      flashSt = flashSt === 'off' ? 'auto' : flashSt === 'auto' ? 'on' : 'off';
+      flashBtn.classList.toggle('off', flashSt === 'off'); flashBtn.classList.toggle('on', flashSt === 'on'); flashBtn.querySelector('small').textContent = flashSt === 'auto' ? 'A' : '';
+      flashBtn.setAttribute('aria-label', FL[flashSt]); sfx('tap');
+    } });
+    const nightBtn = h('button', { class: 'c2-top-b c2-night', type: 'button', 'aria-label': 'Night mode', 'aria-pressed': 'false', title: 'Night mode', html: I.moon, onclick: () => {
+      nightOn = !nightOn; nightBtn.classList.toggle('on', nightOn); nightBtn.setAttribute('aria-pressed', String(nightOn)); r.classList.toggle('c2-nightm', nightOn); sfx('tap');
+      ctx.toast(nightOn ? 'Night mode on: hold still while it captures' : 'Night mode off');
+    } });
+    const liveBtn = h('button', { class: 'c2-top-b c2-livep on', type: 'button', 'aria-label': 'Live photo', 'aria-pressed': 'true', title: 'Live photo', html: I.live, onclick: () => {
+      liveOn = !liveOn; liveBtn.classList.toggle('on', liveOn); liveBtn.classList.toggle('off', !liveOn); liveBtn.setAttribute('aria-pressed', String(liveOn)); sfx('tap');
+      ctx.toast(liveOn ? 'Live: on' : 'Live: off');
+    } });
+    const tools = h('div', { class: 'c2-tools', hidden: true }, offBtn, timerBtn, gridBtn, filtBtn);
+    const chevBtn = h('button', { class: 'c2-top-b c2-chev', type: 'button', 'aria-label': 'More camera controls', 'aria-expanded': 'false', html: I.chev, onclick: () => {
+      tools.hidden = !tools.hidden; chevBtn.classList.toggle('open', !tools.hidden); chevBtn.setAttribute('aria-expanded', String(!tools.hidden)); sfx('tap');
+    } });
+    topRow = [h('div', { class: 'c2-top' }, flashBtn, nightBtn, h('span', { class: 'c2-mid' }, chevBtn, recBadge), liveBtn), tools, badge];
+  } else topRow = [h('div', { class: 'c2-top' }, offBtn, timerBtn, gridBtn, filtBtn, badge, recBadge)];
+  const view = h('div', { class: 'cam-view c2-view' }, stage, gridEl, ...topRow, count, zoomRow, startBtn, flash);
   const filt = chips(fid, id => setFilter(id), 'c2-filters'); filt.hidden = true;
-  const modeBtns = [['video', 'Video'], ['photo', 'Photo']].map(([m, label]) => h('button', { type: 'button', class: 'c2-mode' + (m === mode ? ' on' : ''), 'data-m': m, onclick: () => setMode(m) }, label));
-  const modes = h('div', { class: 'c2-modes', role: 'tablist' }, modeBtns);
+  const MODES = modern ? [['timelapse', 'Time-lapse'], ['video', 'Video'], ['photo', 'Photo'], ['portrait', 'Portrait'], ['pano', 'Pano']] : [['video', 'Video'], ['photo', 'Photo']];
+  let mDragged = false;
+  const modeBtns = MODES.map(([m, label]) => h('button', { type: 'button', class: 'c2-mode' + (m === sub ? ' on' : ''), 'data-m': m, role: 'tab', 'aria-selected': String(m === sub), onclick: () => { if (!mDragged) setMode(m); } }, label));
+  const mTrack = modern ? h('div', { class: 'c2-mtrack' }, modeBtns) : null;
+  const modes = h('div', { class: 'c2-modes', role: 'tablist', 'aria-label': 'Camera mode' }, mTrack || modeBtns);
   const thumbImg = h('img', { alt: '' });
   const thumb = h('button', { class: 'cam-thumb c2-thumb', type: 'button', 'aria-label': 'Open last capture', onclick: () => { if (lastName && api.FS.all()[lastName]) ctx.open('photos', lastName); else ctx.open('photos'); } }, thumbImg);
   const shutter = h('button', { class: 'cam-shutter c2-shutter', type: 'button', 'aria-label': 'Take photo', onclick: () => press() }, h('i'));
   const flipBtn = h('button', { class: 'c2-flip', type: 'button', 'aria-label': 'Switch camera', title: 'Switch camera', html: I.flip, onclick: () => flip() });
-  const r = h('div', { class: 'ap ap-camera c2' + (ctx.phone ? ' ap-phone' : ''), style: '--ap-app:#636366' },
+  const r = h('div', { class: 'ap ap-camera c2' + (ctx.phone ? ' ap-phone' : '') + (modern ? ' c2-ios c2-' + eraId : ''), style: '--ap-app:#636366' },
     view, filt, modes, h('div', { class: 'cam-bar c2-bar' }, thumb, shutter, flipBtn));
   el.append(r);
 
@@ -390,16 +425,55 @@ A.camera = (el, ctx, api) => {
 
   function setFilter(id) { fid = id; const f = FIL(id); stage.style.filter = f[2] || ''; tint.style.background = f[3] ? f[3][0] : ''; tint.style.opacity = f[3] ? f[3][1] : 0; sfx('tap'); }
   function setZoom(z, snap) {
-    zoom = Math.max(1, Math.min(3, z));
+    zoom = Math.max(zMin, Math.min(zMax, z));
     applyStage();
-    zBtns.forEach(b => { const z = +b.dataset.z, near = (zoom < 1.5 ? 1 : 2) === z; b.classList.toggle('on', near); b.textContent = near && Math.abs(zoom - z) > .05 ? zoom.toFixed(1) + '×' : z + '×'; });
+    const nearZ = ZL.reduce((a, b) => Math.abs(Math.log(zoom / b)) < Math.abs(Math.log(zoom / a)) ? b : a);
+    zBtns.forEach(b => { const z = +b.dataset.z, near = nearZ === z; b.classList.toggle('on', near); b.textContent = near && Math.abs(zoom - z) > .05 ? (zoom < 1 ? zoom.toFixed(1).replace(/^0/, '') : zoom.toFixed(1)) + '×' : zLabel(z, near); });
     if (snap) sfx('tap');
   }
-  function applyStage() { stage.style.transform = `scale(${zoom})` + (mirror && stream ? ' scaleX(-1)' : ''); }
+  function applyStage() { stage.style.transform = `scale(${eff(zoom)})` + (mirror && stream ? ' scaleX(-1)' : ''); }
   function setMode(m) {
-    if (rec || m === mode) return;
-    mode = m; modeBtns.forEach(b => b.classList.toggle('on', b.dataset.m === m));
-    r.classList.toggle('c2-video', m === 'video'); shutter.setAttribute('aria-label', m === 'video' ? 'Start recording' : 'Take photo'); sfx('tap');
+    if (rec || m === sub) return;
+    sub = m; mode = m === 'video' || m === 'timelapse' ? 'video' : 'photo';
+    modeBtns.forEach(b => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-selected', String(b.dataset.m === m)); });
+    ['timelapse', 'portrait', 'pano'].forEach(k => r.classList.toggle('c2-m-' + k, m === k));
+    r.classList.toggle('c2-video', mode === 'video'); shutter.setAttribute('aria-label', mode === 'video' ? 'Start recording' : 'Take photo'); sfx('tap');
+    centerMode();
+  }
+  /* modern mode carousel: the chosen mode sits in the middle; drag or swipe to step, tap to pick */
+  let mBase = 0;
+  function centerMode(instant) {
+    if (!mTrack) return;
+    const b = modeBtns.find(x => x.dataset.m === sub); if (!b || !modes.clientWidth) return;
+    mBase = modes.clientWidth / 2 - (b.offsetLeft + b.offsetWidth / 2);
+    if (instant) mTrack.style.transition = 'none';
+    mTrack.style.transform = `translateX(${mBase}px)`;
+    if (instant) { void mTrack.offsetWidth; mTrack.style.transition = ''; }
+  }
+  const stepMode = d => { const i = MODES.findIndex(x => x[0] === sub), j = Math.max(0, Math.min(MODES.length - 1, i + d)); if (j !== i) setMode(MODES[j][0]); else centerMode(); };
+  if (mTrack) {
+    let mx0 = null, mdx = 0;
+    modes.addEventListener('pointerdown', e => { if (rec) return; mx0 = e.clientX; mdx = 0; mDragged = false; });
+    modes.addEventListener('pointermove', e => {
+      if (mx0 == null) return; mdx = e.clientX - mx0;
+      if (Math.abs(mdx) > 6) { mDragged = true; mTrack.style.transition = 'none'; mTrack.style.transform = `translateX(${mBase + mdx}px)`; }
+    });
+    const mEnd = () => {
+      if (mx0 == null) return; mx0 = null; mTrack.style.transition = '';
+      if (mDragged) { const n = Math.round(-mdx / 64) || (Math.abs(mdx) > 24 ? -Math.sign(mdx) : 0); n ? stepMode(n) : centerMode(); setTimeout(() => { mDragged = false; }, 0); }
+    };
+    modes.addEventListener('pointerup', mEnd); modes.addEventListener('pointercancel', mEnd);
+    modes.style.touchAction = 'pan-y';
+    requestAnimationFrame(() => centerMode(true));
+    if (window.ResizeObserver) new ResizeObserver(() => centerMode(true)).observe(modes);
+    /* a horizontal swipe across the viewfinder also changes mode */
+    let vx0 = null, vy0 = 0;
+    view.addEventListener('pointerdown', e => { if (e.target.closest('button') || pts.size) { vx0 = null; return; } vx0 = e.clientX; vy0 = e.clientY; });
+    view.addEventListener('pointerup', e => {
+      if (vx0 == null || pts.size > 1) { vx0 = null; return; }
+      const dx = e.clientX - vx0, dy = e.clientY - vy0; vx0 = null;
+      if (!rec && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) stepMode(dx < 0 ? 1 : -1);
+    });
   }
   /* pinch and wheel zoom on the viewfinder */
   const pts = new Map(); let d0 = 0, z0 = 1;
@@ -446,7 +520,7 @@ A.camera = (el, ctx, api) => {
     await startCam();
   }
   const srcNow = () => stream && video.videoWidth ? [video, video.videoWidth, video.videoHeight] : [sim, W, Hh];
-  const opts = () => ({ zoom, fid, mirror: !!stream && mirror, aspect: view.clientWidth / Math.max(1, view.clientHeight) });
+  const opts = () => ({ zoom: eff(zoom), fid, mirror: !!stream && mirror, aspect: view.clientWidth / Math.max(1, view.clientHeight) });
 
   function press() {
     if (counting) { clearInterval(countT); counting = 0; count.textContent = ''; count.classList.remove('on'); sfx('tap'); return; }
@@ -464,6 +538,7 @@ A.camera = (el, ctx, api) => {
   async function shoot() {
     const [src, sw, sh] = srcNow(); if (!sw || !sh) return;
     const c = renderTo(document.createElement('canvas'), src, sw, sh, opts(), 1920);
+    flash.classList.toggle('c2-strong', modern && flashSt === 'on');
     flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
     shutter.classList.remove('snap'); void shutter.offsetWidth; shutter.classList.add('snap');
     sfx('screenshot', 'light');

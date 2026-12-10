@@ -31,9 +31,9 @@
     const nums = [[12, 30, 17.4], [3, 43.4, 32.2], [6, 30, 46.2], [9, 16.6, 32.2]].map(([t, x, y]) => `<text x="${x}" y="${y}" font-style="normal" text-anchor="middle" font-size="6.4" font-family="${FONT}" fill="#111">${t}</text>`).join('');
     return `<rect width="60" height="60" fill="#0d0d0f"/><circle cx="30" cy="30" r="23.5" fill="#fff"/>
       <g stroke="#2b2b2e" stroke-width=".9" stroke-linecap="round">${ticks}</g>${nums}
-      <path d="M30 30V18.5" stroke="#111" stroke-width="2.4" stroke-linecap="round" transform="rotate(${hr * 30} 30 30)"/>
-      <path d="M30 30V12.2" stroke="#111" stroke-width="1.7" stroke-linecap="round" transform="rotate(${m * 6} 30 30)"/>
-      <path d="M30 34V11" stroke="#ff9500" stroke-width=".9" stroke-linecap="round" transform="rotate(${s * 6} 30 30)"/>
+      <path data-hand="h" data-c="30" d="M30 30V18.5" stroke="#111" stroke-width="2.4" stroke-linecap="round" transform="rotate(${hr * 30} 30 30)"/>
+      <path data-hand="m" data-c="30" d="M30 30V12.2" stroke="#111" stroke-width="1.7" stroke-linecap="round" transform="rotate(${m * 6} 30 30)"/>
+      <path data-hand="s" data-c="30" d="M30 34V11" stroke="#ff9500" stroke-width=".9" stroke-linecap="round" transform="rotate(${s * 6} 30 30)"/>
       <circle cx="30" cy="30" r="1.9" fill="#ff9500"/><circle cx="30" cy="30" r=".8" fill="#fff"/>`;
   }
   const ART = {
@@ -399,7 +399,7 @@
         });
         setInterval(() => {
           if (!active() || document.hidden) return;
-          $$('.phonestage.i2017 .x17-face').forEach(g => { g.innerHTML = clockFace(); });
+          /* the Clock icon's hands tick in ioswow.js (one shared 1s timer, transform only) */
           const sb = $('.phonestage.i2017 .p-status .batt'), cb = $('.phonestage.i2017 .x17-ccbar .batt');
           if (sb && cb) { cb.style.setProperty('--lvl', sb.style.getPropertyValue('--lvl') || '86%'); const pc = $('.phonestage.i2017 .x17-pct'), sp = $('.phonestage.i2017 .p-status .batt-pct'); if (pc && sp) pc.textContent = sp.textContent; }
         }, 1000);

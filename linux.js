@@ -160,6 +160,15 @@
     if (o.host) o.host.classList.remove('on-open');
     if (o.onClose) o.onClose(); else o.el.hidden = true;
   }
+  // remove (or hide) one of our popups after a short reverse pop: scale .96 + fade, skipped when calm
+  function soft(el, done) {
+    if (calm() || !el.animate || !el.isConnected || !el.getClientRects().length) return done();
+    if (el._soft) return; el._soft = true;
+    el.style.pointerEvents = 'none';
+    const a = el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .96 }], { duration: 180, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+    let fin = false; const end = () => { if (fin) return; fin = true; el._soft = false; el.style.pointerEvents = ''; done(); a.cancel(); };
+    a.onfinish = end; setTimeout(end, 400);
+  }
   addEventListener('pointerdown', e => {
     if (!own) return;
     if (own.el.contains(e.target) || (own.host && own.host.contains(e.target)) || (e.target.closest && e.target.closest('.menu-list'))) return;
@@ -981,7 +990,7 @@
 
   /* ---------------------------------------------------------------- public */
   window.ErrorOSLinux = {
-    IDS, G, cur, eraIs, calm, sfx, esc, fly, openTerminal, openOwn, closeOwn, WS, applyWs, spread, place, unplace, copyWin, winRect, lock, VFS, wob, userName, HOST,
+    IDS, G, cur, eraIs, calm, sfx, esc, fly, openTerminal, openOwn, closeOwn, soft, WS, applyWs, spread, place, unplace, copyWin, winRect, lock, VFS, wob, userName, HOST,
     era(id, parts) { ERA[id] = Object.assign(ERA[id] || {}, parts); },
     get own() { return own; },
   };

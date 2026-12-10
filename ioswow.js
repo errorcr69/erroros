@@ -941,5 +941,45 @@
       if (stage.classList.contains('on-lock') && jig()) jiggle(false);
     }).observe(stage, { attributes: true, attributeFilter: ['class'] });
   }
+  /* ---------- live Clock icon (i2017 / i2025 / i2027) ----------
+     One 1s timer for the whole page. Hands are tagged [data-hand] (i2017 draws its own face with them);
+     the 2025/2027 tiles get a face laid into the tile SVG under the glass finish. Each tick only rewrites the
+     hands' transform; nothing runs while the tab is hidden; reduced motion and perf-lite drop the second hand. */
+  const ClockIc = (() => {
+    let t = 0;
+    const calm = () => document.documentElement.classList.contains('perf-lite') || document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const face = () => {
+      let ticks = '';
+      for (let i = 0; i < 12; i++) ticks += `<path d="M24 ${i % 3 ? 9.6 : 9.2}v${i % 3 ? 1.6 : 2.6}" transform="rotate(${i * 30} 24 24)"/>`;
+      return `<g class="iw-clk"><circle cx="24" cy="24" r="16.9" fill="#fbfbfc"/><g stroke="#1f2329" stroke-width="${1.1}" stroke-linecap="round">${ticks}</g>` +
+        '<path data-hand="h" data-c="24" d="M24 24v-8" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path data-hand="m" data-c="24" d="M24 24v-12.4" stroke="#111" stroke-width="1.9" stroke-linecap="round"/>' +
+        '<path data-hand="s" data-c="24" d="M24 27.4v-15" stroke="#f97316" stroke-width=".9" stroke-linecap="round"/>' +
+        '<circle cx="24" cy="24" r="1.7" fill="#f97316"/><circle cx="24" cy="24" r=".7" fill="#fff"/></g>';
+    };
+    function dress(ic) {
+      if (ic.querySelector('[data-hand]')) return;
+      const tile = ic.querySelector('svg.eoi-tile'); if (!tile) return;
+      const fin = tile.querySelector('rect[fill*="glassTop"]');
+      if (fin) fin.insertAdjacentHTML('beforebegin', face()); else tile.insertAdjacentHTML('beforeend', face());
+    }
+    function tick() {
+      if (document.hidden || !MODERN.has(document.documentElement.dataset.era)) return;
+      const ics = document.querySelectorAll('#phonestage .p-app-ic[data-app="clock"] .ic'); if (!ics.length) return;
+      const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, hr = (d.getHours() % 12) + m / 60, still = calm();
+      const ang = { h: hr * 30, m: (still ? Math.floor(m) : m) * 6, s: s * 6 };
+      ics.forEach(ic => {
+        dress(ic);
+        ic.querySelectorAll('[data-hand]').forEach(p => {
+          const k = p.dataset.hand, c = p.dataset.c;
+          if (k === 's') { p.style.opacity = still ? '0' : ''; if (still) return; }
+          p.setAttribute('transform', `rotate(${ang[k].toFixed(2)} ${c} ${c})`);
+        });
+      });
+    }
+    return { start() { if (t) return; tick(); t = setInterval(tick, 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); }); }, tick };
+  })();
+  ClockIc.start();
+
   window.ErrorOSiOS = { attach, screenshot: () => Shot.take(), spotlight: q => Spot.open(q), live: Live, jiggle: on => jiggle(on !== false) };
 })();

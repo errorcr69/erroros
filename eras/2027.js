@@ -424,16 +424,120 @@
   }
 
   /* -------------------------------------------------------------- Settings */
+  /* Settings > Hybrid Intelligence: the on-device assistant switches, shared with the Assistant panel */
+  function hybridCard() {
+    const v = AI_SET();
+    const c = mk('section', 'x27-gen x27-hyb');
+    const head = mk('div', 'x27-hyb-h');
+    head.append(mk('span', 'x27-hyb-orb', spark()), (() => { const t = mk('div', 'x27-hyb-t'); t.append(mk('b', '', 'Local Assist'), mk('small', '', 'A small model that runs on this PC. Nothing you type leaves the device unless you allow it.')); return t; })());
+    const tg = (k, label, sub) => {
+      const r = mk('label', 'x27-hyb-row'); const t = mk('span', 'x27-hyb-l'); t.append(mk('b', '', label), mk('small', '', sub));
+      const w = mk('span', 'x27-tgl x27-lq'); const i = mk('input'); i.type = 'checkbox'; i.checked = !!AI_SET()[k]; i.setAttribute('aria-label', label); w.append(i, mk('i'));
+      i.addEventListener('change', () => { const s = AI_SET(); s[k] = i.checked; API.store.set('x27.ai', s); if (k === 'on') c.classList.toggle('x27-off', !i.checked); });
+      r.append(t, w); return r;
+    };
+    const opts = mk('div', 'x27-hyb-opts');
+    opts.append(
+      tg('local', 'Keep it on this device', 'Answer with the local model first, reach out only when you ask'),
+      tg('files', 'Read my documents', 'Let Local Assist look through files you have opened here'),
+      tg('act', 'Act for me', 'Open apps and flip settings when you ask it to'));
+    const meter = mk('div', 'x27-hyb-m');
+    meter.append(mk('span', '', '<small>Model on disk</small><b>2.4 GB</b>'), mk('span', '', '<small>Neural engine</small><b>Idle · 3%</b>'), mk('span', '', '<small>Sent to the cloud today</small><b>0 requests</b>'));
+    c.append(head, tg('on', 'Local Assist', 'Turn the on-device helper on or off'), opts, meter);
+    c.classList.toggle('x27-off', !v.on);
+    return c;
+  }
+
+  /* -------------------------------------------- glass sticky note on the desktop */
+  function note() {
+    if (!on() || $('#x27-note') || API.store.get('x27.note.hide', false)) return;
+    const n = mk('section', 'x27-note'); n.id = 'x27-note'; n.setAttribute('aria-label', 'Sticky note');
+    const hd = mk('header', 'x27-note-h');
+    hd.append(mk('span', 'x27-note-dot'), mk('span', 'x27-note-t', 'Note'), btn('x27-note-x', G.x, 'Hide note (bring it back from Widgets, +)', () => { API.store.set('x27.note.hide', true); n.classList.add('x27-out'); setTimeout(() => n.remove(), 200); }));
+    const ta = mk('textarea', 'x27-note-in'); ta.spellcheck = false; ta.setAttribute('aria-label', 'Note text');
+    ta.placeholder = 'Jot something down…'; ta.value = API.store.get('x27.note.text', 'Ideas for the weekend\n· try the new trail\n· call the bakery');
+    let st = 0; ta.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => API.store.set('x27.note.text', ta.value), 250); });
+    n.append(hd, ta);
+    const pos = API.store.get('x27.note.pos', null);
+    const place = () => {
+      const D = $('#desktop'); const W = D.clientWidth, H = D.clientHeight;
+      const p = pos || { x: W - 240 - 24, y: 64 };
+      n.style.left = Math.max(4, Math.min(p.x, W - 230)) + 'px'; n.style.top = Math.max(52, Math.min(p.y, H - 160)) + 'px';
+    };
+    $('#desktop').append(n); place();
+    /* drag by the header: transform while moving, left/top written once on release */
+    let sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
+    hd.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      drag = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; hd.setPointerCapture(e.pointerId); n.classList.add('x27-drag');
+    });
+    hd.addEventListener('pointermove', e => { if (!drag) return; dx = e.clientX - sx; dy = e.clientY - sy; n.style.transform = `translate(${dx}px,${dy}px)`; });
+    const end = () => {
+      if (!drag) return; drag = false; n.classList.remove('x27-drag'); n.style.transform = '';
+      const p = { x: n.offsetLeft + dx, y: n.offsetTop + dy }; API.store.set('x27.note.pos', p);
+      const D = $('#desktop'); n.style.left = Math.max(4, Math.min(p.x, D.clientWidth - 230)) + 'px'; n.style.top = Math.max(52, Math.min(p.y, D.clientHeight - 160)) + 'px';
+    };
+    hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+  }
+
+  /* ------------------------------------------ liquid controls (usable by any 2027 surface)
+     .qs-slider input / input.x27-lq-range: while dragged the knob turns into a lens that magnifies the track.
+     .x27-tgl.x27-lq / .switch: the knob stretches like a drop when it is switched. Transform/opacity only. */
+  const calmUI = () => document.documentElement.classList.contains('perf-lite') || document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function lensFor(inp) {
+    const host = inp.parentElement; let L = host.querySelector(':scope > .x27-lens');
+    if (!L) { L = mk('span', 'x27-lens'); L.setAttribute('aria-hidden', 'true'); L.append(mk('span', 'x27-lens-in')); host.append(L); }
+    return L;
+  }
+  function lensMove(inp, L) {
+    const min = +inp.min || 0, max = +inp.max || 100, f = (inp.value - min) / (max - min);
+    const w = inp.offsetWidth, x = 10 + (w - 20) * f, R = 21;
+    const cx = inp.offsetLeft + x, cy = inp.offsetTop + inp.offsetHeight / 2;
+    L.style.transform = `translate(${cx - R}px,${cy - R}px)`;
+    const inn = L.firstChild; inn.style.width = w + 'px'; inn.style.setProperty('--v', (f * 100).toFixed(1) + '%');
+    inn.style.transformOrigin = `${x}px 50%`; inn.style.transform = `translateX(${R - x}px) scale(2.4)`;
+  }
+  function liquidSwitch(root) {
+    $$('.switch > input[type="checkbox"]', root).forEach(i => {
+      if (i.parentElement.classList.contains('x27-lq')) return;
+      const w = mk('span', 'x27-tgl x27-lq x27-lq-sw'); i.before(w); w.append(i, mk('i'));
+    });
+  }
+  function stretch(w, dirOn) {
+    if (calmUI() || !w) return;
+    w.classList.remove('x27-lq-on', 'x27-lq-off'); void w.offsetWidth; w.classList.add(dirOn ? 'x27-lq-on' : 'x27-lq-off');
+  }
+  function liquidOnce() {
+    document.addEventListener('pointerdown', e => {
+      if (!on() || calmUI() || !e.target.matches || !e.target.matches('.qs-slider input, input.x27-lq-range')) return;
+      const inp = e.target, L = lensFor(inp);
+      inp.classList.add('x27-lensing'); L.classList.add('on');
+      requestAnimationFrame(() => lensMove(inp, L));
+      const mv = () => lensMove(inp, L);
+      const up = () => { inp.classList.remove('x27-lensing'); L.classList.remove('on'); inp.removeEventListener('input', mv); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); };
+      inp.addEventListener('input', mv); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+    }, true);
+    document.addEventListener('change', e => {
+      if (!on() || !e.target.closest) return;
+      const w = e.target.closest('.x27-tgl'); if (w && e.target.type === 'checkbox') stretch(w, e.target.checked);
+    });
+    document.addEventListener('click', e => {
+      if (!on() || !e.target.closest) return;
+      const t = e.target.closest('#qs-panel .qs-tile'); if (!t) return;
+      const ic = t.querySelector('.qs-ic'); requestAnimationFrame(() => stretch(ic, t.classList.contains('on')));
+    });
+  }
+
   function settings(d) {
     const s = d.body.querySelector('.settings'); if (!s || s.classList.contains('x27-set')) return;
-    s.classList.add('x27-set');
+    s.classList.add('x27-set'); liquidSwitch(s);
     sizeWin(d.el, 900, 620);
     const secs = {}; $$(':scope > section', s).forEach(x => { secs[(x.querySelector('h3') || {}).textContent] = x; });
     const qsTile = k => $(`#qs-panel .qs-tile[data-k="${k}"]`);
     const sw = (label, k) => {
       const t = qsTile(k); const l = mk('label', 'switch'); const i = mk('input'); i.type = 'checkbox'; i.checked = !!(t && t.classList.contains('on'));
       i.addEventListener('change', () => { const tt = qsTile(k); if (tt && tt.classList.contains('on') !== i.checked) tt.click(); });
-      l.append(i, document.createTextNode(label)); return l;
+      const w = mk('span', 'x27-tgl x27-lq x27-lq-sw'); w.append(i, mk('i')); l.append(w, document.createTextNode(label)); return l;
     };
     const card = (title, ...kids) => { const c = mk('section', 'x27-gen'); c.append(mk('h3', '', title), ...kids); return c; };
     const row = (a, b) => { const r = mk('div', 'x27-row'); r.append(mk('span', '', a), mk('span', 'x27-row-v', b)); return r; };
@@ -447,6 +551,7 @@
       ['apps', 'Apps', C.apps, G.view, () => { const c = card('Installed apps'); API.sortedApps().forEach(id => { const r = mk('div', 'x27-row x27-app'); r.append(mk('span', 'x27-app-ic', API.ICON[id]), mk('span', '', API.APPS[id].name), btn('btn', null, null, () => API.Desk.open(id))); r.lastChild.textContent = 'Open'; c.append(r); }); swapIcons(c); return [c]; }],
       ['accounts', 'Accounts', C.acc, line('<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.6-4 3.6-6.4 7.5-6.4s6.9 2.4 7.5 6.4"/>'), () => [secs.You]],
       ['time', 'Time & language', C.time, line('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'), () => { const n = new Date(); return [card('Date & time', row('Time', n.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })), row('Date', n.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), row('Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local'), row('Language', navigator.language || 'English'))]; }],
+      ['hybrid', 'Hybrid Intelligence', '#a07bff', line('<path d="M12 3.5c.6 3.8 2.2 5.4 6 6-3.8.6-5.4 2.2-6 6-.6-3.8-2.2-5.4-6-6 3.8-.6 5.4-2.2 6-6z"/><path d="M18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z"/>'), () => [hybridCard()]],
       ['access', 'Accessibility', C.ax, line('<circle cx="12" cy="4.8" r="1.6"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 6M12 14.5l3 6"/>'), () => [secs.Effects]],
     ];
     const nav = mk('nav', 'x27-snav');
@@ -580,7 +685,7 @@
     const now = new Date(); const hr = now.getHours();
     const head = mk('header', 'x27-wh');
     const ht = mk('div', 'x27-wh-t'); ht.append(mk('b', '', hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'), mk('small', '', now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })));
-    head.append(ht, btn('x27-wh-btn', G.plus, 'Add widgets', () => API.toast('More widgets are coming')), btn('x27-wh-btn', G.x, 'Close', closeWidgets));
+    head.append(ht, btn('x27-wh-btn', G.plus, 'Add a sticky note', () => { closeWidgets(); API.store.set('x27.note.hide', false); note(); }), btn('x27-wh-btn', G.x, 'Close', closeWidgets));
     const card = (cls, app, ...kids) => { const c = btn('x27-wcard ' + cls, null, null, app ? () => { closeWidgets(); API.Desk.open(app); } : null); c.append(...kids); return c; };
     const sun = API.GLYPH.weather;
     const hours = mk('div', 'x27-hours');
@@ -634,6 +739,7 @@
     note: line('<path d="M6 3.5h9l4 4V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M8 11h8M8 14.5h8M8 18h5"/>'),
   };
   const timeText = () => new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const shortDate = () => new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
   const longDate = () => new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
   /* Performance: the shared glass light writes --lx/--ly on <html> at every pointer move. Inherited, that
@@ -647,7 +753,7 @@
 
   /* another era started: take away everything this era added outside its own windows */
   function cleanup() {
-    $$('.x27-top, #x27-ai, #x27-lock, #x27-widgets, #x27-ai-btn, #qs-panel .qs-tile[data-k="x27dark"]').forEach(e => e.remove());
+    $$('.x27-top, #x27-note, .x27-lens, #x27-ai, #x27-lock, #x27-widgets, #x27-ai-btn, #qs-panel .qs-tile[data-k="x27dark"]').forEach(e => e.remove());
   }
 
   /* ---------------------------------------------------------------- theme */
@@ -700,7 +806,7 @@
     const st = mk('div', 'x27-pill x27-status');
     const sys = btn('x27-pill-btn x27-pill-qs x27-sys-ic', `<span class="x27-i-wifi">${I.wifi}</span><span class="x27-i-vol">${I.vol}</span><span class="x27-i-batt">${I.batt}</span><span class="x27-pct">86%</span>`, 'Quick settings', e => flyToggle('#qs-panel', e.currentTarget));
     sys.addEventListener('pointerdown', down('#qs-panel'));
-    const tm = btn('x27-pill-btn x27-pill-cal x27-time', `<b class="x27-tt">${timeText()}</b>`, 'Calendar', e => flyToggle('#cal-panel', e.currentTarget));
+    const tm = btn('x27-pill-btn x27-pill-cal x27-time', `<span class="x27-pt x27-pt-r"><b class="x27-tt">${timeText()}</b><small class="x27-td">${shortDate()}</small></span>`, 'Calendar', e => flyToggle('#cal-panel', e.currentTarget));
     tm.addEventListener('pointerdown', down('#cal-panel'));
     st.append(sys, tm);
     R.append(th, st);
@@ -721,6 +827,7 @@
   }
   function tickTop() {
     const t = $('.x27-tt'); if (t) t.textContent = timeText();
+    const td = $('.x27-td'); if (td) td.textContent = shortDate();
     const lt = $('#x27-lock .x27-lk-time'); if (lt) { lt.textContent = timeText().replace(/\s?[AP]M$/i, ''); $('#x27-lock .x27-lk-date').textContent = longDate(); }
     const b = document.body;
     const w = $('.x27-i-wifi'); if (w) w.style.opacity = b.classList.contains('wifi-off') || b.classList.contains('plane-on') ? '.35' : '';
@@ -860,6 +967,7 @@
   function installOnce(api) {
     if (window.__era_2027) return;
     window.__era_2027 = true;
+    liquidOnce();
     document.addEventListener('input', e => {
       if (!on() || !e.target.matches) return;
       if (e.target.matches('.qs-slider input, .paint input[type="range"]')) setFill(e.target);
@@ -957,7 +1065,7 @@
     boot() { const t = $('#boot .boot-text'); if (t) t.textContent = 'Getting ready'; },
     desk(api) {
       API = api; installOnce(api); dress(api);
-      lightProps(); taskbar(); themeTile(); topPills(); applyTheme();
+      lightProps(); taskbar(); themeTile(); topPills(); applyTheme(); note();
       $('#x27-ai') && $('#x27-ai').remove(); $('#x27-lock') && $('#x27-lock').remove();
       /* the lock screen greets every start of this era (skipped for automated screenshot runs, which
          need the desktop; ?lock=1 forces it, and Lock in the power menu always shows it) */

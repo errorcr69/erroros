@@ -667,3 +667,12 @@ body.no-motion .phonestage.s2026 *, body.no-motion .phonestage.s2026 *::before, 
 
 /* the lock screen is see-through to the wallpaper only, not to the Home screen behind it */
 .phonestage.s2026.on-lock .p-home:not([style*="opacity"]), .phonestage.s2026.s26-off .p-home { opacity: 0; }
+
+/* flat pastel squircle tiles: appicons.css sets overflow:visible on .eoi-ic, which let the square tile
+   spill past the era's 30% radius; clip the tile itself and drop the tile's own shadow depth */
+html.eoi-tiles .phonestage.s2026 .p-app-ic .ic.eoi-ic { overflow: hidden; background: none; border-radius: 30%; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+html.eoi-tiles .phonestage.s2026 .p-app-ic .ic.eoi-ic > svg.eoi-tile { clip-path: inset(0 round 30%); }
+
+/* app title bars sit on the light --bar (#f4f4f7): the base bar text is white, so give it ink */
+.phonestage.s2026 .p-appbar { background: var(--s26-bg, #f4f4f7); color: var(--s26-fg, #1b1d22); }
+.phonestage.s2026 .p-appbar button:active { background: rgba(127, 127, 127, .18); }

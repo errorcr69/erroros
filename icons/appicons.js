@@ -220,6 +220,8 @@
   lg('gloss', [['#ffffff', 0, .7], ['#ffffff', 1, .12]]);
   const FIN = {
     flat: '',
+    /* flat pastel (s2026): wash the tile toward white so colours read soft and shading flattens */
+    pastel: `<rect width="48" height="48" fill="#fff" opacity=".38"/>`,
     glass: `<rect width="48" height="48" fill="${u('glassTop')}"/><rect width="48" height="48" fill="${u('glassBot')}"/>`,
     holo: `<rect width="48" height="48" fill="${u('glassTop')}"/><rect width="48" height="48" fill="${u('glassBot')}"/><circle cx="24" cy="24" r="23" fill="none" stroke="${u('holo')}" stroke-width="2" opacity=".85"/>`,
     gloss: `<path d="M-6 0h60v20C40 27 8 27-6 20z" fill="${u('gloss')}"/>`,

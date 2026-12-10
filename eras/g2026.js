@@ -719,6 +719,9 @@
       $('.pn-title', notifs).after(liveS);
       const clear = $('.pn-clear', notifs);
       if (clear) notifs.append(h('div', { class: 'g26-nfoot' }, h('button', { class: 'g26-manage', type: 'button', onclick: () => Phone.open('settings') }, 'Manage'), clear));
+      /* notifications live only in the DOM (no store): Clear all also empties the lock screen's copies,
+         and the lock clock's observer then grows it back to full size */
+      if (clear) clear.addEventListener('click', () => $$('.p-lock-notifs .p-notif:not(.g26-live)', screen).forEach(n => n.remove())); /* live activities are ongoing: they repaint */
     }
 
     /* the live delivery starts with the phone; the Timer tile adds a second one */

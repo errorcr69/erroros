@@ -41,6 +41,95 @@
     setTimeout(() => inp.focus(), 20);
   }
 
+  /* ---------------------------------------------------------------- accent colour and panel position */
+  const ACCENTS = [['Blue', '#3daee9'], ['Purple', '#9b59d0'], ['Pink', '#e93d8f'], ['Red', '#da4453'], ['Orange', '#f67400'], ['Green', '#27ae60']];
+  function accent(v) {
+    if (v !== undefined) store.set('lxk.accent', v);
+    const c = store.get('lxk.accent', '');
+    if (c && on()) body.style.setProperty('--accent', c); else body.style.removeProperty('--accent');
+    return c || ACCENTS[0][1];
+  }
+  function panelTop(v) {
+    if (v !== undefined) store.set('lxk.top', v);
+    const t = !!store.get('lxk.top', false);
+    body.classList.toggle('lxk-top', t && on());
+    return t;
+  }
+
+  /* ---------------------------------------------------------------- launcher */
+  const FAV = ['browser', 'files', 'terminal', 'notepad', 'store', 'lxkset', 'music', 'paint', 'calc', 'clock'];
+  const PLACES = [['Home', G.home, () => D().open('files')], ['Documents', G.doc, () => D().open('files')], ['Downloads', G.down, () => D().open('files')], ['Pictures', G.pic, () => D().open('photos')], ['Music', G.music, () => D().open('music')], ['Trash', G.trash, () => D().open('trash')]];
+  function launcher(show) {
+    const cur = $('.lxk-launch:not(.lxk-out)');
+    if (show === undefined) show = !cur;
+    if (!show) { if (cur) L.closeOwn(); return; }
+    if (cur) return;
+    $$('.lxk-launch.lxk-out').forEach(x => x.remove());
+    const sb = $('#start-btn');
+    const inp = h('input', { class: 'lxk-lsearch', type: 'search', placeholder: 'Search…', 'aria-label': 'Search applications' });
+    const pane = h('div', { class: 'lxk-lpane' });
+    const side = h('nav', { class: 'lxk-lside', 'aria-label': 'Categories' });
+    const go = (id, arg) => { L.closeOwn(); D().open(id, arg); };
+    const appBtn = (id, cls) => { const b = h('button', { class: cls, type: 'button' }, [h('span', { html: ICON[id] || '' }), h('b', {}, APPS[id].name)]); b.onclick = () => go(id); return b; };
+    const item = (ic, t, fn, cls) => { const b = h('button', { class: cls || 'lxk-lrow', type: 'button' }, [h('span', { html: ic }), h('b', {}, t)]); b.onclick = () => { L.closeOwn(); fn(); }; return b; };
+    const CATS = {
+      fav: ['Favourites', G.star, () => h('div', { class: 'lxk-lgrid' }, FAV.filter(id => APPS[id]).map(id => appBtn(id, 'lxk-lapp')))],
+      all: ['All apps', G.grid, () => h('div', { class: 'lxk-llist' }, appIds().slice().sort((a, b) => APPS[a].name.localeCompare(APPS[b].name)).map(id => appBtn(id, 'lxk-lrow')))],
+      places: ['Places', G.folder, () => h('div', { class: 'lxk-llist' }, PLACES.map(([t, ic, fn]) => item(ic, t, fn)))],
+      power: ['Power', G.power, () => h('div', { class: 'lxk-llist' }, [item(G.lock, 'Lock', () => L.lock()), item(G.sleep, 'Sleep', () => L.lock()), item(G.restart, 'Restart', () => A.start(ID)),
+        item(G.power, 'Shut Down', () => { D().closeAll(); $('#desktop').hidden = true; $('#shutdown').hidden = false; }), item(G.logout, 'Log Out', () => A.showPicker())])],
+    };
+    let tab = 'fav';
+    const show1 = k => { tab = k; inp.value = ''; $$('button', side).forEach(b => b.classList.toggle('on', b.dataset.k === k)); pane.replaceChildren(CATS[k][2]()); };
+    Object.entries(CATS).forEach(([k, [t, ic]]) => {
+      const b = h('button', { class: 'lxk-lcat', type: 'button', 'data-k': k }, [h('span', { html: ic }), h('b', {}, t)]);
+      b.onclick = () => show1(k);
+      let ht; b.onpointerenter = e => { if (e.pointerType === 'mouse') ht = setTimeout(() => show1(k), 140); }; b.onpointerleave = () => clearTimeout(ht);
+      side.append(b);
+    });
+    inp.oninput = () => {
+      const q = inp.value.trim().toLowerCase();
+      if (!q) return show1(tab);
+      $$('button', side).forEach(b => b.classList.remove('on'));
+      const hits = appIds().filter(id => APPS[id].name.toLowerCase().includes(q) || id.includes(q)).map(id => appBtn(id, 'lxk-lrow'));
+      pane.replaceChildren(h('div', { class: 'lxk-llist' }, hits.length ? hits : [h('p', { class: 'lxk-lnone' }, 'No results for “' + inp.value.trim() + '”')]));
+    };
+    inp.onkeydown = e => { if (e.key === 'Enter') { const f = pane.querySelector('button'); if (f) f.click(); } };
+    const name = store.get('userName', 'User');
+    const head = h('div', { class: 'lxk-lhead' }, [h('div', { class: 'lxk-lav', html: G.user }), h('b', { class: 'lxk-lname' }, name), inp,
+      h('button', { class: 'lxk-lic', type: 'button', title: 'Configure', 'aria-label': 'System Settings', html: G.gear, onclick: () => go('lxkset') })]);
+    const el = h('div', { class: 'lx-own lxk-launch', role: 'dialog', 'aria-label': 'Application launcher' }, [head, h('div', { class: 'lxk-lbody' }, [side, pane])]);
+    $('#desktop').append(el);
+    show1('fav');
+    if (sb) sb.setAttribute('aria-expanded', 'true');
+    L.openOwn(el, sb, () => { if (sb) sb.setAttribute('aria-expanded', 'false'); el.classList.add('lxk-out'); L.soft(el, () => el.remove()); });
+    L.sfx && L.sfx('tap');
+    if (matchMedia('(pointer: fine)').matches) setTimeout(() => inp.focus({ preventScroll: true }), 20);
+  }
+
+  /* ---------------------------------------------------------------- System Settings (small window) */
+  APPS.lxkset = { eraOnly: true, name: 'System Settings', c: '#3daee9', size: [520, 400], menus: [], render: settings };
+  ICON.lxkset = ICON.settings;
+  function settings(el) {
+    el.classList.add('lxk-set');
+    const sw = h('div', { class: 'lxk-sw', role: 'radiogroup', 'aria-label': 'Accent colour' });
+    const drawSw = () => { const c = accent(); sw.replaceChildren(...ACCENTS.map(([n, v]) => { const b = h('button', { class: 'lxk-swb' + (v === c ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': String(v === c), title: n, 'aria-label': n, style: { background: v } }); b.onclick = () => { accent(v); drawSw(); }; return b; })); };
+    const seg = (label, opts, get, set) => {
+      const g = h('div', { class: 'lxk-seg', role: 'radiogroup', 'aria-label': label });
+      const draw = () => g.replaceChildren(...opts.map(([t, v]) => { const b = h('button', { type: 'button', role: 'radio', class: get() === v ? 'on' : '', 'aria-checked': String(get() === v) }, t); b.onclick = () => { set(v); draw(); }; return b; }));
+      draw(); return g;
+    };
+    const row = (t, sub, ctl) => h('div', { class: 'lxk-srow' }, [h('span', {}, [h('b', {}, t), h('small', {}, sub)]), ctl]);
+    drawSw();
+    el.append(h('div', { class: 'lxk-sbox' }, [
+      h('h2', {}, 'Appearance'),
+      row('Accent colour', 'Used for highlights and selections', sw),
+      row('Colours', 'Light or dark look', seg('Colours', [['Light', false], ['Dark', true]], () => !!store.get('lxk.dark', false), v => dark(v))),
+      h('h2', {}, 'Panel'),
+      row('Panel position', 'Where the panel sits on screen', seg('Panel position', [['Bottom', false], ['Top', true]], () => !!store.get('lxk.top', false), v => panelTop(v))),
+    ]));
+  }
+
   /* ---------------------------------------------------------------- Overview (Meta+W) */
   let ov = null;
   function overview() {
@@ -64,10 +153,12 @@
   addEventListener('keydown', e => { if (ov && on() && e.key === 'Escape') { e.stopImmediatePropagation(); closeOv(); } }, true);
 
   L.era(ID, {
+    launcher,
     runner,
     deskMenu: () => [{ label: 'Run Command', icon: G.search, act: runner }, { label: 'Open Terminal Here', icon: G.terminal, act: () => L.openTerminal() }, { sep: true },
       { label: dark() ? 'Switch to Light Colours' : 'Switch to Dark Colours', icon: G.dark, act: () => dark(!dark()) },
       { label: 'Configure Desktop and Wallpaper…', icon: G.pic, act: () => D().open('settings') },
+      { label: 'System Settings…', icon: G.gear, act: () => D().open('lxkset') },
       { label: 'Desktop Effects: Wobbly Windows', icon: G.window, check: !!store.get('lx.wobbly.' + ID, false), act: () => { store.set('lx.wobbly.' + ID, !store.get('lx.wobbly.' + ID, false)); A.toast('Wobbly windows ' + (store.get('lx.wobbly.' + ID) ? 'on' : 'off')); } },
       { sep: true }, { label: 'Lock Screen', icon: G.lock, act: () => L.lock() }, { label: 'Change Era…', icon: G.restart, act: () => A.showPicker() }],
     key: e => {
@@ -82,13 +173,18 @@
     desk() {
       $$('.lx-own').forEach(x => x.remove());
       L.WS.init(ID, ['Desktop 1', 'Desktop 2', 'Desktop 3', 'Desktop 4']);
-      dark();
+      dark(); accent(); panelTop();
       const tray = $('#tray');
       if (tray && !$('.lxk-mode', tray)) { const b = h('button', { class: 'lxk-mode lx-own', title: 'Light / dark colours', 'aria-label': 'Light or dark colours', html: G.dark }); b.onclick = () => dark(!dark()); tray.prepend(b); }
     },
   };
   if (!window.__lxk) {
     window.__lxk = true;
-    new MutationObserver(() => { if (!on() && ov) closeOv(); }).observe(body, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => {
+      if (on()) return;
+      if (ov) closeOv();
+      if (body.classList.contains('lxk-top')) body.classList.remove('lxk-top');
+      if (body.style.getPropertyValue('--accent')) body.style.removeProperty('--accent');
+    }).observe(body, { attributes: true, attributeFilter: ['class'] });
   }
 })();

@@ -127,7 +127,7 @@
   const appIdByName = name => Object.keys(A.APPS).find(k => A.APPS[k].name === name);
   const toast = m => A && A.toast(m);
   /* the app's own tile art (icons/appicons.js) or its glyph, for icons we draw ourselves */
-  const tileArt = id => (window.ErrorOSIcons && ErrorOSIcons.render(id, 'flat')) || A.ICON[id] || '';
+  const tileArt = id => (window.ErrorOSIcons && ErrorOSIcons.render(id, 'pastel')) || A.ICON[id] || '';
   const iconEl = (id, cls = 's26-ic') => h('span', { class: cls, style: { '--c': (A.APPS[id] || {}).c || '#888' }, html: tileArt(id) });
 
   /* ---------- state (saved) ---------- */
@@ -2070,7 +2070,7 @@ contacts|contactos|contacts|kontakte;recent|recientes|récents|neueste;favourite
     }
   }
   function boot() { const t = document.querySelector('#boot .boot-text'); if (t) t.textContent = 'Horizon UI'; }
-  if (window.ErrorOSIcons && ErrorOSIcons.perEra) ErrorOSIcons.perEra[ID] = { sel: '.p-app-ic[data-app] .ic', fin: 'flat' };
+  if (window.ErrorOSIcons && ErrorOSIcons.perEra) ErrorOSIcons.perEra[ID] = { sel: '.p-app-ic[data-app] .ic', fin: 'pastel' };
 
   (window.DeskEraHooks = window.DeskEraHooks || {})[ID] = { phone, boot };
   {

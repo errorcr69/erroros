@@ -369,8 +369,9 @@ const NOTIFS = [
   { app: 'mail', title: 'ErrorOS Team', text: 'Your mailbox is ready. Say hello any time.' },
 ];
 const fmtTime = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-const recentApps = () => store.get('recentApps', []);
-const noteRecent = id => { if (['about', 'trash', 'computer'].includes(id)) return; store.set('recentApps', [id, ...recentApps().filter(x => x !== id)].slice(0, 8)); };
+// era-only apps (registered by one era's script) are never remembered, and unknown ids are skipped
+const recentApps = () => (store.get('recentApps', []) || []).filter(id => APPS[id] && !APPS[id].eraOnly);
+const noteRecent = id => { if (['about', 'trash', 'computer'].includes(id) || (APPS[id] && APPS[id].eraOnly)) return; store.set('recentApps', [id, ...recentApps().filter(x => x !== id)].slice(0, 8)); };
 
 function appNotepad(el, ctx) {
   let name = ctx.arg || 'Untitled.txt';
@@ -955,14 +956,29 @@ const Desk = (() => {
 
   /* ---------- flyouts: start menu, quick settings, calendar, task view ---------- */
   const FLY = ['#start-menu', '#qs-panel', '#cal-panel', '#taskview'];
+  const OWN_EXIT = ['m2020']; // eras that already play their own exit for these panels
+  // hide at once (state stays right for every caller) but keep painting a short reverse pop: scale .96 + fade
+  function hideSoft(el) {
+    const d = getComputedStyle(el).display;
+    el.hidden = true;
+    if (d === 'none' || reduced() || lite() || !el.animate || $('#desktop').hidden || OWN_EXIT.includes(era && era.id)) return;
+    el._soft && el._soft.cancel();
+    el.style.setProperty('display', d, 'important'); el.style.pointerEvents = 'none'; el.setAttribute('aria-hidden', 'true');
+    const a = el._soft = el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .96 }], { duration: 180, easing: 'cubic-bezier(.4, 0, 1, 1)' });
+    const end = () => { if (el._soft !== a) return; el._soft = null; el.style.removeProperty('display'); el.style.pointerEvents = ''; el.removeAttribute('aria-hidden'); };
+    a.onfinish = end; a.oncancel = end;
+  }
+  // a panel opened again while it is still fading out: stop the fade
+  function unSoft(el) { if (el._soft) { const a = el._soft; a.cancel(); } }
   function closeFlyouts(except) {
-    FLY.forEach(s => { if (s !== except) { const el = $(s); if (!el.hidden) { el.hidden = true; } } });
+    FLY.forEach(s => { if (s !== except) { const el = $(s); if (!el.hidden) hideSoft(el); } });
     $('#start-btn').setAttribute('aria-expanded', except === '#start-menu');
     $$('.taskbar .on-open, .menubar .on-open').forEach(b => b.classList.remove('on-open'));
   }
   function toggleFly(sel, btn) {
     const el = $(sel), on = el.hidden;
     closeFlyouts(on ? sel : null); Menu.closeAll();
+    if (on) unSoft(el);
     el.hidden = !on;
     if (on && btn) btn.classList.add('on-open');
     if (on) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
