@@ -134,7 +134,7 @@
       const on = w ? ch.id === w.id : false; b.setAttribute('aria-checked', String(on)); if (on) b.classList.add('on');
       const i = document.createElement('i'); Object.assign(i.style, style); b.append(i);
       const s = document.createElement('span'); s.textContent = label; b.append(s);
-      b.title = label; b.onclick = onpick; return b;
+      b.title = label; if (w && w.id) b.dataset.id = w.id; b.onclick = onpick; return b;
     };
     const pick = w => () => { ch.id = w.id; if (w.tile) ch.fit = 'tile'; else if (ch.fit === 'tile') ch.fit = 'fill'; choose({ ...ch }); paint(); };
     const img = w => tile(w, w.name, { backgroundImage: `url("${thumbOf(w, phone)}")`, backgroundSize: w.tile ? 'auto' : 'cover', backgroundRepeat: w.tile ? 'repeat' : 'no-repeat' }, pick(w));

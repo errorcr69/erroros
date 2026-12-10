@@ -685,7 +685,9 @@ function appSettings(el, ctx) {
       h('label', { class: 'switch' }, 'Graphics ', gfxSelect())),
     h('section', {}, h('h3', {}, 'Storage'),
       h('button', { class: 'btn', onclick: () => { if (confirm('Delete all saved files and settings?')) { Object.keys(localStorage).filter(k => k.startsWith('deskera.')).forEach(k => localStorage.removeItem(k)); Promise.resolve(window.ErrorOSDevice && ErrorOSDevice.clearAll()).then(() => location.reload()); } } }, 'Reset everything'),
-      window.ErrorOSDevice ? ErrorOSDevice.storageBlock() : null)));
+      window.ErrorOSDevice ? ErrorOSDevice.storageBlock() : null),
+    window.ErrorOSWalls ? h('section', {}, h('h3', {}, 'Background'),
+      h('button', { class: 'btn', onclick: () => ErrorOSWalls.open() }, 'Choose wallpaper…')) : null));
   void ctx;
 }
 
@@ -1183,17 +1185,17 @@ const Desk = (() => {
   function newTextFile() { let n = 'New Text Document.txt', i = 2; while (FS.all()[n]) n = `New Text Document (${i++}).txt`; FS.save(n, 'text', ''); toast('Created ' + n); open('notepad', n); }
   function deskMenu(x, y) {
     const items = isMac() ? [
-      { label: 'New Folder', act: newTextFile }, { sep: true }, { label: 'Get Info', act: () => open('about') }, { label: 'Change Desktop Background...', act: () => open('settings') }, { sep: true },
+      { label: 'New Folder', act: newTextFile }, { sep: true }, { label: 'Get Info', act: () => open('about') }, { label: 'Change Desktop Background...', act: () => window.ErrorOSWalls ? ErrorOSWalls.open() : open('settings') }, { sep: true },
       { label: 'Use Stacks', disabled: true }, { label: 'Sort By', sub: [{ label: 'Name', check: true }, { label: 'Kind' }, { label: 'Date Modified' }] }, { label: 'Clean Up', act: refresh }, { label: 'Show View Options', disabled: true }]
       : era.id === '2021' || era.id === '2027' ? [
         { label: 'View', icon: GLYPH.launch, sub: [{ label: 'Large icons' }, { label: 'Medium icons', check: true }, { label: 'Small icons' }] }, { label: 'Sort by', icon: GLYPH.find, sub: [{ label: 'Name' }, { label: 'Size' }, { label: 'Item type' }, { label: 'Date modified' }] },
         { label: 'Refresh', icon: UI.up, act: refresh }, { sep: true }, { label: 'New', icon: UI.pencil, sub: [{ label: 'Folder', icon: 'folder', act: newTextFile }, { label: 'Text Document', icon: 'doc', act: newTextFile }] }, { sep: true },
-        { label: 'Display settings', icon: GLYPH.computer, act: () => open('settings') }, { label: 'Personalize', icon: GLYPH.paint, act: () => open('settings') }, { sep: true }, { label: 'Open in Terminal', icon: GLYPH.terminal, act: () => open('terminal') }, { label: 'Show more options', act: () => toast('These are all the options') }]
+        { label: 'Display settings', icon: GLYPH.computer, act: () => open('settings') }, { label: 'Personalize', icon: GLYPH.paint, act: () => window.ErrorOSWalls ? ErrorOSWalls.open() : open('settings') }, { sep: true }, { label: 'Open in Terminal', icon: GLYPH.terminal, act: () => open('terminal') }, { label: 'Show more options', act: () => toast('These are all the options') }]
         : [
           { label: 'View', sub: [{ label: 'Large icons' }, { label: 'Medium icons', check: true }, { label: 'Small icons' }] }, { label: era.id === '1995' ? 'Arrange Icons' : 'Sort by', sub: [{ label: 'Name', act: refresh }, { label: 'Type', act: refresh }, { label: 'Size', act: refresh }, { label: 'Date', act: refresh }] },
           { label: 'Refresh', act: refresh }, { sep: true }, { label: 'Paste', disabled: true }, { label: 'Paste Shortcut', disabled: true }, { sep: true },
           { label: 'New', sub: [{ label: 'Folder', icon: 'folder', act: newTextFile }, { label: 'Shortcut', icon: 'run', disabled: true }, { sep: true }, { label: 'Text Document', icon: 'doc', act: newTextFile }] }, { sep: true },
-          ...(era.id === '2015' ? [{ label: 'Display settings', icon: 'computer', act: () => open('settings') }, { label: 'Personalize', icon: 'paint', act: () => open('settings') }] : era.id === '2007' ? [{ label: 'Screen resolution', icon: 'computer', act: () => open('settings') }, { label: 'Gadgets', icon: 'clock', act: () => open('clock') }, { label: 'Personalize', icon: 'paint', act: () => open('settings') }] : [{ label: 'Properties', act: () => open('settings') }])];
+          ...(era.id === '2015' ? [{ label: 'Display settings', icon: 'computer', act: () => open('settings') }, { label: 'Personalize', icon: 'paint', act: () => window.ErrorOSWalls ? ErrorOSWalls.open() : open('settings') }] : era.id === '2007' ? [{ label: 'Screen resolution', icon: 'computer', act: () => open('settings') }, { label: 'Gadgets', icon: 'clock', act: () => open('clock') }, { label: 'Personalize', icon: 'paint', act: () => window.ErrorOSWalls ? ErrorOSWalls.open() : open('settings') }] : [{ label: 'Properties', act: () => open('settings') }])];
     Menu.open(items, x, y, { cls: 'ctx' });
   }
   function refresh() { const i = $('#icons'); i.classList.remove('refresh'); void i.offsetWidth; i.classList.add('refresh'); }

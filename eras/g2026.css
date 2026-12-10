@@ -257,7 +257,7 @@ body.phone-g2026 #sparks, body.phone-g2026 .sparks { display: none !important; }
 .phonestage.g2026.g26-darkwall:not(.g26-dark) .p-lock .g26-clock .g26-mm { color: #ffd8ea; }
 
 /* ---------- gesture handle ---------- */
-.phonestage.g2026 .p-nav { height: 24px; }
+.phonestage.g2026 .p-nav { height: 24px; touch-action: none; }
 .phonestage.g2026 .p-nav button { display: none; }
 .phonestage.g2026 .p-nav .pill { position: relative; display: block; width: 110px; height: 4.5px; margin-top: 2px; padding: 0; border-radius: 3px; background: var(--md-on-surface); opacity: .75; transition: opacity .3s, transform .4s var(--g26-bouncy); }
 .phonestage.g2026 .p-nav .pill::before { content: ""; position: absolute; left: 50%; bottom: -6px; width: 170px; height: 28px; margin-left: -85px; }

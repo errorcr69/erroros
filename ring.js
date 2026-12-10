@@ -18,7 +18,7 @@
       const label = document.createElement('span'), yr = document.createElement('b');
       yr.textContent = e.year; label.append(yr, e.name); b.append(label);
       if (e.custom && window.ErrorOSStudio) window.ErrorOSStudio.paint(b, e);
-      else if (e.id !== 'm1988') b.style.backgroundImage = 'url(eras/' + (WALL[e.id] || (e.id + '-wall')) + '.webp)'; else b.classList.add('mono');
+      else if (e.id !== 'm1988') b.style.backgroundImage = 'url(walls/thumbs/' + (WALL[e.id] || (e.id + '-wall')) + '.webp)'; else b.classList.add('mono');
       b.setAttribute('aria-label', e.name + ' ' + e.year);
       b.addEventListener('click', ev => {
         if (moved > 6) { ev.preventDefault(); return; }
