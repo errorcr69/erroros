@@ -1,0 +1,311 @@
+/* ErrorOS era l2008 "Open · Twin Panels": a 2008-style free desktop with two panels.
+   Hearth theme (warm brown/orange, the default) and Clearwater (glossy grey/blue, body.l08-clear).
+   Metrics: 24 px panels, 13 px "Sans", 22 px menu rows, 24 px title bars with three square buttons.
+   Names, the ErrorOS mark and all artwork are our own. */
+
+/* ================= tokens ================= */
+body.era-l2008 {
+  --font: "DejaVu Sans", "Bitstream Vera Sans", Verdana, "Segoe UI", sans-serif;
+  --text: #2e2b28;
+  --accent: #d98b2d;
+  --sel: linear-gradient(#f0b565, #d98b2d);
+  --sel-solid: #e0973e;
+  --sel-border: #b06c1e;
+  --bg: #efebe7;
+  --bg-dark: #dcd6ce;
+  --frame: #6e5a43;
+  --title-on: linear-gradient(#ecd2a8 0%, #dcb27a 48%, #cf9b5c 52%, #c58c4c 100%);
+  --title-off: linear-gradient(#f2efeb, #ddd7cf);
+  --panel: linear-gradient(#f6f3ef, #ddd6cc);
+  --panel-line: #b5ab9e;
+  --win-bg: #efebe7;
+  --win-border: 1px solid #6e5a43;
+  --win-radius: 6px 6px 0 0;
+  --win-shadow: 0 4px 16px rgba(0,0,0,.45);
+  --title-bg: var(--title-on);
+  --title-text: #fff;
+  --title-h: 24px;
+  --title-inactive: var(--title-off);
+  --task-h: 25px;
+  --task-bg: var(--panel);
+  --task-text: #2e2b28;
+  --task-blur: 0px;
+  --btn-bg: linear-gradient(#fbf9f6, #ddd5ca);
+  --btn-border: 1px solid #9a8f80;
+  --btn-radius: 3px;
+  --menu-bg: #f6f3ef;
+  --menu-radius: 0;
+  --icon-text: #fff;
+  font-size: 13px;
+}
+body.era-l2008.l08-clear {
+  --accent: #6f9ad3;
+  --sel: linear-gradient(#a2c0e8, #6f9ad3);
+  --sel-solid: #86abd9;
+  --sel-border: #4b77b8;
+  --bg: #ededed;
+  --bg-dark: #d6d6d6;
+  --frame: #3d5f91;
+  --title-on: linear-gradient(#a7c3ea 0%, #87abdd 48%, #7099d2 52%, #5f89c6 100%);
+  --title-off: linear-gradient(#f3f3f3, #dadada);
+  --panel: linear-gradient(#f8f8f8, #d9d9d9);
+  --panel-line: #a8a8a8;
+  --win-bg: #ededed;
+  --win-border: 1px solid #3d5f91;
+  --btn-bg: linear-gradient(#fdfdfd, #dcdcdc);
+  --btn-border: 1px solid #949494;
+  --menu-bg: #f8f8f8;
+  --text: #1a1a1a;
+}
+body.era-l2008 ::selection { background: var(--sel-solid); color: #fff; }
+
+/* ================= boot (a calm splash with a progress bar) ================= */
+body.era-l2008 .boot { background: #1d1409; }
+body.era-l2008.l08-clear .boot { background: #0d1a2e; }
+body.era-l2008 .boot-logo { width: 96px; height: 96px; border-radius: 0; background: none; animation: none; box-shadow: none; }
+body.era-l2008 .boot-logo svg { width: 96px; height: 96px; filter: drop-shadow(0 4px 18px rgba(255,170,80,.35)); }
+body.era-l2008 .boot-bar { width: 220px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); overflow: hidden; }
+body.era-l2008 .boot-bar span { border-radius: 4px; background: linear-gradient(#f3b45a, #c8661e); }
+body.era-l2008.l08-clear .boot-bar span { background: linear-gradient(#a2c0e8, #4b77b8); }
+body.era-l2008 .boot-text { color: #b8a690; font-family: var(--font); }
+
+/* ================= wallpaper and icons ================= */
+body.era-l2008 .wallpaper { background: #7a3a16 url("l2008-wall.webp") center / cover no-repeat; }
+body.era-l2008[data-l08wall="blue"] .wallpaper, body.era-l2008[data-l08wall="blue"] .lx08-face-wall { background: #2f6aa8 url("../walls/l2008-blue.webp") center / cover no-repeat; }
+body.era-l2008[data-l08wall="plain"] .wallpaper, body.era-l2008[data-l08wall="plain"] .lx08-face-wall { background: #4a5c75; }
+body.era-l2008.l08-clear[data-l08wall="plain"] .wallpaper { background: #3f6b9a; }
+body.era-l2008 .blob { display: none; }
+body.era-l2008 .icons { top: 30px; left: 6px; bottom: 32px; grid-template-rows: repeat(auto-fill, 86px); grid-auto-columns: 84px; gap: 6px 4px; }
+body.era-l2008 .d-icon { gap: 2px; padding: 2px; border: 0; border-radius: 0; color: #fff; font-size: 12px; text-shadow: 1px 1px 2px #000, 0 0 3px rgba(0,0,0,.8); background: none; }
+body.era-l2008 .d-icon svg { width: 48px; height: 48px; filter: drop-shadow(1px 2px 2px rgba(0,0,0,.4)); }
+body.era-l2008 .d-icon .di-label { padding: 0 3px; border-radius: 3px; }
+body.era-l2008 .d-icon:hover { background: none; }
+body.era-l2008 .d-icon:hover svg { filter: drop-shadow(1px 2px 2px rgba(0,0,0,.4)) brightness(1.12); }
+body.era-l2008 .d-icon.selected { background: none; }
+body.era-l2008 .d-icon.selected .di-label { background: var(--sel-solid); text-shadow: none; }
+body.era-l2008 .d-icon.selected svg { filter: drop-shadow(1px 2px 2px rgba(0,0,0,.4)) sepia(.4) saturate(1.6) brightness(.85); }
+
+/* ================= panels ================= */
+body.era-l2008 .lx08-panel { position: absolute; left: 0; right: 0; top: 0; height: 24px; z-index: 950; display: flex; align-items: stretch; gap: 0; padding: 0 2px;
+  background: var(--panel); color: var(--text); border-bottom: 1px solid var(--panel-line); box-shadow: inset 0 1px rgba(255,255,255,.8); font-size: 13px; user-select: none; }
+body.era-l2008 .lx08-mb { display: flex; align-items: center; gap: 5px; padding: 0 7px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }
+body.era-l2008 .lx08-mb:hover, body.era-l2008 .lx08-mb.menu-open { background: var(--sel); color: #fff; text-shadow: 0 1px rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px var(--sel-border); }
+body.era-l2008 .lx08-mark svg { width: 18px; height: 18px; display: block; }
+body.era-l2008 .lx08-launchers { display: flex; align-items: center; gap: 1px; padding: 0 6px; margin-left: 4px; border-left: 1px solid rgba(0,0,0,.12); box-shadow: -1px 0 rgba(255,255,255,.6); }
+body.era-l2008 .lx08-launch { width: 24px; height: 22px; padding: 2px; border: 1px solid transparent; border-radius: 3px; background: none; display: grid; place-items: center; }
+body.era-l2008 .lx08-launch svg { width: 18px; height: 18px; }
+body.era-l2008 .lx08-launch:hover { background: rgba(255,255,255,.55); border-color: rgba(0,0,0,.18); }
+body.era-l2008 .lx08-launch:active { transform: translateY(1px); }
+body.era-l2008 .lx08-fill { flex: 1; }
+body.era-l2008 .lx08-notify { display: flex; align-items: center; gap: 2px; padding: 0 4px; margin: 2px 4px; border: 1px solid rgba(0,0,0,.08); border-radius: 2px; background: rgba(0,0,0,.025); }
+body.era-l2008 .lx08-tray { width: 22px; height: 20px; padding: 0; border: 0; border-radius: 2px; background: none; color: #3a342e; display: grid; place-items: center; }
+body.era-l2008 .lx08-tray svg { width: 16px; height: 16px; }
+body.era-l2008 .lx08-tray:hover, body.era-l2008 .lx08-tray.on-open, body.era-l2008 .lx08-tray.menu-open { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+body.era-l2008 .lx08-upd { color: #c4570f; }
+body.era-l2008.l08-clear .lx08-upd { color: #2a62b0; }
+body.muted.era-l2008 #lx08-vol svg path:last-child { opacity: .2; }
+body.wifi-off.era-l2008 #lx08-net { opacity: .35; }
+body.era-l2008 .lx08-clock, body.era-l2008 .lx08-user, body.era-l2008 .lx08-pwr { display: flex; align-items: center; gap: 5px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.era-l2008 .lx08-user svg, body.era-l2008 .lx08-pwr svg { width: 16px; height: 16px; }
+body.era-l2008 .lx08-pwr { color: #a83212; padding: 0 6px; }
+body.era-l2008 .lx08-clock:hover, body.era-l2008 .lx08-clock.on-open, body.era-l2008 .lx08-user:hover, body.era-l2008 .lx08-user.menu-open, body.era-l2008 .lx08-pwr:hover { background: var(--sel); color: #fff; box-shadow: inset 0 0 0 1px var(--sel-border); }
+
+/* bottom panel = the taskbar */
+body.era-l2008 .taskbar { height: 25px; padding: 0 2px; gap: 2px; background: var(--panel); color: var(--text); border-top: 1px solid var(--panel-line); box-shadow: inset 0 1px rgba(255,255,255,.85); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.era-l2008 .start-btn, body.era-l2008 .tb-search, body.era-l2008 .tb-btn, body.era-l2008 .dock-pins, body.era-l2008 .tray { display: none !important; }
+body.era-l2008 .lx08-showdesk { width: 26px; height: 22px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: none; display: grid; place-items: center; flex: none; }
+body.era-l2008 .lx08-showdesk svg { width: 18px; height: 16px; }
+body.era-l2008 .lx08-showdesk:hover { background: rgba(255,255,255,.6); border-color: rgba(0,0,0,.2); }
+body.era-l2008 .tasks { justify-content: flex-start; gap: 2px; padding: 1px 0; }
+body.era-l2008 .task { flex: 0 1 220px; height: 21px; min-width: 40px; gap: 5px; padding: 0 6px; border: 1px solid rgba(0,0,0,.18); border-radius: 3px; background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.15)); font-size: 12.5px; color: var(--text); box-shadow: inset 0 1px rgba(255,255,255,.7); }
+body.era-l2008 .task svg { width: 16px; height: 16px; }
+body.era-l2008 .task:hover { background: linear-gradient(#fff, rgba(255,255,255,.45)); }
+body.era-l2008 .task.active { background: linear-gradient(rgba(0,0,0,.14), rgba(0,0,0,.04)); border-color: rgba(0,0,0,.35); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+body.era-l2008 .task.wow-off { display: none; }
+body.era-l2008 .lx08-ws { flex: none; display: flex; gap: 0; height: 21px; margin: 0 4px; border: 1px solid #6b6359; background: #6b6359; }
+body.era-l2008 .lx08-wsc { position: relative; width: 40px; height: 100%; padding: 0; border: 0; border-left: 1px solid #6b6359; background: #a7a097; overflow: hidden; }
+body.era-l2008 .lx08-wsc:first-child { border-left: 0; }
+body.era-l2008 .lx08-wsc.on { background: var(--sel-solid); }
+body.era-l2008 .lx08-wsc:hover:not(.on) { background: #bdb6ac; }
+body.era-l2008 .lx08-wsc i { position: absolute; box-sizing: border-box; border: 1px solid #333; background: #f6f3ef; overflow: hidden; display: grid; place-items: center; }
+body.era-l2008 .lx08-wsc i svg { width: 8px; height: 8px; }
+body.era-l2008 .lx08-trash { width: 26px; height: 22px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: none; display: grid; place-items: center; flex: none; }
+body.era-l2008 .lx08-trash svg { width: 18px; height: 18px; }
+body.era-l2008 .lx08-trash:hover { background: rgba(255,255,255,.6); border-color: rgba(0,0,0,.2); }
+
+/* ================= windows (2008 window manager) ================= */
+body.era-l2008 .windows { top: 25px; bottom: 26px; }
+body.era-l2008 .window { border-radius: 6px 6px 0 0; border: 1px solid var(--frame); box-shadow: 0 3px 14px rgba(0,0,0,.42); background: var(--bg); animation: lx08In .18s ease-out; }
+@keyframes lx08In { from { opacity: 0; transform: scale(.92); } }
+body.era-l2008 .window.closing { animation: lx08Out .16s ease-in forwards; }
+@keyframes lx08Out { to { opacity: 0; transform: scale(.9); } }
+body.era-l2008 .window:not(.active) { filter: none; border-color: #8a8073; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+body.era-l2008 .window.maximized { border-radius: 0; border-width: 0; }
+body.era-l2008 .titlebar { height: 24px; padding: 0 3px 0 2px; gap: 4px; background: var(--title-on); color: #fff; border-radius: 5px 5px 0 0; box-shadow: inset 0 1px rgba(255,255,255,.45); border-bottom: 1px solid rgba(0,0,0,.25); }
+body.era-l2008 .window.maximized .titlebar { border-radius: 0; }
+body.era-l2008 .window:not(.active) .titlebar { background: var(--title-off); color: #8a8378; }
+body.era-l2008 .titlebar .title { font-weight: 700; font-size: 13px; text-shadow: 0 1px 1px rgba(60,35,10,.55); }
+body.era-l2008.l08-clear .titlebar .title { text-shadow: 0 1px 1px rgba(20,40,80,.55); }
+body.era-l2008 .window:not(.active) .titlebar .title { text-shadow: 0 1px rgba(255,255,255,.7); }
+body.era-l2008 .lx08-wmenu { width: 20px; height: 20px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: none; display: grid; place-items: center; flex: none; }
+body.era-l2008 .lx08-wmenu:hover, body.era-l2008 .lx08-wmenu.menu-open { background: rgba(255,255,255,.28); border-color: rgba(0,0,0,.2); }
+body.era-l2008 .lx08-wmenu svg { width: 16px; height: 16px; }
+body.era-l2008 .wbtns { gap: 2px; height: auto; }
+body.era-l2008 .wbtn { width: 19px; height: 18px; padding: 0; border: 1px solid rgba(70,45,15,.55); border-radius: 3px; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.08)); color: #4a3418; box-shadow: inset 0 1px rgba(255,255,255,.5); }
+body.era-l2008.l08-clear .wbtn { border-color: rgba(25,50,95,.55); color: #fff; background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.05)); }
+body.era-l2008 .window:not(.active) .wbtn { border-color: rgba(0,0,0,.25); color: #8a8378; background: linear-gradient(#fff, #e8e3dc); }
+body.era-l2008 .wbtn:hover { background: linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.3)); }
+body.era-l2008 .wbtn:active { background: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.02)); box-shadow: inset 0 1px 2px rgba(0,0,0,.3); }
+body.era-l2008 .wbtn.close:hover { background: linear-gradient(#f39a7a, #d0451d); color: #fff; }
+body.era-l2008 .wbtn i { width: 8px; height: 8px; }
+body.era-l2008 .wbtn[data-act="min"] i::before { top: auto; bottom: 0; border-top-width: 2px; }
+body.era-l2008 .wbtn[data-act="max"] i { border-width: 1px; border-top-width: 2px; }
+body.era-l2008 .wbtn.close i::before, body.era-l2008 .wbtn.close i::after { border-left-width: 2px; top: -1px; bottom: -1px; }
+body.era-l2008 .window .body { background: var(--bg); color: var(--text); }
+body.era-l2008 .window.lx08-menus .w-menu { display: flex; background: var(--bg); border-bottom: 1px solid rgba(0,0,0,.06); padding: 1px 2px; font-size: 13px; }
+body.era-l2008 .w-menu-item { padding: 2px 7px; border: 1px solid transparent; border-radius: 0; }
+body.era-l2008 .w-menu-item:hover, body.era-l2008 .w-menu-item.menu-open { background: var(--sel); color: #fff; border-color: var(--sel-border); }
+body.era-l2008 .window[data-app="files"] .w-status, body.era-l2008 .window[data-app="notepad"] .w-status { display: block; background: var(--bg); border-top: 1px solid rgba(0,0,0,.12); font-size: 12px; padding: 2px 6px; }
+body.era-l2008 .resize { background: linear-gradient(135deg, transparent 55%, rgba(0,0,0,.25) 55% 62%, transparent 62% 72%, rgba(0,0,0,.25) 72% 79%, transparent 79%); }
+body.era-l2008 .snap-preview { border: 2px solid var(--sel-solid); background: rgba(224,151,62,.18); border-radius: 0; }
+
+/* buttons, fields inside apps */
+body.era-l2008 .window .btn, body.era-l2008 .lx08-btn { min-height: 26px; padding: 2px 12px; border: 1px solid #9a8f80; border-radius: 3px; background: linear-gradient(#fbf9f6, #e3ddd4); color: var(--text); box-shadow: inset 0 1px #fff; font: inherit; }
+body.era-l2008.l08-clear .window .btn, body.era-l2008.l08-clear .lx08-btn { border-color: #949494; background: linear-gradient(#fdfdfd, #e0e0e0); }
+body.era-l2008 .window .btn:hover, body.era-l2008 .lx08-btn:hover { background: linear-gradient(#fff, #ece7e0); border-color: var(--sel-border); }
+body.era-l2008 .window .btn:active, body.era-l2008 .lx08-btn:active { background: linear-gradient(#d6cfc5, #e8e2da); box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
+body.era-l2008 .lx08-btn.def { box-shadow: inset 0 1px #fff, 0 0 0 1px var(--sel-solid); }
+body.era-l2008 .window .field, body.era-l2008 .window input[type="text"], body.era-l2008 .window input[type="search"], body.era-l2008 .lx08-field { border: 1px solid #9a8f80; border-radius: 2px; background: #fff; color: #000; padding: 3px 5px; box-shadow: inset 0 1px 2px rgba(0,0,0,.12); }
+body.era-l2008 .window .field:focus, body.era-l2008 .lx08-field:focus { outline: none; border-color: var(--sel-border); box-shadow: 0 0 0 1px var(--sel-solid); }
+body.era-l2008 .window .notepad textarea { font: 13px/1.35 "DejaVu Sans Mono", monospace; border: 0; border-top: 1px solid rgba(0,0,0,.1); background: #fff; color: #000; }
+body.era-l2008 .window .toolbar { background: var(--bg); border-bottom: 1px solid rgba(0,0,0,.1); }
+/* file browser */
+body.era-l2008 .window .explorer aside { background: var(--bg); border-right: 1px solid rgba(0,0,0,.15); }
+body.era-l2008 .window .explorer aside button { border-radius: 0; }
+body.era-l2008 .window .explorer aside button.on { background: var(--sel); color: #fff; }
+body.era-l2008 .window .files { background: #fff; }
+body.era-l2008 .window .file.sel span { background: var(--sel-solid); color: #fff; border-radius: 2px; }
+/* calculator */
+body.era-l2008 .window .calc .calc-screen { background: #fff; border: 1px solid #9a8f80; border-radius: 2px; color: #000; font-family: "DejaVu Sans Mono", monospace; box-shadow: inset 0 1px 3px rgba(0,0,0,.2); }
+body.era-l2008 .window .calc .btn.eq { background: var(--sel); color: #fff; border-color: var(--sel-border); }
+/* settings / control center */
+body.era-l2008 .window .settings h3 { color: var(--text); font-size: 13px; }
+
+/* ================= menus ================= */
+body.era-l2008 .menu-list { padding: 1px; border-radius: 0; border: 1px solid #8a8073; background: var(--menu-bg); color: var(--text); box-shadow: 2px 3px 6px rgba(0,0,0,.35); font: 13px/1.2 var(--font); animation: none; min-width: 170px; }
+body.era-l2008.l08-clear .menu-list { border-color: #8a8a8a; }
+body.era-l2008 .menu-item { min-height: 24px; padding: 1px 12px 1px 4px; border-radius: 0; border: 1px solid transparent; gap: 6px; }
+body.era-l2008 .menu-item:hover:not(:disabled), body.era-l2008 .menu-item.open { background: var(--sel); color: #fff; border-color: var(--sel-border); text-shadow: 0 1px rgba(0,0,0,.2); }
+body.era-l2008 .mi-ic svg { width: 16px; height: 16px; }
+body.era-l2008 .menu-sep { margin: 3px 2px; background: rgba(0,0,0,.15); box-shadow: 0 1px rgba(255,255,255,.7); }
+body.era-l2008 .menu-item.checked .mi-ic::before { content: ""; width: 10px; height: 10px; border: 1px solid #8a8073; background: #fff linear-gradient(45deg, transparent 40%, currentColor 40% 55%, transparent 55%); border-radius: 2px; }
+
+/* ================= flyouts: volume popup and clock calendar ================= */
+body.era-l2008 .flyout { top: 25px; bottom: auto; border-radius: 0; padding: 6px; background: var(--menu-bg); color: var(--text); border: 1px solid #8a8073; box-shadow: 2px 3px 8px rgba(0,0,0,.35); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.era-l2008 .flyout.in { animation: none; }
+body.era-l2008 .qs-panel { width: auto; right: 150px; }
+body.era-l2008 .lx08-volpop { display: grid; justify-items: center; gap: 6px; width: 112px; padding: 2px; }
+body.era-l2008 .lx08-vslider { height: 130px; width: 36px; display: grid; place-items: center; }
+body.era-l2008 .lx08-vslider input { width: 120px; transform: rotate(-90deg); accent-color: var(--sel-solid); }
+body.era-l2008 .lx08-check { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+body.era-l2008 .lx08-link { border: 0; background: none; color: #2a5db0; text-decoration: underline; font: inherit; font-size: 12px; padding: 2px; }
+body.era-l2008 .cal-panel { right: 70px; width: 250px; }
+body.era-l2008 .lx08-cal .cal-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 6px; }
+body.era-l2008 .lx08-cal .cal-month { font-weight: 700; font-size: 13px; }
+body.era-l2008 .lx08-cal .cal-nav { display: flex; gap: 2px; }
+body.era-l2008 .lx08-cal .cal-nav button { width: 22px; height: 20px; border: 1px solid #9a8f80; border-radius: 2px; background: linear-gradient(#fbf9f6, #e3ddd4); display: grid; place-items: center; padding: 0; }
+body.era-l2008 .lx08-cal .cal-nav button svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+body.era-l2008 .lx08-cal .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff; border: 1px solid #9a8f80; }
+body.era-l2008 .lx08-cal .cal-wd { text-align: center; font-size: 11px; font-weight: 700; padding: 3px 0; background: var(--bg-dark); border-bottom: 1px solid #9a8f80; }
+body.era-l2008 .lx08-cal .cal-d { height: 24px; border: 0; background: none; font-size: 12px; padding: 0; color: var(--text); }
+body.era-l2008 .lx08-cal .cal-d.other { color: #a9a196; }
+body.era-l2008 .lx08-cal .cal-d.today { background: var(--sel); color: #fff; font-weight: 700; }
+body.era-l2008 .lx08-cal .cal-d:hover:not(.today) { background: #f2e4d2; }
+body.era-l2008 .lx08-loc { margin-top: 6px; font-size: 12px; }
+body.era-l2008 .lx08-loc summary { cursor: pointer; padding: 3px 0; font-weight: 700; }
+body.era-l2008 .lx08-locrow { display: flex; align-items: center; gap: 6px; padding: 4px; background: #fff; border: 1px solid #c9c1b6; }
+body.era-l2008 .lx08-locrow > span:first-child svg { width: 14px; height: 14px; }
+body.era-l2008 .lx08-locrow b { flex: 1; }
+
+/* ================= dialogs ================= */
+body.era-l2008 .lx08-shade { position: absolute; inset: 0; z-index: 2400; background: rgba(0,0,0,.35); animation: lx08Fade .2s; }
+@keyframes lx08Fade { from { opacity: 0; } }
+body.era-l2008 .lx08-dlg { position: absolute; left: 50%; top: 42%; z-index: 2500; width: min(440px, calc(100vw - 20px)); transform: translate(-50%, -50%); padding: 14px; background: var(--bg); color: var(--text); border: 1px solid var(--frame); border-radius: 4px; box-shadow: 0 8px 30px rgba(0,0,0,.5); animation: lx08In .16s ease-out; }
+body.era-l2008 .lx08-dlg-in { display: flex; gap: 14px; align-items: flex-start; }
+body.era-l2008 .lx08-dlg-ic { flex: none; } body.era-l2008 .lx08-dlg-ic svg { width: 48px; height: 48px; }
+body.era-l2008 .lx08-dlg-txt { flex: 1; min-width: 0; display: grid; gap: 8px; }
+body.era-l2008 .lx08-dlg-txt > b { font-size: 15px; }
+body.era-l2008 .lx08-dlg-txt p { margin: 0; color: #5a5248; }
+body.era-l2008 .lx08-dlg-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 16px; }
+body.era-l2008 .lx08-runrow { display: flex; gap: 4px; } body.era-l2008 .lx08-runrow .lx08-field { flex: 1; } body.era-l2008 .lx08-runrow .lx08-btn { padding: 0 6px; } body.era-l2008 .lx08-runrow svg { width: 12px; height: 12px; }
+body.era-l2008 .lx08-expander { border: 0; background: none; text-align: left; font: inherit; padding: 2px 0 2px 14px; position: relative; color: inherit; }
+body.era-l2008 .lx08-expander::before { content: ""; position: absolute; left: 2px; top: 7px; border: 4px solid transparent; border-left: 6px solid #555; }
+body.era-l2008 .lx08-expander.open::before { transform: rotate(90deg); transform-origin: 3px 4px; }
+body.era-l2008 .lx08-runlist { max-height: 150px; overflow: auto; background: #fff; border: 1px solid #9a8f80; }
+body.era-l2008 .lx08-runapp { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; padding: 2px 6px; font: inherit; text-align: left; color: #000; }
+body.era-l2008 .lx08-runapp svg { width: 16px; height: 16px; }
+body.era-l2008 .lx08-runapp:hover, body.era-l2008 .lx08-runapp:focus { background: var(--sel); color: #fff; outline: none; }
+
+/* ================= the desktop cube ================= */
+body.era-l2008 .lx08-cubeov { position: absolute; left: 0; right: 0; z-index: 940; overflow: hidden; perspective: 1700px; perspective-origin: 50% 50%; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 120%, #4a3524 0%, #1a120b 60%, #070503 100%); }
+body.era-l2008.l08-clear .lx08-cubeov { background: radial-gradient(120% 90% at 50% 120%, #2f4d74 0%, #0f1b2c 60%, #04070c 100%); }
+body.era-l2008 .lx08-cube { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+body.era-l2008 .lx08-face { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; outline: 1px solid rgba(255,255,255,.12); }
+body.era-l2008 .lx08-face-wall { position: absolute; left: 0; right: 0; top: -25px; height: 100vh; background: #7a3a16 url("l2008-wall.webp") center / cover no-repeat; }
+body.era-l2008 .lx08-face-icons { position: absolute; top: 5px !important; }
+body.era-l2008 .lx08-face-wins { position: absolute; inset: 0; }
+body.era-l2008 .lx08-face-wins .window { pointer-events: none; }
+
+/* ================= Appearance Preferences ================= */
+body.era-l2008 .lx08-appear { height: 100%; display: flex; flex-direction: column; padding: 10px; box-sizing: border-box; gap: 0; }
+body.era-l2008 .lx08-tabs { display: flex; gap: 2px; padding-left: 6px; position: relative; z-index: 1; margin-bottom: -1px; }
+body.era-l2008 .lx08-tab { padding: 4px 12px; border: 1px solid #9a8f80; border-bottom: 0; border-radius: 4px 4px 0 0; background: linear-gradient(#e6e0d8, #d6cfc5); font: inherit; color: var(--text); margin-top: 3px; }
+body.era-l2008 .lx08-tab.on { background: var(--bg); margin-top: 0; padding-bottom: 7px; box-shadow: inset 0 2px var(--sel-solid); }
+body.era-l2008 .lx08-page { flex: 1; overflow: auto; border: 1px solid #9a8f80; padding: 12px; background: var(--bg); }
+body.era-l2008 .lx08-themes, body.era-l2008 .lx08-bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+body.era-l2008 .lx08-th, body.era-l2008 .lx08-bg { display: grid; gap: 3px; justify-items: center; padding: 6px; border: 1px solid transparent; border-radius: 3px; background: none; font: inherit; color: inherit; }
+body.era-l2008 .lx08-th.on, body.era-l2008 .lx08-bg.on { background: var(--sel); color: #fff; border-color: var(--sel-border); }
+body.era-l2008 .lx08-th small, body.era-l2008 .lx08-bg small { opacity: .8; font-size: 11px; }
+body.era-l2008 .lx08-th-prev { position: relative; width: 104px; height: 68px; background: #efebe7; border: 1px solid #6e5a43; border-radius: 3px 3px 0 0; overflow: hidden; }
+body.era-l2008 .lx08-th-prev i { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: linear-gradient(#ecd2a8, #c58c4c); }
+body.era-l2008 .lx08-th-prev b { position: absolute; left: 8px; top: 24px; width: 40px; height: 14px; border-radius: 3px; background: linear-gradient(#fbf9f6, #ddd5ca); border: 1px solid #9a8f80; }
+body.era-l2008 .lx08-th-prev u { position: absolute; left: 8px; top: 46px; width: 80px; height: 10px; background: linear-gradient(#f0b565, #d98b2d); }
+body.era-l2008 .lx08-th-clearwater .lx08-th-prev { background: #ededed; border-color: #3d5f91; }
+body.era-l2008 .lx08-th-clearwater .lx08-th-prev i { background: linear-gradient(#a7c3ea, #5f89c6); }
+body.era-l2008 .lx08-th-clearwater .lx08-th-prev u { background: linear-gradient(#a2c0e8, #6f9ad3); }
+body.era-l2008 .lx08-bg span { width: 104px; height: 66px; border: 1px solid rgba(0,0,0,.4); background: #4a5c75; }
+body.era-l2008 .lx08-bg-warm span { background: url("l2008-wall.webp") center / cover; }
+body.era-l2008 .lx08-bg-blue span { background: url("../walls/l2008-blue.webp") center / cover; }
+body.era-l2008 .lx08-note { color: #6a6157; font-size: 12px; margin: 12px 0 0; }
+body.era-l2008 .lx08-fx { display: grid; gap: 12px; }
+body.era-l2008 .lx08-radio { display: flex; gap: 8px; align-items: flex-start; }
+body.era-l2008 .lx08-radio span { display: grid; gap: 2px; } body.era-l2008 .lx08-radio small { color: #6a6157; }
+body.era-l2008 .lx08-radio input { accent-color: var(--sel-solid); margin-top: 2px; }
+body.era-l2008 .lx08-keys { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #c9c1b6; font-size: 12px; }
+body.era-l2008 .lx08-keys td { padding: 4px 8px; border-bottom: 1px solid #eee; } body.era-l2008 .lx08-keys td:last-child { color: #6a6157; white-space: nowrap; }
+body.era-l2008 .lx08-appear .lx08-dlg-btns { margin-top: 10px; }
+
+/* ================= Alt+Tab and the store ================= */
+body.era-l2008 .wow-switch { background: rgba(30,24,18,.8) !important; border: 1px solid rgba(255,255,255,.25) !important; border-radius: 6px !important; }
+body.era-l2008 .st { --st-accent: var(--sel-solid); font-family: var(--font); }
+body.era-l2008 .st-nav { background: var(--bg) !important; border-right: 1px solid #b5ab9e !important; }
+body.era-l2008 .st-tab.on { background: var(--sel) !important; color: #fff !important; border-radius: 0 !important; }
+body.era-l2008 .st-get { border-radius: 3px !important; background: linear-gradient(#fbf9f6, #e3ddd4) !important; color: var(--text) !important; border: 1px solid #9a8f80 !important; }
+
+/* ================= toasts: notification bubbles ================= */
+body.era-l2008 .toast { left: auto; right: 12px; top: 34px; bottom: auto; transform: none; border-radius: 8px; background: rgba(30,24,18,.9); border: 1px solid rgba(255,255,255,.2); padding: 12px 16px; font-size: 13px; white-space: normal; max-width: 300px; }
+
+/* ================= phones ================= */
+@media (max-width: 700px) {
+  body.era-l2008 .lx08-launchers, body.era-l2008 .lx08-user span, body.era-l2008 .lx08-upd { display: none; }
+  body.era-l2008 .lx08-mb { padding: 0 5px; }
+  body.era-l2008 .lx08-mb.lx08-apps { font-size: 0; gap: 0; }
+  body.era-l2008 .lx08-mb.lx08-apps .lx08-mark { font-size: 13px; }
+  body.era-l2008 .lx08-clock { font-size: 12px; padding: 0 4px; }
+  body.era-l2008 .window { top: 0 !important; height: 100% !important; border-radius: 0; }
+  body.era-l2008 .lx08-ws { display: none; }
+  body.era-l2008 .cal-panel { right: 4px; }
+  body.era-l2008 .qs-panel { right: 60px; }
+}
+html.perf-lite body.era-l2008 .lx08-cubeov { display: none; }
