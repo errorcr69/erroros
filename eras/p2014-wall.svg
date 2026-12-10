@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice">
+  <!-- ErrorOS original: bold flat Material facets (teal, indigo, purple) -->
+  <rect width="360" height="740" fill="#283593"/>
+  <polygon points="0,0 360,0 360,250 0,430" fill="#3949ab"/>
+  <polygon points="0,0 250,0 0,300" fill="#5e35b1"/>
+  <polygon points="0,0 120,0 0,150" fill="#7e57c2"/>
+  <polygon points="250,0 360,0 360,250 150,120" fill="#3f51b5"/>
+  <polygon points="360,90 360,250 210,330" fill="#303f9f"/>
+  <polygon points="0,300 250,0 150,120 0,430" fill="#512da8" opacity=".9"/>
+  <polygon points="0,430 360,250 360,520 0,620" fill="#00897b"/>
+  <polygon points="0,430 210,330 0,560" fill="#26a69a"/>
+  <polygon points="210,330 360,250 360,420" fill="#00796b"/>
+  <polygon points="0,560 210,330 360,420 360,520 0,620" fill="#009688" opacity=".85"/>
+  <polygon points="0,620 360,520 360,740 0,740" fill="#004d40"/>
+  <polygon points="0,620 360,520 120,740 0,740" fill="#00695c"/>
+  <polygon points="360,600 360,740 200,740" fill="#1a237e" opacity=".75"/>
+  <polygon points="120,740 360,520 360,600 200,740" fill="#00574b"/>
+  <polygon points="150,120 360,250 210,330" fill="#4527a0" opacity=".55"/>
+  <polygon points="0,150 120,0 250,0" fill="#673ab7" opacity=".6"/>
+</svg>

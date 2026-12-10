@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fd0"/><stop offset=".6" stop-color="#8fd0f5"/><stop offset="1" stop-color="#e9f6ff"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8d0"/><stop offset=".5" stop-color="#ffd447"/><stop offset="1" stop-color="#ff9d1c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ad04a"/><stop offset="1" stop-color="#2e7d1c"/></linearGradient>
+    <linearGradient id="pet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb04a"/><stop offset="1" stop-color="#e2531c"/></linearGradient>
+  </defs>
+  <rect width="48" height="48" fill="url(#sky)"/>
+  <circle cx="36" cy="12" r="10" fill="url(#sun)"/>
+  <path d="M0 36c10-6 22-7 48-2v14H0z" fill="url(#hill)"/>
+  <path d="M17 48c0-8 1-13 3-17" stroke="#3a8a24" stroke-width="2" fill="none"/>
+  <g transform="translate(20 27)">
+    <ellipse cx="0" cy="-7" rx="3.4" ry="6" fill="url(#pet)"/>
+    <ellipse cx="0" cy="-7" rx="3.4" ry="6" fill="url(#pet)" transform="rotate(72)"/>
+    <ellipse cx="0" cy="-7" rx="3.4" ry="6" fill="url(#pet)" transform="rotate(144)"/>
+    <ellipse cx="0" cy="-7" rx="3.4" ry="6" fill="url(#pet)" transform="rotate(216)"/>
+    <ellipse cx="0" cy="-7" rx="3.4" ry="6" fill="url(#pet)" transform="rotate(288)"/>
+    <circle r="3.4" fill="#7a3d12"/><circle r="1.6" cx="-.8" cy="-.8" fill="#b06a2a"/>
+  </g>
+</svg>

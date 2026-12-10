@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="bg" cx="46%" cy="42%" r="75%"><stop offset="0" stop-color="#0a3a7a"/><stop offset=".45" stop-color="#031d47"/><stop offset="1" stop-color="#000814"/></radialGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd4ff" stop-opacity=".0"/><stop offset=".25" stop-color="#7cc0ff" stop-opacity=".55"/><stop offset="1" stop-color="#1c6fd8" stop-opacity="0"/></linearGradient>
+<linearGradient id="beam2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff" stop-opacity=".1"/><stop offset=".35" stop-color="#5aaaf5" stop-opacity=".45"/><stop offset="1" stop-color="#0b4fb0" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bfe2ff" stop-opacity=".9"/><stop offset=".3" stop-color="#4fa3f5" stop-opacity=".45"/><stop offset="1" stop-color="#0a4bb0" stop-opacity="0"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03142f" stop-opacity="0"/><stop offset=".4" stop-color="#020c1f" stop-opacity=".85"/><stop offset="1" stop-color="#00050d"/></linearGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="soft2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<g filter="url(#soft)">
+<polygon points="860,0 1010,0 1260,1080 520,1080" fill="url(#beam2)" opacity=".55"/>
+<polygon points="930,0 980,0 1640,1080 1290,1080" fill="url(#beam)" opacity=".6"/>
+<polygon points="900,0 950,0 380,1080 120,1080" fill="url(#beam)" opacity=".5"/>
+<polygon points="955,0 990,0 1920,820 1920,1010" fill="url(#beam2)" opacity=".35"/>
+<polygon points="880,0 915,0 0,760 0,930" fill="url(#beam2)" opacity=".3"/>
+</g>
+<g filter="url(#soft2)">
+<polygon points="942,0 958,0 1120,1080 1020,1080" fill="url(#beam)" opacity=".7"/>
+<polygon points="930,0 944,0 760,1080 690,1080" fill="url(#beam)" opacity=".5"/>
+<polygon points="962,0 972,0 1480,1080 1430,1080" fill="url(#beam)" opacity=".4"/>
+</g>
+<ellipse cx="950" cy="20" rx="420" ry="160" fill="url(#glow)" opacity=".8"/>
+<ellipse cx="960" cy="560" rx="520" ry="300" fill="url(#glow)" opacity=".22"/>
+<rect y="640" width="1920" height="440" fill="url(#floor)"/>
+<g fill="none" stroke="#5aaaf5" stroke-opacity=".12">
+<path d="M0 760 Q960 700 1920 760"/><path d="M0 840 Q960 790 1920 840"/>
+</g>
+</svg>

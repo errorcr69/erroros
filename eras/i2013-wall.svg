@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 568" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#143f86"/><stop offset=".45" stop-color="#2463a8"/><stop offset="1" stop-color="#2d2369"/></linearGradient>
+<filter id="f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="42"/></filter>
+<filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="320" height="568" fill="url(#b)"/>
+<g filter="url(#f)">
+<ellipse cx="30" cy="70" rx="130" ry="95" fill="#1fc2e8"/>
+<ellipse cx="310" cy="190" rx="115" ry="125" fill="#d84a93"/>
+<ellipse cx="60" cy="360" rx="135" ry="105" fill="#6a46d8"/>
+<ellipse cx="290" cy="520" rx="130" ry="95" fill="#f08a4e"/>
+<ellipse cx="175" cy="270" rx="80" ry="65" fill="#4ad6c4" opacity=".65"/>
+<ellipse cx="140" cy="560" rx="90" ry="50" fill="#c0418a" opacity=".7"/>
+</g>
+<g filter="url(#g)" fill="#fff">
+<circle cx="236" cy="104" r="24" opacity=".10"/>
+<circle cx="70" cy="214" r="16" opacity=".09"/>
+<circle cx="258" cy="330" r="30" opacity=".07"/>
+<circle cx="112" cy="452" r="20" opacity=".09"/>
+<circle cx="196" cy="420" r="11" opacity=".12"/>
+<circle cx="40" cy="520" r="26" opacity=".06"/>
+</g>
+</svg>

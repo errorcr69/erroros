@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 812" preserveAspectRatio="xMidYMid slice">
+  <!-- ErrorOS original wallpaper for the 2017 notch era: ribbons of light over deep indigo. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#070a24"/>
+      <stop offset=".45" stop-color="#140a36"/>
+      <stop offset="1" stop-color="#05030f"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff2d6f"/>
+      <stop offset=".45" stop-color="#ff6a3d"/>
+      <stop offset=".8" stop-color="#ffc54a"/>
+      <stop offset="1" stop-color="#fff1b8"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a1cff"/>
+      <stop offset=".5" stop-color="#2f7dff"/>
+      <stop offset="1" stop-color="#36e2ff"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b13cff"/>
+      <stop offset="1" stop-color="#ff3cac"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ff7a59" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff7a59" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#3b6bff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#3b6bff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="mid" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="fine" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+  <rect width="375" height="812" fill="url(#bg)"/>
+  <ellipse cx="300" cy="250" rx="260" ry="190" fill="url(#glow)"/>
+  <ellipse cx="60" cy="640" rx="240" ry="200" fill="url(#glow2)"/>
+  <!-- wide soft ribbons -->
+  <path d="M-80 600 C 60 520, 120 420, 210 360 S 380 250, 470 110" fill="none" stroke="url(#warm)" stroke-width="130" stroke-linecap="round" filter="url(#soft)" opacity=".85"/>
+  <path d="M-90 760 C 40 690, 150 640, 240 560 S 400 420, 480 330" fill="none" stroke="url(#cool)" stroke-width="110" stroke-linecap="round" filter="url(#soft)" opacity=".8"/>
+  <path d="M-60 470 C 40 430, 120 330, 170 250 S 300 90, 420 40" fill="none" stroke="url(#violet)" stroke-width="70" stroke-linecap="round" filter="url(#soft)" opacity=".55"/>
+  <!-- bright cores -->
+  <path d="M-40 585 C 70 515, 130 425, 215 365 S 370 262, 450 140" fill="none" stroke="url(#warm)" stroke-width="26" stroke-linecap="round" filter="url(#mid)" opacity=".9"/>
+  <path d="M-40 742 C 60 685, 160 632, 245 556 S 395 430, 470 345" fill="none" stroke="url(#cool)" stroke-width="20" stroke-linecap="round" filter="url(#mid)" opacity=".85"/>
+  <path d="M-30 580 C 75 512, 133 424, 216 366 S 368 266, 446 150" fill="none" stroke="#ffe9d6" stroke-width="3.2" stroke-linecap="round" filter="url(#fine)" opacity=".7"/>
+  <path d="M-30 736 C 64 682, 162 630, 246 556 S 394 432, 466 352" fill="none" stroke="#d8f4ff" stroke-width="2.6" stroke-linecap="round" filter="url(#fine)" opacity=".55"/>
+  <!-- dust of light -->
+  <g fill="#fff">
+    <circle cx="62" cy="118" r="1" opacity=".5"/><circle cx="318" cy="76" r="1.2" opacity=".45"/><circle cx="252" cy="164" r=".8" opacity=".5"/>
+    <circle cx="96" cy="312" r=".9" opacity=".4"/><circle cx="342" cy="470" r="1" opacity=".35"/><circle cx="182" cy="700" r=".9" opacity=".35"/>
+    <circle cx="30" cy="230" r=".7" opacity=".4"/><circle cx="210" cy="96" r=".7" opacity=".45"/><circle cx="292" cy="612" r=".8" opacity=".3"/>
+  </g>
+  <g filter="url(#mid)" opacity=".5">
+    <circle cx="118" cy="182" r="14" fill="#ff8f6b"/><circle cx="330" cy="560" r="18" fill="#4f8cff"/><circle cx="262" cy="720" r="10" fill="#b65cff"/>
+  </g>
+</svg>

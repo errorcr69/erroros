@@ -1,4 +1,4 @@
-# DeskEra
+# ErrorOS
 
 Use every era of desktop and phone computing in your browser, for free. No install, no sign-up.
 
@@ -28,4 +28,4 @@ Plain HTML, CSS and JavaScript: three files, no build step, no libraries. Host i
 
 ## Note
 
-DeskEra is a fan-made tribute to the *styles* of past and future interfaces. All names, icons and wallpapers are original. It is not affiliated with, or endorsed by, any operating system maker.
+ErrorOS is a fan-made tribute to the *styles* of past and future interfaces. All names, icons and wallpapers are original. It is not affiliated with, or endorsed by, any operating system maker.

@@ -1,4 +1,4 @@
-/* DeskEra — desktop and phone eras in one page. Plain JavaScript, no libraries. */
+/* ErrorOS — desktop and phone eras in one page. Plain JavaScript, no libraries. */
 (() => {
 'use strict';
 
@@ -11,7 +11,7 @@ function h(tag, props, ...kids) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'html') el.innerHTML = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; } }
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? '' : v);
   }
@@ -66,7 +66,7 @@ const svg = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true"
 const ERAS = [
   { id: '1995', kind: 'desk', name: 'Classic', year: '1995', blurb: 'Grey bevels, a teal desktop and the button that started it all.' },
   { id: '2001', kind: 'desk', name: 'Hills', year: '2001', blurb: 'Blue chrome, a green start button and a sunny hill.' },
-  { id: '2007', kind: 'desk', name: 'Glass', year: '2007', blurb: 'Dark translucent glass and a glowing orb.' },
+  { id: '2007', kind: 'desk', name: 'Glass', year: '2009', blurb: 'Clear glass, a glowing orb and big pinned icons.' },
   { id: '2015', kind: 'desk', name: 'Flat', year: '2015', blurb: 'Square tiles, flat colour and a black taskbar.' },
   { id: '2021', kind: 'desk', name: 'Rounded', year: '2021', blurb: 'Centred taskbar, soft blur and rounded corners.' },
   { id: '2027', kind: 'desk', name: 'Next', year: '2027', blurb: 'Our concept of the next one: a floating taskbar, liquid glass and glowing edges.' },
@@ -74,7 +74,7 @@ const ERAS = [
   { id: 'm2001', kind: 'desk', mac: true, name: 'Gel', year: '2001', blurb: 'Pinstripes, candy buttons and a shiny dock.' },
   { id: 'm2020', kind: 'desk', mac: true, name: 'Dockside', year: '2020', blurb: 'Translucent menu bar and a magnifying dock.' },
   { id: 'p2009', kind: 'phone', os: 'a', name: 'Robot · Early', year: '2009', blurb: 'Glossy icons, a slide-to-unlock bar and hardware keys.', nav: 'hw', lock: 'slide', bar: '#4a4a4a' },
-  { id: 'p2011', kind: 'phone', os: 'a', name: 'Robot · Neon', year: '2011', blurb: 'Black glass, electric blue and on-screen buttons.', nav: 'three', lock: 'swipe', bar: '#222' },
+  { id: 'p2011', kind: 'phone', os: 'a', name: 'Robot · Neon', year: '2011', blurb: 'Black glass, electric blue and on-screen buttons.', nav: 'three', lock: 'ring', bar: '#222' },
   { id: 'p2014', kind: 'phone', os: 'a', name: 'Robot · Paper', year: '2014', blurb: 'Bold flat colour, round icons, triangle-circle-square.', nav: 'three', lock: 'swipe', bar: '#3f51b5' },
   { id: 'p2023', kind: 'phone', os: 'a', name: 'Robot · Pastel', year: '2023', blurb: 'Soft dynamic colour, huge clock and a gesture pill.', nav: 'pill', lock: 'swipe', bar: '#fbf6ff', light: true },
   { id: 'i2007', kind: 'phone', os: 'i', name: 'Slab · Glossy', year: '2007', blurb: 'Rich shine, a shelf dock and one round home button.', nav: 'homebtn', lock: 'slide', bar: '#6d84a2' },
@@ -111,10 +111,106 @@ const UI = {
   signal: '<svg viewBox="0 0 24 24"><path d="M2 20h3v-4H2zM7 20h3v-8H7zM12 20h3V8h-3zM17 20h3V4h-3z"/></svg>',
   wifiS: '<svg viewBox="0 0 24 24"><path d="M12 20l-9-11a13 13 0 0 1 18 0z"/></svg>',
 };
+Object.assign(ICON, {
+  phone: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#34c759"/><path d="M8.6 6.5l1.6-.4 1.2 2.7-1.1.9a7 7 0 0 0 3 3l.9-1.1 2.7 1.2-.4 1.6c-.2.7-.9 1.1-1.6 1A9.6 9.6 0 0 1 7.5 8.1c-.1-.7.3-1.4 1.1-1.6z" fill="#fff"/>'),
+  messages: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#30c85e"/><path d="M12 6.2c-3.7 0-6.6 2.4-6.6 5.4 0 1.6.8 3 2.1 4l-.6 2.3 2.6-1.3c.8.3 1.6.4 2.5.4 3.7 0 6.6-2.4 6.6-5.4S15.7 6.2 12 6.2z" fill="#fff"/>'),
+  camera: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#8e8e93"/><rect x="5.5" y="8" width="13" height="9" rx="2" fill="#2c2c2e"/><path d="M9.5 8l1-1.6h3L14.5 8z" fill="#2c2c2e"/><circle cx="12" cy="12.5" r="3" fill="#5ac8fa" stroke="#d1d1d6" stroke-width="1.2"/>'),
+  photos: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#fff" stroke="#e5e5ea"/><g opacity=".9"><ellipse cx="12" cy="8.2" rx="1.8" ry="3" fill="#ff9500"/><ellipse cx="12" cy="15.8" rx="1.8" ry="3" fill="#5856d6"/><ellipse cx="8.2" cy="12" rx="3" ry="1.8" fill="#34c759"/><ellipse cx="15.8" cy="12" rx="3" ry="1.8" fill="#ff2d55"/><ellipse cx="9.3" cy="9.3" rx="1.8" ry="3" transform="rotate(-45 9.3 9.3)" fill="#ffcc00"/><ellipse cx="14.7" cy="14.7" rx="1.8" ry="3" transform="rotate(-45 14.7 14.7)" fill="#007aff"/><ellipse cx="14.7" cy="9.3" rx="1.8" ry="3" transform="rotate(45 14.7 9.3)" fill="#ff3b30"/><ellipse cx="9.3" cy="14.7" rx="1.8" ry="3" transform="rotate(45 9.3 14.7)" fill="#5ac8fa"/></g>'),
+  calendar: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#fff" stroke="#e5e5ea"/><path d="M3 8V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5z" fill="#ff3b30"/><text x="12" y="18" font-size="8.5" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#1c1c1e">9</text>'),
+  weather: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#2f8cff"/><circle cx="10" cy="10" r="3.2" fill="#ffd60a"/><path d="M9.2 17.5a2.7 2.7 0 0 1 .3-5.4 3.6 3.6 0 0 1 6.9.9 2.3 2.3 0 0 1 .1 4.5z" fill="#fff"/>'),
+  music: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#ff2d55"/><path d="M10 15.5V7.8l6-1.3v7.4" stroke="#fff" stroke-width="1.6" fill="none"/><ellipse cx="8.6" cy="15.6" rx="1.9" ry="1.5" fill="#fff"/><ellipse cx="14.6" cy="14" rx="1.9" ry="1.5" fill="#fff"/>'),
+  mail: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#1e88ff"/><rect x="6" y="8" width="12" height="8.5" rx="1.5" fill="#fff"/><path d="M6.4 8.6L12 13l5.6-4.4" stroke="#1e88ff" stroke-width="1.2" fill="none"/>'),
+  maps: svg('<rect x="3" y="3" width="18" height="18" rx="5" fill="#e9f5e3"/><path d="M3 14l18-6v4L3 18z" fill="#f7d46a"/><path d="M9 3l3 18" stroke="#fff" stroke-width="2"/><path d="M16 7.5a2.5 2.5 0 0 0-5 0c0 2 2.5 4.5 2.5 4.5S16 9.5 16 7.5z" fill="#ff3b30"/><circle cx="13.5" cy="7.5" r=".9" fill="#fff"/>'),
+  computer: svg('<rect x="3" y="4" width="18" height="12" rx="1.5" fill="#d7dde6" stroke="#5b6b80"/><rect x="5" y="6" width="14" height="8" fill="#2f7fd8"/><path d="M5 6h14v3.5c-4 1.4-9 1.4-14 0z" fill="#69a8ef"/><path d="M9 16h6l1 3H8z" fill="#9aa6b5"/><rect x="6" y="19" width="12" height="1.6" rx=".8" fill="#6b7787"/>'),
+  trash: svg('<path d="M6.5 7.5h11l-1 13a1.5 1.5 0 0 1-1.5 1.4H9a1.5 1.5 0 0 1-1.5-1.4z" fill="#c9d4df" stroke="#6b7c8f"/><rect x="5" y="5" width="14" height="2.6" rx="1" fill="#9fb0c2" stroke="#6b7c8f"/><path d="M10 10v9M14 10v9" stroke="#8496a9" stroke-width="1.2"/>'),
+  disk: svg('<rect x="2.5" y="7" width="19" height="10" rx="1.6" fill="#d9dde3" stroke="#555"/><rect x="4.5" y="13" width="15" height="1.6" fill="#8c939c"/><circle cx="18" cy="10" r=".9" fill="#2ecc71"/>'),
+  folder: svg('<path d="M2.5 6.5a2 2 0 0 1 2-2h5l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="#e9b949"/><path d="M2.5 9.5h19v8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="#f8d775"/>'),
+  user: svg('<rect x="2" y="2" width="20" height="20" rx="4" fill="#7aa7e0"/><circle cx="12" cy="9.5" r="3.6" fill="#fff"/><path d="M5.5 19.5c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5z" fill="#fff"/>'),
+  power: svg('<circle cx="12" cy="12" r="9.5" fill="#e74c3c"/><path d="M12 6.5v5.5M8.6 8.4a5 5 0 1 0 6.8 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>'),
+  help: svg('<circle cx="12" cy="12" r="9.5" fill="#3b82f6"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="#fff"/>'),
+  run: svg('<rect x="3" y="5" width="18" height="14" rx="2" fill="#eef2f7" stroke="#6b7c8f"/><rect x="3" y="5" width="18" height="3" rx="1" fill="#2f6fd6"/><path d="M7 12.5l2.5 2-2.5 2M11 16.5h5" stroke="#2f6fd6" stroke-width="1.5" fill="none"/>'),
+  find: svg('<circle cx="10.5" cy="10.5" r="6" fill="#d8ecff" stroke="#2f6fd6" stroke-width="2"/><path d="M15 15l5.5 5.5" stroke="#6b5a2a" stroke-width="3" stroke-linecap="round"/>'),
+  printer: svg('<rect x="6.5" y="3" width="11" height="6" fill="#fff" stroke="#6b7c8f"/><rect x="3" y="8.5" width="18" height="8" rx="2" fill="#aab6c4" stroke="#6b7c8f"/><rect x="6.5" y="14" width="11" height="7" fill="#fff" stroke="#6b7c8f"/><circle cx="17.5" cy="11.5" r=".9" fill="#2ecc71"/>'),
+  network: svg('<rect x="2" y="4" width="9" height="7" rx="1" fill="#d7dde6" stroke="#5b6b80"/><rect x="13" y="13" width="9" height="7" rx="1" fill="#d7dde6" stroke="#5b6b80"/><path d="M6.5 11v4.5H13M17.5 13V8.5H11" stroke="#5b6b80" stroke-width="1.4" fill="none"/>'),
+  launch: svg('<rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#8e9aaf"/><g fill="#fff"><rect x="5.5" y="5.5" width="3.4" height="3.4" rx="1"/><rect x="10.3" y="5.5" width="3.4" height="3.4" rx="1"/><rect x="15.1" y="5.5" width="3.4" height="3.4" rx="1"/><rect x="5.5" y="10.3" width="3.4" height="3.4" rx="1"/><rect x="10.3" y="10.3" width="3.4" height="3.4" rx="1"/><rect x="15.1" y="10.3" width="3.4" height="3.4" rx="1"/><rect x="5.5" y="15.1" width="3.4" height="3.4" rx="1"/><rect x="10.3" y="15.1" width="3.4" height="3.4" rx="1"/><rect x="15.1" y="15.1" width="3.4" height="3.4" rx="1"/></g>'),
+  store: svg('<path d="M4 8h16l-1.2 12a1.5 1.5 0 0 1-1.5 1.3H6.7a1.5 1.5 0 0 1-1.5-1.3z" fill="#3b82f6"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" stroke="#3b82f6" stroke-width="1.8" fill="none"/><rect x="8" y="11" width="3.5" height="3.5" fill="#ff6b6b"/><rect x="12.5" y="11" width="3.5" height="3.5" fill="#6bcb77"/><rect x="8" y="15.5" width="3.5" height="3.5" fill="#4d96ff"/><rect x="12.5" y="15.5" width="3.5" height="3.5" fill="#ffd93d"/>'),
+});
+/* White line glyphs: the flat "tile" look (phone icons, live tiles). Same artwork idea, drawn as a single colour. */
+const gl = body => svg(`<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</g>`);
+const GLYPH = {
+  notepad: gl('<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/>'),
+  calc: gl('<rect x="5.5" y="3" width="13" height="18" rx="2.5"/><path d="M8.5 7h7"/><path d="M8.8 11.5h.01M12 11.5h.01M15.2 11.5h.01M8.8 14.8h.01M12 14.8h.01M15.2 14.8h.01M8.8 18h.01M12 18h.01M15.2 18h.01" stroke-width="2.4"/>'),
+  paint: gl('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.7-.9 1.3-1.8-.4-1 .3-2.1 1.4-2.1h1.8a4 4 0 0 0 4-4c0-5-3.8-9.1-8.5-9.1z"/><circle cx="8" cy="10.5" r="1"/><circle cx="11.5" cy="7.3" r="1"/><circle cx="15.5" cy="8.8" r="1"/>'),
+  files: gl('<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+  mines: gl('<circle cx="12" cy="13" r="5.5"/><path d="M12 4.5v2M12 19.5v1M3.5 13h2M18.5 13h2M6 7l1.4 1.4M16.6 17.6l1.4 1.4M18 7l-1.4 1.4M7.4 17.6L6 19"/>'),
+  browser: gl('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.8 2.6 14.2 0 17M12 3.5c-2.6 2.8-2.6 14.2 0 17"/>'),
+  terminal: gl('<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12 15h5"/>'),
+  clock: gl('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>'),
+  settings: gl('<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5l1.6 1.2-1.8 3.2-1.9-.7a7 7 0 0 1-1.9 1.1l-.3 2h-3.7l-.3-2a7 7 0 0 1-1.9-1.1l-1.9.7-1.8-3.2 1.6-1.2a7 7 0 0 1 0-2.2L3 10.1l1.8-3.2 1.9.7A7 7 0 0 1 8.6 6.5l.3-2h3.7l.3 2a7 7 0 0 1 1.9 1.1l1.9-.7 1.8 3.2-1.6 1.2a7 7 0 0 1 0 2.2z"/>'),
+  about: gl('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>'),
+  phone: gl('<path d="M7.2 3.8l2.4-.6 1.8 4-1.6 1.4a10 10 0 0 0 4.6 4.6l1.4-1.6 4 1.8-.6 2.4c-.2 1-1.2 1.7-2.3 1.5A14 14 0 0 1 5.7 6.1c-.2-1.1.5-2.1 1.5-2.3z"/>'),
+  messages: gl('<path d="M12 4.5c-4.7 0-8.5 3-8.5 6.9 0 2 1 3.8 2.7 5.1l-.8 3 3.3-1.6c1 .3 2.1.5 3.3.5 4.7 0 8.5-3 8.5-7S16.7 4.5 12 4.5z"/>'),
+  camera: gl('<path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5L16 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/>'),
+  photos: gl('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 3.5"/>'),
+  calendar: gl('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" stroke-width="2"/>'),
+  weather: gl('<circle cx="9" cy="9" r="3.2"/><path d="M9 3v1.2M3 9h1.2M4.8 4.8l.9.9M13.2 4.8l-.9.9"/><path d="M9 19.5a3 3 0 0 1 .4-6 4 4 0 0 1 7.6 1 2.5 2.5 0 0 1 .2 5z"/>'),
+  music: gl('<path d="M9.5 17.5V6.5l9-2v11"/><circle cx="7.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="15.5" r="2.2"/>'),
+  mail: gl('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.8 7l8.2 6.2L20.2 7"/>'),
+  maps: gl('<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>'),
+  computer: gl('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/>'),
+  trash: gl('<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13.5h9l1-13.5M10 10v7M14 10v7"/>'),
+  disk: gl('<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 13.5h12M17.5 10h.01"/>'),
+  folder: gl('<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+  user: gl('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8"/>'),
+  power: gl('<path d="M12 3.5v8M7.2 6.5a7.5 7.5 0 1 0 9.6 0"/>'),
+  help: gl('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17h.01"/>'),
+  run: gl('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2.5L7 15M12 15h5"/>'),
+  find: gl('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>'),
+  printer: gl('<path d="M7 9V3.5h10V9M7 17.5H4.5v-7a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5v7H17"/><rect x="7" y="14" width="10" height="6.5"/>'),
+  network: gl('<rect x="2.5" y="4" width="8" height="6" rx="1"/><rect x="13.5" y="14" width="8" height="6" rx="1"/><path d="M6.5 10v5h7M17.5 14V9h-7"/>'),
+  launch: gl('<path d="M5.5 5.5h.01M12 5.5h.01M18.5 5.5h.01M5.5 12h.01M12 12h.01M18.5 12h.01M5.5 18.5h.01M12 18.5h.01M18.5 18.5h.01" stroke-width="3.2"/>'),
+  store: gl('<path d="M4.5 8h15l-1.1 11.3a1.5 1.5 0 0 1-1.5 1.2H7.1a1.5 1.5 0 0 1-1.5-1.2z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>'),
+  doc: gl('<path d="M6 3h8l4.5 4.5V21H6z"/><path d="M14 3v4.5h4.5M8.5 12h7M8.5 15.5h7"/>'),
+  pic: gl('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 3.5"/>'),
+};
+Object.assign(UI, {
+  vol: svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  batt: svg('<rect x="3" y="7.5" width="16" height="9" rx="2"/><rect x="5" y="9.5" width="10" height="5" rx=".8" fill="currentColor" stroke="none"/><path d="M21 10.5v3"/>'),
+  bell: svg('<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  chev: svg('<path d="M6.5 14.5l5.5-5.5 5.5 5.5"/>'), chevR: svg('<path d="M9.5 6l6 6-6 6"/>'), chevL: svg('<path d="M14.5 6l-6 6 6 6"/>'), chevD: svg('<path d="M6 9.5l6 6 6-6"/>'),
+  taskview: svg('<rect x="3" y="6" width="8.5" height="12" rx="1.5"/><rect x="13.5" y="6" width="7.5" height="12" rx="1.5"/>'),
+  widgets: svg('<rect x="3.5" y="3.5" width="7.5" height="9" rx="2"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2"/><rect x="13" y="11" width="7.5" height="9.5" rx="2"/>'),
+  power: svg('<path d="M12 3.5v8M7.2 6.5a7.5 7.5 0 1 0 9.6 0"/>'),
+  user: svg('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5l1.6 1.2-1.8 3.2-1.9-.7a7 7 0 0 1-1.9 1.1l-.3 2h-3.7l-.3-2a7 7 0 0 1-1.9-1.1l-1.9.7-1.8-3.2 1.6-1.2a7 7 0 0 1 0-2.2L3 10.1l1.8-3.2 1.9.7A7 7 0 0 1 8.6 6.5l.3-2h3.7l.3 2a7 7 0 0 1 1.9 1.1l1.9-.7 1.8 3.2-1.6 1.2a7 7 0 0 1 0 2.2z"/>'),
+  pencil: svg('<path d="M4 20l1-4.5L15.5 5a2 2 0 0 1 3 3L8 18.5z"/>'),
+  focus: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'),
+  saver: svg('<rect x="3" y="7.5" width="16" height="9" rx="2"/><path d="M21 10.5v3M11.5 9l-2 3.2h3l-2 3.3"/>'),
+  night: svg('<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'),
+  access: svg('<circle cx="12" cy="4.8" r="1.6"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 6M12 14.5l3 6"/>'),
+  share: svg('<circle cx="6" cy="12" r="2.2"/><circle cx="17.5" cy="6" r="2.2"/><circle cx="17.5" cy="18" r="2.2"/><path d="M8 11l7.5-4M8 13l7.5 4"/>'),
+  cell: svg('<path d="M5 18v-3M9.5 18v-6M14 18V9M18.5 18V5.5"/>'),
+  rotlock: svg('<rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.2 10.5V9a1.8 1.8 0 0 1 3.6 0v1.5M19 12a7 7 0 0 1-12.5 4.3M5 12a7 7 0 0 1 12.5-4.3M17.5 4.5v3.2h-3.2M6.5 19.5v-3.2h3.2"/>'),
+  timer: svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 13V9M10 3h4"/>'),
+  calc: svg('<rect x="5.5" y="3" width="13" height="18" rx="2.5"/><path d="M8.5 7h7M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01" />'),
+  cam: svg('<path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5L16 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/>'),
+  play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'), pause: svg('<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>'),
+  next: svg('<path d="M5 6v12l8-6zM13 6v12l8-6z" fill="currentColor"/>'), prev: svg('<path d="M19 6v12l-8-6zM11 6v12l-8-6z" fill="currentColor"/>'),
+  lock: svg('<rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'),
+  finger: svg('<path d="M7.5 11a4.5 4.5 0 0 1 9 0v2.5M12 11v5.5M9.5 15v-3.5M14.5 12.5V17M5.5 13.5V11a6.5 6.5 0 0 1 11-4.7M18.5 11v4"/>'),
+  dots: svg('<circle cx="12" cy="5.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor"/>'),
+  apps: svg('<path d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01" stroke-width="3"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  mic: svg('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
+  cc: svg('<rect x="3.5" y="4.5" width="17" height="6" rx="3"/><circle cx="7" cy="7.5" r="1.6" fill="currentColor"/><rect x="3.5" y="13.5" width="17" height="6" rx="3"/><circle cx="17" cy="16.5" r="1.6" fill="currentColor"/>'),
+  spot: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'),
+  loc: svg('<path d="M20 4L3.5 11l7 2.5L13 20.5z"/>'),
+  tablet: svg('<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M11 17.5h2"/>'),
+});
 
 /* ---------- virtual files (saved in this browser) ---------- */
 const FS = {
-  all() { return store.get('files', { 'Welcome.txt': { type: 'text', data: 'Welcome to DeskEra!\n\nEverything you save here stays in this browser only.\nTry Paint, Mines, or type "help" in Terminal.' } }); },
+  all() { return store.get('files', { 'Welcome.txt': { type: 'text', data: 'Welcome to ErrorOS!\n\nEverything you save here stays in this browser only.\nTry Paint, Mines, or type "help" in Terminal.' } }); },
   save(name, type, data) { const f = this.all(); f[name] = { type, data }; store.set('files', f); },
   remove(name) { const f = this.all(); delete f[name]; store.set('files', f); },
 };
@@ -133,6 +229,124 @@ const APPS = {
   about: { name: 'About', c: '#5f6bff', size: [420, 320], render: appAbout },
 };
 const APP_ORDER = ['files', 'notepad', 'paint', 'calc', 'browser', 'mines', 'terminal', 'clock', 'settings', 'about'];
+/* The everyday apps (phone, messages, camera, photos, calendar, weather, music, mail, maps) live in apps.js.
+   They register on window.DeskEraApps; until then a friendly placeholder shows. */
+const ext = id => (el, ctx) => {
+  const f = window.DeskEraApps && window.DeskEraApps[id];
+  if (f) return f(el, ctx, API);
+  el.append(h('div', { class: 'about' }, h('h2', {}, APPS[id].name), h('p', { class: 'muted' }, 'This app is loading. Try again in a moment.')));
+};
+Object.assign(APPS, {
+  phone: { name: 'Phone', c: '#34c759', size: [340, 560], render: ext('phone') },
+  messages: { name: 'Messages', c: '#30c85e', size: [420, 560], render: ext('messages') },
+  camera: { name: 'Camera', c: '#636366', size: [560, 460], render: ext('camera') },
+  photos: { name: 'Photos', c: '#ff9500', size: [640, 460], render: ext('photos') },
+  calendar: { name: 'Calendar', c: '#ff3b30', size: [520, 460], render: ext('calendar') },
+  weather: { name: 'Weather', c: '#2f8cff', size: [420, 560], render: ext('weather') },
+  music: { name: 'Music', c: '#ff2d55', size: [460, 540], render: ext('music') },
+  mail: { name: 'Mail', c: '#1e88ff', size: [720, 480], render: ext('mail') },
+  maps: { name: 'Maps', c: '#4cd964', size: [720, 500], render: ext('maps') },
+  computer: { name: 'Computer', c: '#5b6b80', size: [600, 400], render: (el, ctx) => appFiles(el, { ...ctx, arg: 'computer' }) },
+  trash: { name: 'Recycle Bin', c: '#6b7c8f', size: [520, 340], render: (el, ctx) => appFiles(el, { ...ctx, arg: 'trash' }) },
+});
+APP_ORDER.push('phone', 'messages', 'camera', 'photos', 'calendar', 'weather', 'music', 'mail', 'maps');
+/* ErrorOS PC: real operating systems in the v86 emulator (run.html). */
+APPS.pc = { name: 'ErrorOS PC', c: '#7c5cff', size: [900, 620], render: (el) => {
+  el.style.padding = '0';
+  el.append(h('iframe', { title: 'ErrorOS PC', src: 'run.html?embed=1', allow: 'fullscreen', style: { width: '100%', height: '100%', border: '0', display: 'block', background: '#0b0b14' } }));
+} };
+ICON.pc = ICON.pc || ICON.computer || ICON.about;
+if (typeof GLYPH !== 'undefined') GLYPH.pc = GLYPH.pc || GLYPH.computer || GLYPH.about;
+APP_ORDER.push('pc');
+const sortedApps = () => APP_ORDER.slice().sort((a, b) => APPS[a].name.localeCompare(APPS[b].name));
+
+/* ---------- what each era shows: real layouts, our own names ---------- */
+/* places: items in the classic start menu columns. sub = opens a cascading menu. */
+const PLACE = {
+  programs: { icon: 'folder', act: 'programs', sub: true }, documents: { icon: 'doc', act: 'recent', sub: true },
+  settingsSub: { icon: 'settings', act: 'settingsSub', sub: true }, find: { icon: 'find', act: 'findSub', sub: true },
+  help: { icon: 'help', act: 'about' }, run: { icon: 'run', act: 'run' }, shutdown: { icon: 'power', act: 'shutdown' },
+  docs: { icon: 'folder', act: 'files' }, recent: { icon: 'doc', act: 'recent', sub: true }, pics: { icon: 'pic', act: 'photos' },
+  music: { icon: 'music', act: 'music' }, computer: { icon: 'computer', act: 'computer' }, panel: { icon: 'settings', act: 'settings' },
+  printers: { icon: 'printer', act: 'settings' }, search: { icon: 'find', act: 'search' }, games: { icon: 'mines', act: 'mines' },
+  defaults: { icon: 'settings', act: 'settings' }, userdir: { icon: 'user', act: 'files' }, sep: { sep: true },
+};
+const DESK_CFG = {
+  '1995': {
+    year12: true, clock: 'dbl', cascade: true, sideText: ['ErrorOS', '95'],
+    icons: [['computer', 'My Computer'], ['computer', 'Network Neighborhood', 'network'], ['mail', 'Inbox'], ['trash', 'Recycle Bin'], ['browser', 'The Internet'], ['files', 'My Briefcase', 'folder']],
+    places: [['programs', 'Programs'], ['documents', 'Documents'], ['settingsSub', 'Settings'], ['find', 'Find'], ['help', 'Help'], ['run', 'Run...'], ['sep'], ['shutdown', 'Shut Down...']],
+    pins: [], startLabel: 'Start',
+  },
+  '2001': {
+    year12: true, clock: 'dbl', cascade: true, startLabel: 'start',
+    icons: [['trash', 'Recycle Bin']],
+    pinned: [['browser', 'Internet', 'Browser'], ['mail', 'E-mail', 'Mail']],
+    freq: ['music', 'messages', 'about', 'paint', 'notepad', 'calc'], allLabel: 'All Programs',
+    places: [['docs', 'My Documents'], ['recent', 'My Recent Documents'], ['pics', 'My Pictures'], ['music', 'My Music'], ['computer', 'My Computer'], ['sep'],
+      ['panel', 'Control Panel'], ['printers', 'Printers and Faxes'], ['sep'], ['help', 'Help and Support'], ['search', 'Search'], ['run', 'Run...']],
+    foot: [['logoff', 'Log Off'], ['shutdown', 'Turn Off Computer']], pins: [],
+  },
+  '2007': {
+    clock: 'click', snap: true, merge: true, startLabel: 'Start', allLabel: 'All Programs', searchPh: 'Search programs and files',
+    icons: [['trash', 'Recycle Bin']],
+    freq: ['about', 'music', 'calc', 'notepad', 'paint', 'mines', 'clock', 'terminal'],
+    places: [['userdir', 'User'], ['docs', 'Documents'], ['pics', 'Pictures'], ['music', 'Music'], ['games', 'Games'], ['computer', 'Computer'], ['sep'],
+      ['panel', 'Control Panel'], ['printers', 'Devices and Printers'], ['defaults', 'Default Programs'], ['help', 'Help and Support']],
+    foot: [['shutdown', 'Shut down'], ['powermenu', '']], pins: ['browser', 'files', 'music'],
+  },
+  '2015': {
+    clock: 'click', snap: true, merge: true, startLabel: 'Start', allLabel: 'All apps', searchPh: 'Type here to search',
+    icons: [['trash', 'Recycle Bin'], ['browser', 'Browser']],
+    rail: [['menu', 'Start'], ['user', 'User'], ['docs', 'Documents'], ['pics', 'Pictures'], ['settings', 'Settings'], ['power', 'Power']],
+    tiles: [['Life at a glance', [['calendar', 'w'], ['mail', 'w'], ['browser', 'm'], ['photos', 'm'], ['weather', 'm'], ['messages', 's'], ['phone', 's'], ['notepad', 's'], ['calc', 's']]],
+      ['Play and explore', [['music', 'm'], ['maps', 'm'], ['mines', 'm'], ['camera', 'm'], ['paint', 'm'], ['settings', 'm']]]],
+    pins: ['browser', 'files', 'mail', 'music'],
+  },
+  '2021': {
+    clock: 'click', snap: true, snapLayouts: true, merge: true, center: true, startLabel: 'Start', searchPh: 'Search for apps, settings, and documents',
+    icons: [['trash', 'Recycle Bin'], ['browser', 'Browser']],
+    pinned: ['browser', 'mail', 'calendar', 'files', 'photos', 'settings', 'calc', 'clock', 'notepad', 'paint', 'music', 'weather', 'maps', 'camera', 'messages', 'mines', 'terminal', 'about'],
+    pins: ['files', 'browser', 'mail', 'music', 'photos'],
+  },
+  '2027': {
+    clock: 'click', snap: true, snapLayouts: true, merge: true, center: true, startLabel: 'Start', searchPh: 'Ask or search anything',
+    icons: [['trash', 'Recycle Bin'], ['browser', 'Browser']],
+    pinned: ['browser', 'mail', 'calendar', 'files', 'photos', 'settings', 'calc', 'clock', 'notepad', 'paint', 'music', 'weather', 'maps', 'camera', 'messages', 'mines', 'terminal', 'about'],
+    pins: ['files', 'browser', 'mail', 'music', 'photos'],
+  },
+  m1988: {
+    mac: true, menus: ['File', 'Edit', 'View', 'Special'], icons: [['computer', 'Hard Disk', 'disk'], ['trash', 'Trash']], dock: [], year12: true,
+  },
+  m2001: {
+    mac: true, menus: ['File', 'Edit', 'View', 'Go', 'Window', 'Help'], icons: [['computer', 'Hard Disk', 'disk']], year12: true,
+    dock: ['files', 'mail', 'browser', 'music', 'photos', 'clock', 'calc', 'notepad', 'terminal', 'settings'],
+  },
+  m2020: {
+    mac: true, menus: ['File', 'Edit', 'View', 'Go', 'Window', 'Help'], icons: [], launchpad: true,
+    dock: ['files', 'launch', 'browser', 'messages', 'mail', 'maps', 'photos', 'calendar', 'notepad', 'music', 'calc', 'terminal', 'settings'],
+  },
+};
+const PHONE_CFG = {
+  p2009: { grid: ['messages', 'camera', 'photos', 'mail', 'maps', 'music', 'calendar', 'settings'], dock: ['phone', '@drawer', 'browser'], carrier: '' },
+  p2011: { grid: ['mail', 'camera', 'photos', 'maps', 'music', 'calendar', 'settings', 'clock'], dock: ['phone', 'mail', '@drawer', 'messages', 'browser'], carrier: '' },
+  p2014: { grid: ['mail', 'maps', 'photos', 'music', 'calendar', 'settings', 'clock', 'weather'], dock: ['phone', 'messages', '@drawer', 'browser', 'camera'], carrier: '' },
+  p2023: { grid: ['mail', 'photos', 'maps', 'music', 'calendar', 'weather', 'settings', 'clock'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  i2007: { grid: ['messages', 'calendar', 'photos', 'camera', 'maps', 'weather', 'clock', 'calc', 'notepad', 'settings', 'paint', 'mines'], dock: ['phone', 'mail', 'browser', 'music'], carrier: 'ErrorOS' },
+  i2013: { grid: ['messages', 'calendar', 'photos', 'camera', 'weather', 'clock', 'maps', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'music', 'about', 'settings'], dock: ['phone', 'mail', 'browser', 'music'], carrier: 'ErrorOS' },
+  i2017: { grid: ['mail', 'calendar', 'photos', 'camera', 'maps', 'clock', 'weather', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'about', 'settings'], dock: ['phone', 'browser', 'messages', 'music'], carrier: '' },
+  i2025: { grid: ['mail', 'calendar', 'photos', 'camera', 'maps', 'clock', 'weather', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'settings'], dock: ['phone', 'browser', 'messages', 'music'], carrier: '' },
+  i2027: { grid: ['mail', 'calendar', 'photos', 'camera', 'maps', 'clock', 'weather', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'settings'], dock: ['phone', 'browser', 'messages', 'music'], carrier: '' },
+};
+/* Notifications shared by the desktop panels and the phone shades */
+const NOTIFS = [
+  { app: 'about', title: 'Welcome to ErrorOS', text: 'Every era is real to use: open apps, drag windows, pull down the shade.' },
+  { app: 'calendar', title: 'Today', text: 'Nothing else planned. Enjoy the day.' },
+  { app: 'mail', title: 'ErrorOS Team', text: 'Your mailbox is ready. Say hello any time.' },
+];
+const fmtTime = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const recentApps = () => store.get('recentApps', []);
+const noteRecent = id => { if (['about', 'trash', 'computer'].includes(id)) return; store.set('recentApps', [id, ...recentApps().filter(x => x !== id)].slice(0, 8)); };
 
 function appNotepad(el, ctx) {
   let name = ctx.arg || 'Untitled.txt';
@@ -234,33 +448,46 @@ function appPaint(el, ctx) {
 }
 
 function appFiles(el, ctx) {
-  let place = 'docs';
+  let place = ['computer', 'trash', 'apps'].includes(ctx.arg) ? ctx.arg : 'docs';
+  const mac = document.body.classList.contains('mac');
+  const trashName = mac ? 'Trash' : 'Recycle Bin';
   const side = h('aside');
   const grid = h('div', { class: 'files' });
+  const crumb = h('span', { class: 'fx-path' });
+  const item = (icon, label, act) => {
+    const b = h('button', { class: 'file', type: 'button', title: label, html: (ICON[icon] || icon) + '<span></span>' });
+    b.querySelector('span').textContent = label;
+    b.ondblclick = act;
+    b.addEventListener('click', e => { $$('.file.sel', grid).forEach(f => f.classList.remove('sel')); b.classList.add('sel'); if (e.pointerType && e.pointerType !== 'mouse') act(); });
+    return b;
+  };
   const draw = () => {
-    side.replaceChildren(
-      h('button', { class: place === 'docs' ? 'on' : '', onclick: () => { place = 'docs'; draw(); } }, 'Documents'),
-      h('button', { class: place === 'apps' ? 'on' : '', onclick: () => { place = 'apps'; draw(); } }, 'Apps'));
+    const names = { docs: 'Documents', apps: 'Applications', computer: mac ? 'Computer' : 'This PC', trash: trashName };
+    crumb.textContent = names[place];
+    if (ctx.setTitle) ctx.setTitle(names[place]);
+    side.replaceChildren(...[['docs', 'folder'], ['apps', 'launch'], ['computer', 'computer'], ['trash', 'trash']].map(([p, ic]) =>
+      h('button', { class: place === p ? 'on' : '', type: 'button', html: `<span class="fx-ic">${ICON[ic]}</span>`, onclick: () => { place = p; draw(); } }, h('span', {}, names[p]))));
     grid.replaceChildren();
-    if (place === 'apps') {
-      APP_ORDER.forEach(id => grid.append(h('button', { class: 'file', ondblclick: () => ctx.open(id), onclick: e => { if (e.pointerType !== 'mouse') ctx.open(id); } , html: ICON[id] + `<span>${APPS[id].name}</span>` })));
+    if (place === 'apps') { sortedApps().forEach(id => grid.append(item(id, APPS[id].name, () => ctx.open(id)))); return; }
+    if (place === 'computer') {
+      grid.append(item('disk', mac ? 'Hard Disk' : 'Local Disk (C:)', () => { place = 'docs'; draw(); }), item('folder', 'Documents', () => { place = 'docs'; draw(); }),
+        item('folder', 'Applications', () => { place = 'apps'; draw(); }), item('pic', 'Pictures', () => ctx.open('photos')), item('music', 'Music', () => ctx.open('music')));
       return;
     }
+    if (place === 'trash') { grid.append(h('p', { class: 'muted fx-empty' }, trashName + ' is empty')); return; }
     const files = FS.all();
-    const names = Object.keys(files).sort();
-    if (!names.length) grid.append(h('p', { class: 'muted' }, 'No files yet. Save something from Notepad or Paint.'));
-    names.forEach(n => {
+    const list = Object.keys(files).sort();
+    if (!list.length) grid.append(h('p', { class: 'muted fx-empty' }, 'No files yet. Save something from Notepad or Paint.'));
+    list.forEach(n => {
       const f = files[n];
-      const open = () => ctx.open(f.type === 'image' ? 'paint' : 'notepad', n);
-      const b = h('button', { class: 'file', title: n, ondblclick: open, html: (f.type === 'image' ? ICON.pic : ICON.doc) + `<span></span>` });
-      b.querySelector('span').textContent = n;
-      b.addEventListener('click', e => { if (e.pointerType && e.pointerType !== 'mouse') open(); });
-      b.addEventListener('contextmenu', e => { e.preventDefault(); if (confirm('Delete ' + n + '?')) { FS.remove(n); draw(); } });
+      const b = item(f.type === 'image' ? 'pic' : 'doc', n, () => ctx.open(f.type === 'image' ? 'paint' : 'notepad', n));
+      b.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if (confirm('Delete ' + n + '?')) { FS.remove(n); draw(); } });
       grid.append(b);
     });
   };
+  el.append(h('div', { class: 'explorer' }, side, h('div', { class: 'fx-main' },
+    h('div', { class: 'toolbar fx-bar' }, h('button', { class: 'btn fx-up', type: 'button', 'aria-label': 'Up', html: UI.up, onclick: () => { place = place === 'docs' ? 'computer' : 'docs'; draw(); } }), crumb), grid)));
   draw();
-  el.append(h('div', { class: 'explorer' }, side, h('div', {}, h('div', { class: 'toolbar' }, h('span', { class: 'muted' }, 'Double-click (or tap) to open. Right-click a file to delete it.')), grid)));
 }
 
 function appMines(el) {
@@ -325,7 +552,7 @@ function appBrowser(el) {
 <a href="https://en.wikipedia.org/wiki/Special:Random" target="_self">A random Wikipedia article</a>
 <a href="https://www.openstreetmap.org/export/embed.html" target="_self">OpenStreetMap</a>
 <a href="https://archive.org/details/softwarelibrary_msdos_games" target="_self">Old games at the Internet Archive</a>`;
-  const frame = h('iframe', { title: 'Web page', srcdoc: home, sandbox: 'allow-scripts allow-forms allow-same-origin allow-popups', referrerpolicy: 'no-referrer' });
+  const frame = h('iframe', { title: 'Web page', srcdoc: home, sandbox: 'allow-scripts allow-forms allow-popups', referrerpolicy: 'no-referrer' });
   const url = h('input', { class: 'field', type: 'url', placeholder: 'Type an address', 'aria-label': 'Address', autocapitalize: 'off', spellcheck: 'false' });
   const go = e => {
     e && e.preventDefault();
@@ -349,10 +576,10 @@ function appTerminal(el, ctx) {
   const term = h('div', { class: 'term', onclick: () => input.focus() }, out, h('div', { class: 'term-line' }, pr, input));
   const print = t => { out.append(h('div', {}, t)); term.scrollTop = term.scrollHeight; };
   const hist = []; let hi = 0;
-  print('DeskEra Terminal. Type "help" to see commands.\n');
+  print('ErrorOS Terminal. Type "help" to see commands.\n');
   const cmds = {
     help: () => 'help, ver, date, time, echo <text>, ls, cat <file>, open <app>, era <id>, eras, clear, exit',
-    ver: () => 'DeskEra 1.0 — running in ' + navigator.userAgent.split(') ')[0] + ')',
+    ver: () => 'ErrorOS 1.0 — running in ' + navigator.userAgent.split(') ')[0] + ')',
     date: () => new Date().toDateString(), time: () => new Date().toLocaleTimeString(),
     echo: a => a, ls: () => Object.keys(FS.all()).join('\n') || '(empty)', dir: () => cmds.ls(),
     cat: a => { const f = FS.all()[a]; return !f ? 'No such file: ' + a : f.type === 'text' ? f.data : '(picture — open it in Paint)'; },
@@ -410,6 +637,8 @@ function appSettings(el, ctx) {
   el.append(h('div', { class: 'settings' },
     h('section', {}, h('h3', {}, 'Desktop eras'), row('desk')),
     h('section', {}, h('h3', {}, 'Phone eras'), row('phone')),
+    h('section', {}, h('h3', {}, 'You'),
+      h('label', { class: 'switch' }, 'Your name ', h('input', { class: 'field', value: store.get('userName', 'User'), maxlength: 24, 'aria-label': 'Your name', onchange: e => { store.set('userName', e.target.value.trim() || 'User'); toast('Name saved'); } }))),
     h('section', {}, h('h3', {}, 'Effects'),
       h('label', { class: 'switch' }, motion, 'Animations'),
       h('label', { class: 'switch' }, sparks, 'Sparks when you click'),
@@ -421,88 +650,224 @@ function appSettings(el, ctx) {
 
 function appAbout(el) {
   el.append(h('div', { class: 'about' },
-    h('h2', {}, 'DeskEra'),
+    h('h2', {}, 'ErrorOS'),
     h('p', {}, 'Thirty years of desktops and phones, rebuilt by hand in plain HTML, CSS and JavaScript. No sign-up, no tracking, no downloads.'),
     h('p', { class: 'muted' }, 'An independent fan project. Not affiliated with, endorsed by or connected to any operating-system or phone maker. All artwork is original.'),
     h('p', { class: 'muted' }, 'Your files are saved only in this browser.')));
 }
 
 /* =====================================================================
+   MENUS (context menus, window menus, menu bar, cascades) — one component, styled per era
+   items: { label, act(), sep, disabled, sub: items | () => items, key, icon, check }
+   ===================================================================== */
+const Menu = (() => {
+  let stack = [];
+  function close(from = 0) { stack.splice(from).forEach(m => m.remove()); }
+  function open(items, x, y, opts = {}) {
+    const level = opts.level || 0;
+    close(level);
+    const m = h('div', { class: 'menu-list' + (opts.cls ? ' ' + opts.cls : '') + (level ? ' sub' : ''), role: 'menu' });
+    let hoverT;
+    (typeof items === 'function' ? items() : items).forEach(it => {
+      if (it.sep) return m.append(h('div', { class: 'menu-sep', role: 'separator' }));
+      const b = h('button', { class: 'menu-item' + (it.sub ? ' has-sub' : '') + (it.check ? ' checked' : ''), type: 'button', role: 'menuitem', disabled: it.disabled || null, html: it.icon ? `<span class="mi-ic">${ICON[it.icon] || it.icon}</span>` : '<span class="mi-ic"></span>' },
+        h('span', { class: 'mi-label' }, it.label), it.key ? h('span', { class: 'mi-key' }, it.key) : null, it.sub ? h('span', { class: 'mi-arrow', html: UI.chevR }) : null);
+      const openSub = () => { const r = b.getBoundingClientRect(); open(it.sub, r.right - 3, r.top - 3, { level: level + 1, cls: opts.cls, parentItem: b }); };
+      b.addEventListener('pointerenter', () => { clearTimeout(hoverT); $$('.menu-item.open', m).forEach(o => o.classList.remove('open')); if (it.sub) { b.classList.add('open'); hoverT = setTimeout(openSub, 160); } else close(level + 1); });
+      b.addEventListener('click', e => { e.stopPropagation(); if (it.sub) { b.classList.add('open'); return openSub(); } closeAll(); if (it.act) it.act(); });
+      m.append(b);
+    });
+    document.body.append(m);
+    const r = m.getBoundingClientRect();
+    let left = x, top = y;
+    if (left + r.width > innerWidth - 4) left = level && opts.parentItem ? opts.parentItem.getBoundingClientRect().left - r.width + 3 : innerWidth - r.width - 4;
+    if (top + r.height > innerHeight - 4) top = Math.max(4, innerHeight - r.height - 4);
+    m.style.left = Math.max(4, left) + 'px'; m.style.top = top + 'px';
+    if (opts.from) opts.from.classList.add('menu-open');
+    m._from = opts.from;
+    stack.push(m);
+    return m;
+  }
+  function closeAll() { stack.forEach(m => m._from && m._from.classList.remove('menu-open')); close(0); }
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu-list, [data-menu-host]')) closeAll(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  addEventListener('blur', closeAll); addEventListener('resize', closeAll);
+  return { open, closeAll, get isOpen() { return stack.length > 0; } };
+})();
+
+/* =====================================================================
    DESKTOP SHELL
    ===================================================================== */
 const Desk = (() => {
   const wins = new Map();
-  let z = 10, seq = 0, cascade = 0;
-  const layer = $('#windows'), tasks = $('#tasks');
+  let z = 10, seq = 0, cascade = 0, era = null, cfg = {}, sleepEl = null;
+  const layer = $('#windows'), tasks = $('#tasks'), desktop = $('#desktop');
+  const isMac = () => !!(era && era.mac);
 
+  /* ---------- windows ---------- */
   function open(id, arg) {
     const app = APPS[id]; if (!app) return;
+    closeFlyouts(); Menu.closeAll();
+    noteRecent(id);
     const wid = 'w' + (++seq);
     const vw = layer.clientWidth, vh = layer.clientHeight;
     const w = Math.min(app.size[0], vw - 20), hgt = Math.min(app.size[1], vh - 20);
-    const x = Math.max(10, Math.min(vw - w - 10, (vw - w) / 2 - 160 + cascade * 60));
-    const y = Math.max(10, Math.min(vh - hgt - 10, (vh - hgt) / 2 - 90 + cascade * 44));
+    const x = Math.max(10, Math.min(vw - w - 10, (vw - w) / 2 - 160 + cascade * 30));
+    const y = Math.max(10, Math.min(vh - hgt - 10, (vh - hgt) / 2 - 90 + cascade * 28));
     cascade = (cascade + 1) % 8;
     const title = h('span', { class: 'title' }, app.name);
     const body = h('div', { class: 'body' });
-    const el = h('section', { class: 'window', role: 'dialog', 'aria-label': app.name, style: { left: x + 'px', top: y + 'px', width: w + 'px', height: hgt + 'px' } },
+    const maxBtn = h('button', { class: 'wbtn', type: 'button', 'data-act': 'max', 'aria-label': 'Maximise', html: '<i></i>', onclick: () => toggleMax(wid) });
+    const el = h('section', { class: 'window', role: 'dialog', 'data-app': id, 'aria-label': app.name, style: { left: x + 'px', top: y + 'px', width: w + 'px', height: hgt + 'px' } },
       h('header', { class: 'titlebar', html: ICON[id] }, title, h('div', { class: 'wbtns' },
-        h('button', { class: 'wbtn', 'data-act': 'min', 'aria-label': 'Minimise', onclick: () => minimize(wid) }, '–'),
-        h('button', { class: 'wbtn', 'data-act': 'max', 'aria-label': 'Maximise', onclick: () => toggleMax(wid) }, '□'),
-        h('button', { class: 'wbtn close', 'data-act': 'close', 'aria-label': 'Close', onclick: () => close(wid) }, '✕'))),
-      body, h('div', { class: 'resize', 'aria-hidden': 'true' }));
+        h('button', { class: 'wbtn', type: 'button', 'data-act': 'min', 'aria-label': 'Minimise', html: '<i></i>', onclick: () => minimize(wid) }),
+        maxBtn,
+        h('button', { class: 'wbtn close', type: 'button', 'data-act': 'close', 'aria-label': 'Close', html: '<i></i>', onclick: () => close(wid) }))),
+      h('nav', { class: 'w-menu', 'aria-label': 'Window menu' }, (app.menus || ['File', 'Edit', 'View', 'Help']).map(m =>
+        h('button', { class: 'w-menu-item', type: 'button', 'data-menu-host': '', onclick: ev => { const r = ev.currentTarget.getBoundingClientRect(); Menu.open(winMenu(m, wid), r.left, r.bottom, { from: ev.currentTarget, cls: 'win-menu' }); } }, m))),
+      body,
+      h('footer', { class: 'w-status' }, h('span', {}, 'Ready')),
+      h('div', { class: 'resize', 'aria-hidden': 'true' }));
     $('.titlebar', el).prepend($('.titlebar svg', el));
     layer.append(el);
-    const btn = h('button', { class: 'task', html: ICON[id], onclick: () => taskClick(wid) }, h('span', {}, app.name));
+    const btn = h('button', { class: 'task' + ((cfg.pins || []).includes(id) || (cfg.dock || []).includes(id) ? ' pinned-app' : ''), type: 'button', 'data-app': id, html: ICON[id], onclick: () => taskClick(wid) }, h('span', {}, app.name));
     tasks.append(btn);
     const win = { id: wid, app: id, el, btn, title, min: false };
     wins.set(wid, win);
     dragify(win); focus(wid); layoutTasks(); refreshPins();
+    if (cfg.snapLayouts) snapFlyoutOn(maxBtn, win);
     app.render(body, { arg, setTitle: t => { title.textContent = t; btn.lastChild.textContent = t; }, close: () => close(wid), open, toast });
+    document.dispatchEvent(new CustomEvent('deskera:window', { detail: { id: wid, app: id, el, body, era } }));
+    return win;
+  }
+  function winMenu(name, wid) {
+    const w = wins.get(wid);
+    const exec = c => () => { const a = document.activeElement; if (a && w.el.contains(a)) document.execCommand(c); };
+    if (name === 'File') return [{ label: 'New window', key: 'Ctrl+N', act: () => open(w.app) }, { sep: true }, { label: isMac() ? 'Close Window' : 'Exit', act: () => close(wid) }];
+    if (name === 'Edit') return [{ label: 'Undo', key: 'Ctrl+Z', act: exec('undo') }, { sep: true }, { label: 'Cut', key: 'Ctrl+X', act: exec('cut') }, { label: 'Copy', key: 'Ctrl+C', act: exec('copy') }, { label: 'Paste', key: 'Ctrl+V', disabled: true }, { sep: true }, { label: 'Select All', key: 'Ctrl+A', act: exec('selectAll') }];
+    if (name === 'View') return [{ label: w.el.classList.contains('maximized') ? 'Restore' : 'Maximise', act: () => toggleMax(wid) }, { label: 'Minimise', act: () => minimize(wid) }];
+    return [{ label: 'About ' + APPS[w.app].name, act: () => open('about') }, { label: 'About ErrorOS', act: () => open('about') }];
   }
   function focus(wid) {
     wins.forEach(w => { w.el.classList.remove('active'); w.btn.classList.remove('active'); });
     const w = wins.get(wid); if (!w) return;
     w.el.style.zIndex = ++z; w.el.classList.add('active'); w.btn.classList.add('active');
     $('#mb-app').textContent = APPS[w.app].name;
+    refreshPins();
   }
-  function refreshPins() { $$('.pin', $('#dock-pins')).forEach(p => p.classList.toggle('running', [...wins.values()].some(w => w.app === p.dataset.app))); }
+  function topWin() { return [...wins.values()].filter(w => !w.min).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; }
+  function refreshPins() {
+    const all = [...wins.values()];
+    const act = all.find(w => w.el.classList.contains('active') && !w.min);
+    $$('.pin', $('#dock-pins')).forEach(p => {
+      const mine = all.filter(w => w.app === p.dataset.app);
+      p.classList.toggle('running', mine.length > 0);
+      p.classList.toggle('multi', mine.length > 1);
+      p.classList.toggle('active', !!(act && act.app === p.dataset.app));
+    });
+  }
   function pinClick(id) {
+    if (id === 'launch') return menu();
     const list = [...wins.values()].filter(w => w.app === id);
     if (!list.length) return open(id);
     const w = list[list.length - 1];
-    if (w.min) { w.min = false; w.el.hidden = false; }
+    if (w.min) return restore(w.id);
+    if (w.el.classList.contains('active') && !isMac()) return minimize(w.id);
     focus(w.id);
   }
-  function minimize(wid) { const w = wins.get(wid); w.min = true; w.el.hidden = true; w.btn.classList.remove('active'); }
-  function toggleMax(wid) { wins.get(wid).el.classList.toggle('maximized'); }
+  function flyTo(w) {
+    const t = (cfg.merge || isMac()) && $(`.pin[data-app="${w.app}"]`, $('#dock-pins')) || w.btn;
+    const r = t.getBoundingClientRect(), e = w.el.getBoundingClientRect();
+    w.el.style.setProperty('--mx', (r.left + r.width / 2 - (e.left + e.width / 2)) + 'px');
+    w.el.style.setProperty('--my', (r.top + r.height / 2 - (e.top + e.height / 2)) + 'px');
+  }
+  function minimize(wid) {
+    const w = wins.get(wid); if (!w || w.min) return;
+    w.min = true; w.btn.classList.remove('active'); w.el.classList.remove('active');
+    if (reduced()) { w.el.hidden = true; } else { flyTo(w); w.el.classList.add('minimizing'); setTimeout(() => { if (w.min) { w.el.hidden = true; } w.el.classList.remove('minimizing'); }, 260); }
+    const next = topWin(); if (next) focus(next.id); else refreshPins();
+  }
+  function restore(wid) {
+    const w = wins.get(wid); if (!w) return;
+    w.min = false; w.el.hidden = false;
+    if (!reduced()) { flyTo(w); w.el.classList.add('restoring'); setTimeout(() => w.el.classList.remove('restoring'), 260); }
+    focus(wid);
+  }
+  function setRect(w, r, snapped) {
+    if (!w.prev && snapped) w.prev = { left: w.el.style.left, top: w.el.style.top, width: w.el.style.width, height: w.el.style.height };
+    w.el.classList.remove('maximized');
+    if (!reduced()) { w.el.classList.add('geo'); setTimeout(() => w.el.classList.remove('geo'), 260); }
+    Object.assign(w.el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+    w.el.classList.toggle('snapped', !!snapped);
+  }
+  function toggleMax(wid) {
+    const w = wins.get(wid); if (!w) return;
+    if (!reduced()) { w.el.classList.add('geo'); setTimeout(() => w.el.classList.remove('geo'), 260); }
+    if (w.el.classList.contains('snapped') && w.prev) { Object.assign(w.el.style, w.prev); w.prev = null; w.el.classList.remove('snapped'); return; }
+    w.el.classList.toggle('maximized');
+  }
   function close(wid) {
     const w = wins.get(wid); if (!w) return;
-    wins.delete(wid); w.btn.remove(); layoutTasks(); refreshPins(); if (!wins.size) $('#mb-app').textContent = 'Finder';
-    if (reduced()) w.el.remove(); else { w.el.classList.add('closing'); setTimeout(() => w.el.remove(), 140); }
+    wins.delete(wid); w.btn.remove(); layoutTasks(); refreshPins(); if (!wins.size) $('#mb-app').textContent = 'Files';
+    if (reduced()) w.el.remove(); else { w.el.classList.add('closing'); setTimeout(() => w.el.remove(), 160); }
+    const next = topWin(); if (next) focus(next.id);
   }
   function taskClick(wid) {
     const w = wins.get(wid);
-    if (w.min) { w.min = false; w.el.hidden = false; focus(wid); }
+    if (w.min) restore(wid);
     else if (w.el.classList.contains('active')) minimize(wid);
     else focus(wid);
   }
   function closeAll() { [...wins.keys()].forEach(close); }
+  let shown = null;
+  function showDesktop() {
+    if (shown) { shown.forEach(id => wins.has(id) && restore(id)); shown = null; return; }
+    shown = [...wins.values()].filter(w => !w.min).map(w => w.id); shown.forEach(minimize);
+  }
   function layoutTasks() { document.body.style.setProperty('--tasks-w', tasks.scrollWidth + 'px'); }
+
+  /* ---------- drag, resize, snap ---------- */
+  const preview = $('#snap-preview');
+  function zoneAt(x, y) {
+    if (!cfg.snap) return null;
+    const W = layer.clientWidth, H = layer.clientHeight, e = 6;
+    if (y <= e) return { x: 0, y: 0, w: W, h: H, max: true };
+    if (x <= e) return { x: 0, y: 0, w: W / 2, h: H };
+    if (x >= innerWidth - e) return { x: W / 2, y: 0, w: W / 2, h: H };
+    return null;
+  }
   function dragify(w) {
     const bar = $('.titlebar', w.el), grip = $('.resize', w.el);
     w.el.addEventListener('pointerdown', () => focus(w.id), true);
     bar.addEventListener('dblclick', e => { if (!e.target.closest('.wbtn')) toggleMax(w.id); });
     bar.addEventListener('pointerdown', e => {
-      if (e.target.closest('.wbtn') || w.el.classList.contains('maximized') || innerWidth <= 700) return;
+      if (e.target.closest('.wbtn') || e.button > 0 || innerWidth <= 700) return;
+      if (w.el.classList.contains('maximized') || w.el.classList.contains('snapped')) {
+        // tear the window off: restore its size under the pointer
+        const ratio = (e.clientX - w.el.offsetLeft) / w.el.offsetWidth;
+        const pw = w.prev ? parseFloat(w.prev.width) : Math.min(APPS[w.app].size[0], layer.clientWidth - 20);
+        w.el.classList.remove('maximized', 'snapped');
+        if (w.prev) { w.el.style.width = w.prev.width; w.el.style.height = w.prev.height; w.prev = null; }
+        w.el.style.left = (e.clientX - pw * ratio) + 'px'; w.el.style.top = Math.max(0, e.clientY - 14) + 'px';
+      }
+      const lr = layer.getBoundingClientRect();
       const sx = e.clientX - w.el.offsetLeft, sy = e.clientY - w.el.offsetTop;
       bar.setPointerCapture(e.pointerId);
+      let zone = null;
+      w.el.classList.add('dragging');
       const move = ev => {
         w.el.style.left = Math.max(-w.el.offsetWidth + 80, Math.min(layer.clientWidth - 80, ev.clientX - sx)) + 'px';
         w.el.style.top = Math.max(0, Math.min(layer.clientHeight - 30, ev.clientY - sy)) + 'px';
+        zone = zoneAt(ev.clientX, ev.clientY - lr.top);
+        preview.hidden = !zone;
+        if (zone) Object.assign(preview.style, { left: zone.x + lr.left + 'px', top: zone.y + lr.top + 'px', width: zone.w + 'px', height: zone.h + 'px' });
       };
-      const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up);
+      const up = () => {
+        bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up);
+        w.el.classList.remove('dragging'); preview.hidden = true;
+        if (zone) { if (zone.max) { w.prev = null; toggleMax(w.id); } else setRect(w, zone, true); }
+      };
+      bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
     });
     grip.addEventListener('pointerdown', e => {
       e.stopPropagation(); grip.setPointerCapture(e.pointerId);
@@ -512,52 +877,369 @@ const Desk = (() => {
       grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up);
     });
   }
+  /* Snap layouts: hover the maximise button to pick a layout */
+  const LAYOUTS = [[[0, 0, .5, 1], [.5, 0, .5, 1]], [[0, 0, .66, 1], [.66, 0, .34, 1]], [[0, 0, .33, 1], [.33, 0, .34, 1], [.67, 0, .33, 1]], [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]];
+  const snapFly = $('#snap-flyout');
+  function snapFlyoutOn(btn, w) {
+    let t, h2;
+    btn.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; clearTimeout(h2); t = setTimeout(() => showSnap(btn, w), 520); });
+    btn.addEventListener('pointerleave', () => { clearTimeout(t); h2 = setTimeout(() => { if (!snapFly.matches(':hover')) snapFly.hidden = true; }, 300); });
+  }
+  function showSnap(btn, w) {
+    snapFly.replaceChildren(...LAYOUTS.map(L => h('div', { class: 'snap-layout' }, L.map(([x, y, ww, hh]) => {
+      const z = h('button', { class: 'snap-zone', type: 'button', 'aria-label': 'Snap here', style: { left: x * 100 + '%', top: y * 100 + '%', width: ww * 100 + '%', height: hh * 100 + '%' } });
+      z.onclick = () => { snapFly.hidden = true; const W = layer.clientWidth, H = layer.clientHeight; setRect(w, { x: x * W, y: y * H, w: ww * W, h: hh * H }, true); };
+      return z;
+    }))));
+    snapFly.hidden = false;
+    const r = btn.getBoundingClientRect(), f = snapFly.getBoundingClientRect();
+    snapFly.style.left = Math.max(6, Math.min(innerWidth - f.width - 6, r.left + r.width / 2 - f.width / 2)) + 'px';
+    snapFly.style.top = (r.bottom + 6) + 'px';
+    snapFly.onpointerleave = () => { snapFly.hidden = true; };
+  }
 
-  /* desktop icons, start menu, clock */
-  function build() {
-    const icons = $('#icons');
-    icons.replaceChildren(...['files', 'browser', 'notepad', 'paint', 'mines', 'terminal', 'settings'].map(id => {
-      const b = h('button', { class: 'd-icon', role: 'listitem', html: ICON[id] }, h('span', {}, APPS[id].name));
-      b.addEventListener('click', e => { $$('.d-icon').forEach(d => d.classList.remove('selected')); b.classList.add('selected'); if (e.pointerType && e.pointerType !== 'mouse') open(id); });
-      b.addEventListener('dblclick', () => open(id));
-      b.addEventListener('keydown', e => { if (e.key === 'Enter') open(id); });
-      return b;
-    }));
-    const pins = $('#dock-pins');
-    pins.replaceChildren(h('button', { class: 'pin launch', 'aria-label': 'All apps', title: 'All apps', html: svg('<rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="#ff6b6b"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="#ffd93d"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="#6bcb77"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="#4d96ff"/>'), onclick: e => { e.stopPropagation(); menu(); } }),
-      ...['files', 'browser', 'notepad', 'paint', 'calc', 'mines', 'terminal', 'clock', 'settings'].map(id => h('button', { class: 'pin', 'data-app': id, title: APPS[id].name, 'aria-label': APPS[id].name, html: ICON[id], onclick: () => pinClick(id) })));
-    refreshPins();
-    const list = $('#sm-apps');
-    const fill = q => list.replaceChildren(...APP_ORDER.filter(id => APPS[id].name.toLowerCase().includes(q.toLowerCase())).map(id =>
-      h('button', { class: 'sm-app', html: ICON[id], onclick: () => { menu(false); open(id); } }, h('span', {}, APPS[id].name))));
-    fill('');
-    $('#sm-search').oninput = e => fill(e.target.value);
-    $('#sm-search').onkeydown = e => { if (e.key === 'Enter') { const f = $('.sm-app', list); if (f) f.click(); } };
+  /* ---------- flyouts: start menu, quick settings, calendar, task view ---------- */
+  const FLY = ['#start-menu', '#qs-panel', '#cal-panel', '#taskview'];
+  function closeFlyouts(except) {
+    FLY.forEach(s => { if (s !== except) { const el = $(s); if (!el.hidden) { el.hidden = true; } } });
+    $('#start-btn').setAttribute('aria-expanded', except === '#start-menu');
+    $$('.taskbar .on-open, .menubar .on-open').forEach(b => b.classList.remove('on-open'));
+  }
+  function toggleFly(sel, btn) {
+    const el = $(sel), on = el.hidden;
+    closeFlyouts(on ? sel : null); Menu.closeAll();
+    el.hidden = !on;
+    if (on && btn) btn.classList.add('on-open');
+    if (on) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+    return on;
   }
   function menu(show) {
-    const m = $('#start-menu'), b = $('#start-btn');
+    const m = $('#start-menu');
     const on = show ?? m.hidden;
-    m.hidden = !on; b.setAttribute('aria-expanded', on);
-    if (on) { $('#sm-search').value = ''; $('#sm-search').dispatchEvent(new Event('input')); if (matchMedia('(pointer: fine)').matches) $('#sm-search').focus(); }
+    if (on === !m.hidden) return;
+    if (on) { toggleFly('#start-menu', $('#start-btn')); m.dataset.view = 'pinned'; fillStart(); const s = $('#sm-search'); s.value = ''; if (matchMedia('(pointer: fine)').matches && cfg.searchPh) s.focus(); }
+    else closeFlyouts();
+    $('#start-btn').setAttribute('aria-expanded', on);
   }
+
+  /* ---------- build per era ---------- */
+  const appBtn = (id, cls, label, sub) => {
+    const b = h('button', { class: cls, type: 'button', 'data-app': id, html: `<span class="sm-ic">${ICON[id]}</span><span class="sm-gl">${GLYPH[id] || ''}</span>` },
+      h('span', { class: 'sm-name' }, h('b', {}, label || APPS[id].name), sub ? h('small', {}, sub) : null));
+    b.onclick = () => { menu(false); open(id); };
+    return b;
+  };
+  function doAct(act) {
+    if (!['power', 'powermenu', 'menu', 'search'].includes(act)) menu(false);
+    const special = {
+      shutdown: () => powerOff(), logoff: () => powerOff(), restart: () => start(era.id), sleep: () => sleep(),
+      run: () => runDialog(), search: () => { menu(true); $('#sm-search').focus(); }, programs: null, recent: null,
+      powermenu: () => powerMenu($('.sm-foot [data-act="powermenu"]')), power: () => powerMenu($('.sm-rail [data-act="power"]') || $('.sm-foot [data-act="shutdown"]')),
+      era: () => showPicker(), files: () => open('files'), menu: () => $('#start-menu').classList.toggle('expanded'), user: () => open('settings'), docs: () => open('files'), pics: () => open('photos'),
+    };
+    if (special[act]) return special[act]();
+    if (APPS[act]) open(act);
+  }
+  const subMenu = act => {
+    if (act === 'programs') return () => [
+      { label: 'Accessories', icon: 'folder', sub: () => ['calc', 'clock', 'notepad', 'paint', 'terminal'].map(id => ({ label: APPS[id].name, icon: id, act: () => open(id) })) },
+      { label: 'Games', icon: 'folder', sub: () => [{ label: APPS.mines.name, icon: 'mines', act: () => open('mines') }] },
+      ...sortedApps().filter(id => !['calc', 'clock', 'notepad', 'paint', 'terminal', 'mines'].includes(id)).map(id => ({ label: APPS[id].name, icon: id, act: () => open(id) }))];
+    if (act === 'recent') return () => { const f = Object.keys(FS.all()); return f.length ? f.slice(0, 12).map(n => ({ label: n, icon: FS.all()[n].type === 'image' ? 'pic' : 'doc', act: () => open(FS.all()[n].type === 'image' ? 'paint' : 'notepad', n) })) : [{ label: '(Empty)', disabled: true }]; };
+    if (act === 'settingsSub') return () => [{ label: 'Control Panel', icon: 'settings', act: () => open('settings') }, { label: 'Printers', icon: 'printer', act: () => open('settings') }, { label: 'Taskbar...', icon: 'computer', act: () => open('settings') }];
+    if (act === 'findSub') return () => [{ label: 'Files or Folders...', icon: 'find', act: () => open('files') }, { label: 'On the Internet...', icon: 'browser', act: () => open('browser') }];
+    return null;
+  };
+  function fillStart() {
+    const m = $('#start-menu');
+    const L = cfg;
+    const search = h('input', { id: 'sm-search', class: 'sm-search', type: 'search', placeholder: L.searchPh || 'Search', 'aria-label': 'Search apps', autocomplete: 'off' });
+    const allList = h('div', { id: 'sm-apps', class: 'sm-apps' });
+    const fillAll = q => {
+      const ids = sortedApps().filter(id => APPS[id].name.toLowerCase().includes(q.toLowerCase()));
+      const out = []; let letter = '';
+      ids.forEach(id => { const c = APPS[id].name[0].toUpperCase(); if (!q && c !== letter) { letter = c; out.push(h('div', { class: 'sm-letter' }, c)); } out.push(appBtn(id, 'sm-app')); });
+      if (!ids.length) out.push(h('p', { class: 'sm-empty' }, 'No results for "' + q + '"'));
+      allList.replaceChildren(...out);
+    };
+    fillAll('');
+    search.oninput = e => { const q = e.target.value.trim(); m.dataset.view = q ? 'search' : (m.dataset.view === 'search' ? 'pinned' : m.dataset.view); fillAll(q); };
+    search.onkeydown = e => { if (e.key === 'Enter') { const f = $('.sm-app', allList); if (f) f.click(); } };
+    const head = (title, btnLabel, view) => h('div', { class: 'sm-head' }, h('b', {}, title), btnLabel ? h('button', { class: 'sm-more', type: 'button', onclick: () => { m.dataset.view = view; } }, btnLabel) : null);
+    const pinnedIds = (L.pinned || []).map(p => Array.isArray(p) ? p : [p]);
+    const pinned = h('div', { id: 'sm-pinned', class: 'sm-pinned' }, pinnedIds.map(([id, label, sub]) => appBtn(id, 'sm-pin', label, sub)));
+    const freqIds = [...new Set([...recentApps(), ...(L.freq || [])])].filter(id => APPS[id] && !pinnedIds.some(p => p[0] === id)).slice(0, 6);
+    const freq = h('div', { class: 'sm-freq' }, freqIds.map(id => appBtn(id, 'sm-app', id === 'about' && era.id === '2001' ? 'Tour ErrorOS' : id === 'about' ? 'Getting Started' : null)));
+    const files = FS.all();
+    const recItems = [...Object.keys(files).slice(0, 4).map(n => ({ name: n, sub: 'Recently opened', icon: files[n].type === 'image' ? 'pic' : 'doc', act: () => { menu(false); open(files[n].type === 'image' ? 'paint' : 'notepad', n); } })),
+      ...recentApps().slice(0, 4).map(id => ({ name: APPS[id].name, sub: 'Recently used', icon: id, act: () => { menu(false); open(id); } }))].slice(0, 6);
+    if (!recItems.length) recItems.push({ name: 'Welcome.txt', sub: 'Recently added', icon: 'doc', act: () => { menu(false); open('notepad', 'Welcome.txt'); } });
+    const rec = h('div', { id: 'sm-rec', class: 'sm-rec' }, recItems.map(r => h('button', { class: 'sm-recent', type: 'button', onclick: r.act, html: `<span class="sm-ic">${ICON[r.icon]}</span>` }, h('span', { class: 'sm-name' }, h('b', {}, r.name), h('small', {}, r.sub)))));
+    const allProg = h('button', { class: 'sm-allprog', type: 'button', 'data-menu-host': '' }, h('span', {}, L.allLabel || 'All apps'), h('span', { class: 'sm-arrow', html: UI.chevR }));
+    allProg.onclick = () => {
+      if (L.cascade) { const r = allProg.getBoundingClientRect(); Menu.open(subMenu('programs'), r.right - 4, r.top - 100, { cls: 'cascade' }); }
+      else m.dataset.view = m.dataset.view === 'all' ? 'pinned' : 'all';
+    };
+    const places = h('div', { id: 'sm-places', class: 'sm-places' }, (L.places || []).map(([key, label]) => {
+      const p = PLACE[key];
+      if (p.sep) return h('div', { class: 'sm-sep', role: 'separator' });
+      const b = h('button', { class: 'sm-place' + (p.sub ? ' has-sub' : ''), type: 'button', 'data-place': key, 'data-menu-host': '', html: `<span class="sm-ic">${ICON[p.icon]}</span>` },
+        h('span', { class: 'sm-name' }, label === 'User' ? store.get('userName', 'User') : label), p.sub ? h('span', { class: 'sm-arrow', html: UI.chevR }) : null);
+      const openSub = () => { const r = b.getBoundingClientRect(); $$('.sm-place.open', m).forEach(o => o.classList.remove('open')); b.classList.add('open'); Menu.open(subMenu(p.act), r.right - 3, r.top - 3, { cls: 'cascade', from: b }); };
+      if (p.sub) { let t; b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') t = setTimeout(openSub, 200); }); b.addEventListener('pointerleave', () => clearTimeout(t)); b.onclick = openSub; }
+      else { b.addEventListener('pointerenter', () => { Menu.closeAll(); $$('.sm-place.open', m).forEach(o => o.classList.remove('open')); }); b.onclick = () => doAct(p.act); }
+      return b;
+    }));
+    const rail = h('div', { class: 'sm-rail' }, (L.rail || []).map(([act, label]) => h('button', { class: 'sm-rail-btn', type: 'button', 'data-act': act, 'data-menu-host': '', title: label, html: (act === 'menu' ? UI.menu : act === 'user' ? UI.user : act === 'power' ? UI.power : act === 'settings' ? UI.gear : act === 'pics' ? GLYPH.pic : GLYPH.doc), onclick: () => doAct(act) }, h('span', {}, label === 'User' ? store.get('userName', 'User') : label))));
+    const tiles = h('div', { id: 'sm-tiles', class: 'sm-tiles' }, (L.tiles || []).map(([title, list]) => h('section', { class: 'tile-group' }, h('h3', {}, title),
+      h('div', { class: 'tiles-grid' }, list.map(([id, size]) => h('button', { class: 'mtile', type: 'button', 'data-app': id, 'data-size': size, style: { '--c': APPS[id].c }, onclick: () => { menu(false); open(id); }, html: `<span class="mt-gl">${GLYPH[id] || ICON[id]}</span><span class="mt-ic">${ICON[id]}</span>${liveTile(id, size)}` }, h('span', { class: 'mt-name' }, APPS[id].name)))))));
+    const user = h('button', { class: 'sm-user', type: 'button', onclick: () => doAct('user'), html: `<span class="sm-avatar">${ICON.user}</span>` }, h('span', { class: 'sm-username' }, store.get('userName', 'User')));
+    const foot = h('div', { class: 'sm-foot' },
+      (L.foot || [['shutdown', 'Shut down']]).map(([act, label]) => h('button', { class: 'sm-foot-btn', type: 'button', 'data-act': act, 'data-menu-host': '', html: act === 'powermenu' ? UI.chevR : `<span class="sm-ic">${act === 'logoff' ? ICON.user : ICON.power}</span><span class="sm-pw">${UI.power}</span>`, 'aria-label': label || 'More power options', onclick: () => doAct(act === 'shutdown' && !L.foot ? 'power' : act) }, label ? h('span', { class: 'sm-name' }, label) : null)),
+      h('button', { id: 'sm-era', class: 'sm-foot-btn sm-era', type: 'button', onclick: () => doAct('era'), html: `<span class="sm-ic">${ICON.about}</span>` }, h('span', { class: 'sm-name' }, 'Change era')));
+    const side = h('div', { class: 'sm-side' }, h('span', { class: 'sm-side-text' }, (L.sideText || ['ErrorOS', ''])[0], h('b', {}, (L.sideText || ['', ''])[1])));
+    m.replaceChildren(side, rail, user,
+      h('div', { class: 'sm-main' }, search,
+        h('section', { class: 'sm-sec sm-pinned-sec' }, head('Pinned', (L.allLabel || 'All apps') + ' ›', 'all'), pinned),
+        h('section', { class: 'sm-sec sm-freq-sec' }, freq),
+        h('section', { class: 'sm-sec sm-all-sec' }, head(L.allLabel || 'All apps', '‹ Back', 'pinned'), allList),
+        h('section', { class: 'sm-sec sm-rec-sec' }, head('Recommended', 'More ›', 'all'), rec),
+        allProg),
+      tiles, places, foot);
+  }
+  function liveTile(id, size) {
+    if (size === 's') return '';
+    const d = new Date();
+    if (id === 'calendar') return `<span class="mt-live"><b>${d.getDate()}</b><small>${d.toLocaleDateString(undefined, { weekday: 'long' })}</small></span>`;
+    if (id === 'weather') return '<span class="mt-live"><b>21°</b><small>Sunny</small></span>';
+    if (id === 'mail') return '<span class="mt-live"><small>ErrorOS Team</small><small>Your mailbox is ready</small></span>';
+    return '';
+  }
+
+  function buildTray() {
+    const tray = $('#tray');
+    tray.replaceChildren(
+      h('button', { class: 'tray-chev', type: 'button', 'aria-label': 'Show hidden icons', html: UI.chev, onclick: e => { const r = e.currentTarget.getBoundingClientRect(); Menu.open([{ label: 'ErrorOS is running', icon: 'about', act: () => open('about') }, { label: 'Settings', icon: 'settings', act: () => open('settings') }], r.left - 60, r.top - 90, { cls: 'tray-pop' }); }, 'data-menu-host': '' }),
+      h('span', { class: 'tray-misc' }, h('span', { class: 'ti ti-net', html: GLYPH.network }), h('span', { class: 'ti ti-flag', html: '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4.5c4-2 7 2 12 0v8c-5 2-8-2-12 0"/></svg>' })),
+      h('button', { class: 'tray-icons', id: 'tray-icons', type: 'button', 'aria-label': 'Network, sound and battery', onclick: e => toggleFly('#qs-panel', e.currentTarget) },
+        h('span', { class: 'ti ti-wifi', html: UI.wifi }), h('span', { class: 'ti ti-vol', html: UI.vol }), h('span', { class: 'ti ti-batt', html: UI.batt })),
+      h('span', { class: 'tray-lang' }, 'ENG'),
+      h('span', { id: 'tray-era', class: 'tray-era' }, `${era.name} · ${era.year}`),
+      h('button', { id: 'clock', class: 'clock', type: 'button', 'aria-label': 'Date and time' }, h('span', { class: 'clk-t' }), h('span', { class: 'clk-d' })),
+      h('button', { class: 'tray-bell', id: 'tray-bell', type: 'button', 'aria-label': 'Notifications', html: UI.bell, onclick: e => toggleFly(cfg.center ? '#cal-panel' : '#qs-panel', e.currentTarget) }),
+      h('button', { class: 'show-desk', id: 'show-desk', type: 'button', 'aria-label': 'Show desktop', title: 'Show desktop', onclick: showDesktop }));
+    const clk = $('#clock');
+    if (cfg.clock === 'dbl') clk.ondblclick = () => open('calendar');
+    else clk.onclick = e => toggleFly('#cal-panel', e.currentTarget);
+  }
+  function buildQS() {
+    const tiles = [['wifi', 'Wi-Fi', true, 'wifi'], ['bt', 'Bluetooth', true], ['plane', 'Airplane mode', false, 'plane'], ['saver', 'Battery saver', false], ['night', 'Night light', false, 'night'], ['focus', 'Focus', false], ['access', 'Accessibility', false], ['share', 'Nearby sharing', false], ['loc', 'Location', true], ['tablet', 'Tablet mode', false]];
+    const p = $('#qs-panel');
+    const vol = h('input', { type: 'range', min: 0, max: 100, value: store.get('vol', 60), 'aria-label': 'Volume', oninput: e => { store.set('vol', +e.target.value); document.body.classList.toggle('muted', +e.target.value === 0); } });
+    const bri = h('input', { type: 'range', min: 25, max: 100, value: store.get('bright', 100), 'aria-label': 'Brightness', oninput: e => setBright(+e.target.value) });
+    p.replaceChildren(
+      h('div', { class: 'qs-notifs' }, h('div', { class: 'qs-nhead' }, h('b', {}, 'Notifications'), h('button', { type: 'button', class: 'qs-clear', onclick: () => $$('.notif-card', p).forEach(n => n.remove()) }, 'Clear all')), NOTIFS.map(notifCard)),
+      h('div', { class: 'qs-tiles' }, tiles.map(([k, label, on, flag]) => {
+        const b = h('button', { class: 'qs-tile' + (on ? ' on' : ''), type: 'button', 'data-k': k, 'aria-pressed': on, html: `<span class="qs-ic">${UI[k]}</span>` }, h('span', { class: 'qs-label' }, label));
+        b.onclick = () => { const v = b.classList.toggle('on'); b.setAttribute('aria-pressed', v); if (flag) document.body.classList.toggle(flag + '-' + (flag === 'wifi' ? 'off' : 'on'), flag === 'wifi' ? !v : v); };
+        return b;
+      })),
+      h('label', { class: 'qs-slider qs-bright', html: `<span class="qs-ic">${UI.sun}</span>` }, bri),
+      h('label', { class: 'qs-slider qs-vol', html: `<span class="qs-ic">${UI.vol}</span>` }, vol),
+      h('div', { class: 'qs-foot' }, h('span', { class: 'qs-batt', html: UI.batt }, h('span', {}, '86%')), h('button', { type: 'button', class: 'qs-edit', 'aria-label': 'Edit quick settings', html: UI.pencil }), h('button', { type: 'button', class: 'qs-gear', 'aria-label': 'All settings', html: UI.gear, onclick: () => { closeFlyouts(); open('settings'); } })));
+  }
+  function setBright(v) { store.set('bright', v); $('#dim-layer').style.opacity = ((100 - v) / 100 * .7).toFixed(2); }
+  function notifCard(n) {
+    const c = h('div', { class: 'notif-card', html: `<span class="nc-ic">${ICON[n.app]}</span>` }, h('div', { class: 'nc-body' }, h('small', {}, APPS[n.app].name), h('b', {}, n.title), h('span', {}, n.text)),
+      h('button', { type: 'button', class: 'nc-x', 'aria-label': 'Dismiss', html: UI.close, onclick: e => { e.stopPropagation(); c.remove(); } }));
+    c.onclick = () => { closeFlyouts(); open(n.app); };
+    return c;
+  }
+  let calMonth = null;
+  function buildCal() {
+    const p = $('#cal-panel'), now = new Date();
+    calMonth = calMonth || new Date(now.getFullYear(), now.getMonth(), 1);
+    const grid = h('div', { class: 'cal-grid' });
+    const title = h('b', { class: 'cal-month' });
+    const draw = () => {
+      title.textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const first = new Date(calMonth), startDay = (first.getDay() + 7) % 7;
+      const days = [];
+      ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => days.push(h('span', { class: 'cal-wd' }, isMac() ? d : d === 'S' && !days.length ? 'Su' : d)));
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(first.getFullYear(), first.getMonth(), 1 - startDay + i);
+        const cls = 'cal-d' + (d.getMonth() !== first.getMonth() ? ' other' : '') + (d.toDateString() === new Date().toDateString() ? ' today' : '');
+        days.push(h('button', { class: cls, type: 'button', onclick: () => { closeFlyouts(); open('calendar'); } }, d.getDate()));
+      }
+      grid.replaceChildren(...days);
+    };
+    draw();
+    const step = n => () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1); draw(); };
+    p.replaceChildren(
+      h('div', { class: 'cal-notifs' }, h('div', { class: 'qs-nhead' }, h('b', {}, 'Notifications'), h('button', { type: 'button', class: 'qs-clear', onclick: () => $$('.notif-card', p).forEach(n => n.remove()) }, 'Clear all')), NOTIFS.map(notifCard)),
+      h('div', { class: 'cal-widgets' },
+        h('button', { class: 'cal-widget cw-weather', type: 'button', onclick: () => { closeFlyouts(); open('weather'); }, html: `<span class="cw-ic">${GLYPH.weather}</span>` }, h('b', {}, '21°'), h('span', {}, 'Sunny · Your city')),
+        h('button', { class: 'cal-widget cw-music', type: 'button', onclick: () => { closeFlyouts(); open('music'); }, html: `<span class="cw-ic">${GLYPH.music}</span>` }, h('b', {}, 'Not playing'), h('span', {}, 'Music'))),
+      h('div', { class: 'cal-card' },
+        h('div', { class: 'cal-time' }, h('b', { class: 'cal-big' }), h('button', { type: 'button', class: 'cal-long', onclick: () => { closeFlyouts(); open('calendar'); } })),
+        h('div', { class: 'cal-head' }, title, h('span', { class: 'cal-nav' }, h('button', { type: 'button', 'aria-label': 'Previous month', html: UI.up, onclick: step(-1) }), h('button', { type: 'button', 'aria-label': 'Next month', html: UI.chevD, onclick: step(1) }))),
+        grid,
+        h('div', { class: 'cal-analog', html: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="face"/><g class="ticks"></g><line class="hh" x1="50" y1="50" x2="50" y2="26"/><line class="mh" x1="50" y1="50" x2="50" y2="14"/><line class="sh" x1="50" y1="56" x2="50" y2="10"/><circle cx="50" cy="50" r="3" class="pin"/></svg>' }),
+        h('button', { type: 'button', class: 'cal-link', onclick: () => { closeFlyouts(); open('settings'); } }, 'Date and time settings')));
+    const ticks = $('.cal-analog .ticks', p);
+    for (let i = 0; i < 12; i++) ticks.insertAdjacentHTML('beforeend', `<line x1="50" y1="8" x2="50" y2="${i % 3 ? 12 : 15}" transform="rotate(${i * 30} 50 50)"/>`);
+  }
+  function buildTaskview() {
+    const tv = $('#taskview');
+    const list = [...wins.values()];
+    tv.replaceChildren(h('div', { class: 'tv-cards' }, list.length ? list.map(w => h('button', { class: 'tv-card', type: 'button', onclick: () => { closeFlyouts(); restore(w.id); } },
+      h('header', { html: ICON[w.app] }, h('span', {}, w.title.textContent), h('span', { class: 'tv-x', role: 'button', 'aria-label': 'Close', html: UI.close, onclick: e => { e.stopPropagation(); close(w.id); buildTaskview(); } })),
+      h('div', { class: 'tv-thumb', html: ICON[w.app] }))) : h('p', { class: 'tv-empty' }, 'No open windows')),
+      h('div', { class: 'tv-desks' }, h('button', { class: 'tv-desk on', type: 'button', onclick: () => closeFlyouts() }, h('span', { class: 'tv-mini' }), 'Desktop 1'), h('button', { class: 'tv-desk tv-new', type: 'button', onclick: () => toast('Only one desktop in this era, for now') }, h('span', { class: 'tv-mini', html: '+' }), 'New desktop')));
+    tv.onclick = e => { if (e.target === tv) closeFlyouts(); };
+  }
+
+  function buildMenubar() {
+    $('#mb-app').textContent = 'Files';
+    const L = cfg;
+    $('#mb-menus').replaceChildren(...(L.menus || []).map(name => h('button', { class: 'mb-item', type: 'button', 'data-menu-host': '', onclick: e => macMenu(name, e.currentTarget), onpointerenter: e => { if (Menu.isOpen && !e.currentTarget.classList.contains('menu-open')) macMenu(name, e.currentTarget); } }, name)));
+    $('#mb-status').replaceChildren(
+      h('span', { class: 'mb-ic mb-batt', html: UI.batt }),
+      h('span', { class: 'mb-ic mb-wifi', html: UI.wifi }),
+      h('button', { class: 'mb-ic mb-spot', type: 'button', 'aria-label': 'Search', html: UI.spot, onclick: () => menu() }),
+      h('button', { class: 'mb-ic mb-cc', type: 'button', 'aria-label': 'Control Centre', html: UI.cc, onclick: e => toggleFly('#qs-panel', e.currentTarget) }));
+    $('#mb-clock').onclick = e => toggleFly('#cal-panel', e.currentTarget);
+  }
+  function macMenu(name, btn) {
+    const r = btn.getBoundingClientRect();
+    const tw = topWin();
+    const items = {
+      logo: era.id === 'm1988'
+        ? [{ label: 'About ErrorOS...', act: () => open('about') }, { sep: true }, ...['calc', 'clock', 'notepad', 'settings', 'mines', 'paint'].map(id => ({ label: APPS[id].name, act: () => open(id) }))]
+        : [{ label: 'About This Desk', act: () => open('about') }, { sep: true }, { label: 'System Settings...', act: () => open('settings') }, { label: 'Recent Items', sub: () => recentApps().length ? recentApps().map(id => ({ label: APPS[id].name, icon: id, act: () => open(id) })) : [{ label: 'None', disabled: true }] }, { sep: true },
+          { label: 'Force Quit...', key: '⌥⌘⎋', act: () => tw && close(tw.id) }, { sep: true }, { label: 'Sleep', act: sleep }, { label: 'Restart...', act: () => start(era.id) }, { label: 'Shut Down...', act: powerOff }, { sep: true }, { label: 'Change Era...', act: showPicker }],
+      app: [{ label: 'About ' + $('#mb-app').textContent, act: () => open('about') }, { sep: true }, { label: 'Settings...', key: '⌘,', act: () => open('settings') }, { sep: true }, { label: 'Hide Others', disabled: true }, { label: 'Quit', key: '⌘Q', act: () => tw && close(tw.id), disabled: !tw }],
+      File: [{ label: 'New Window', key: '⌘N', act: () => open(tw ? tw.app : 'files') }, { label: 'New Folder', key: '⇧⌘N', act: newTextFile }, { label: 'Open...', key: '⌘O', act: () => open('files') }, { sep: true }, { label: 'Close Window', key: '⌘W', act: () => tw && close(tw.id), disabled: !tw }],
+      Edit: [{ label: 'Undo', key: '⌘Z', act: () => document.execCommand('undo') }, { sep: true }, { label: 'Cut', key: '⌘X', act: () => document.execCommand('cut') }, { label: 'Copy', key: '⌘C', act: () => document.execCommand('copy') }, { label: 'Paste', key: '⌘V', disabled: true }, { label: 'Select All', key: '⌘A', act: () => document.execCommand('selectAll') }],
+      View: [{ label: 'as Icons', check: true, key: '⌘1' }, { label: 'as List', key: '⌘2' }, { sep: true }, { label: 'Clean Up', act: () => toast('Cleaned up') }],
+      Special: [{ label: 'Clean Up Window', act: () => toast('Cleaned up') }, { label: 'Empty Trash', act: () => toast('The Trash is empty') }, { sep: true }, { label: 'Restart', act: () => start(era.id) }, { label: 'Shut Down', act: powerOff }],
+      Go: [{ label: 'Documents', act: () => open('files') }, { label: 'Applications', act: () => open('files', 'apps') }, { label: 'Computer', act: () => open('computer') }],
+      Window: [{ label: 'Minimize', key: '⌘M', act: () => tw && minimize(tw.id), disabled: !tw }, { label: 'Zoom', act: () => tw && toggleMax(tw.id), disabled: !tw }, { sep: true }, { label: 'Bring All to Front', act: () => wins.forEach(w => w.min && restore(w.id)) }],
+      Help: [{ label: 'ErrorOS Help', act: () => open('about') }],
+    }[name] || [];
+    Menu.open(items, r.left, r.bottom, { from: btn, cls: 'mac-menu' });
+  }
+  function newTextFile() { let n = 'New Text Document.txt', i = 2; while (FS.all()[n]) n = `New Text Document (${i++}).txt`; FS.save(n, 'text', ''); toast('Created ' + n); open('notepad', n); }
+  function deskMenu(x, y) {
+    const items = isMac() ? [
+      { label: 'New Folder', act: newTextFile }, { sep: true }, { label: 'Get Info', act: () => open('about') }, { label: 'Change Desktop Background...', act: () => open('settings') }, { sep: true },
+      { label: 'Use Stacks', disabled: true }, { label: 'Sort By', sub: [{ label: 'Name', check: true }, { label: 'Kind' }, { label: 'Date Modified' }] }, { label: 'Clean Up', act: refresh }, { label: 'Show View Options', disabled: true }]
+      : era.id === '2021' || era.id === '2027' ? [
+        { label: 'View', icon: GLYPH.launch, sub: [{ label: 'Large icons' }, { label: 'Medium icons', check: true }, { label: 'Small icons' }] }, { label: 'Sort by', icon: GLYPH.find, sub: [{ label: 'Name' }, { label: 'Size' }, { label: 'Item type' }, { label: 'Date modified' }] },
+        { label: 'Refresh', icon: UI.up, act: refresh }, { sep: true }, { label: 'New', icon: UI.pencil, sub: [{ label: 'Folder', icon: 'folder', act: newTextFile }, { label: 'Text Document', icon: 'doc', act: newTextFile }] }, { sep: true },
+        { label: 'Display settings', icon: GLYPH.computer, act: () => open('settings') }, { label: 'Personalize', icon: GLYPH.paint, act: () => open('settings') }, { sep: true }, { label: 'Open in Terminal', icon: GLYPH.terminal, act: () => open('terminal') }, { label: 'Show more options', act: () => toast('These are all the options') }]
+        : [
+          { label: 'View', sub: [{ label: 'Large icons' }, { label: 'Medium icons', check: true }, { label: 'Small icons' }] }, { label: era.id === '1995' ? 'Arrange Icons' : 'Sort by', sub: [{ label: 'Name', act: refresh }, { label: 'Type', act: refresh }, { label: 'Size', act: refresh }, { label: 'Date', act: refresh }] },
+          { label: 'Refresh', act: refresh }, { sep: true }, { label: 'Paste', disabled: true }, { label: 'Paste Shortcut', disabled: true }, { sep: true },
+          { label: 'New', sub: [{ label: 'Folder', icon: 'folder', act: newTextFile }, { label: 'Shortcut', icon: 'run', disabled: true }, { sep: true }, { label: 'Text Document', icon: 'doc', act: newTextFile }] }, { sep: true },
+          ...(era.id === '2015' ? [{ label: 'Display settings', icon: 'computer', act: () => open('settings') }, { label: 'Personalize', icon: 'paint', act: () => open('settings') }] : era.id === '2007' ? [{ label: 'Screen resolution', icon: 'computer', act: () => open('settings') }, { label: 'Gadgets', icon: 'clock', act: () => open('clock') }, { label: 'Personalize', icon: 'paint', act: () => open('settings') }] : [{ label: 'Properties', act: () => open('settings') }])];
+    Menu.open(items, x, y, { cls: 'ctx' });
+  }
+  function refresh() { const i = $('#icons'); i.classList.remove('refresh'); void i.offsetWidth; i.classList.add('refresh'); }
+  desktop.addEventListener('contextmenu', e => {
+    if (e.target.closest('.window, .taskbar, .start-menu, .flyout, .menubar, input, textarea')) return;
+    e.preventDefault(); closeFlyouts(); deskMenu(e.clientX, e.clientY);
+  });
+  $('#taskbar').addEventListener('contextmenu', e => {
+    if (isMac()) return; e.preventDefault();
+    const pin = e.target.closest('.pin, .task');
+    const items = pin ? [{ label: APPS[pin.dataset.app].name, icon: pin.dataset.app, act: () => open(pin.dataset.app) }, { sep: true }, ...[...wins.values()].some(w => w.app === pin.dataset.app) ? [{ label: 'Close window', act: () => [...wins.values()].filter(w => w.app === pin.dataset.app).forEach(w => close(w.id)) }] : []]
+      : [{ label: 'Task Manager', act: () => open('terminal') }, { sep: true }, { label: 'Show the desktop', act: showDesktop }, { label: 'Taskbar settings', icon: 'settings', act: () => open('settings') }];
+    const m = Menu.open(items, e.clientX, e.clientY, { cls: 'ctx' }); void m;
+  });
+
+  function powerMenu(from) {
+    if (!from) return powerOff();
+    const r = from.getBoundingClientRect();
+    Menu.open([{ label: 'Sleep', icon: UI.moon, act: sleep }, { label: 'Shut down', icon: UI.power, act: powerOff }, { label: 'Restart', icon: UI.up, act: () => start(era.id) }, { sep: true }, { label: 'Change era', icon: 'about', act: showPicker }], r.left, r.top - 150, { cls: 'power-menu', from });
+  }
+  function sleep() {
+    menu(false); closeFlyouts();
+    sleepEl = h('div', { class: 'sleep-screen', role: 'button', 'aria-label': 'Wake up', tabindex: 0 });
+    const wake = () => { sleepEl.remove(); sleepEl = null; };
+    sleepEl.onpointerdown = wake; sleepEl.onkeydown = wake;
+    document.body.append(sleepEl); setTimeout(() => sleepEl && sleepEl.focus(), 50);
+  }
+  function powerOff() { menu(false); closeFlyouts(); closeAll(); $('#desktop').hidden = true; $('#shutdown').hidden = false; }
+  function runDialog() {
+    const w = open('terminal'); if (w) { w.title.textContent = 'Run'; }
+  }
+
+  function build(e) {
+    era = e; cfg = DESK_CFG[e.id] || {}; calMonth = null; shown = null;
+    document.body.classList.toggle('merge', !!cfg.merge);
+    document.body.classList.toggle('centered', !!cfg.center);
+    const icons = $('#icons');
+    icons.replaceChildren(...(cfg.icons || []).map(([id, label, ic]) => {
+      const b = h('button', { class: 'd-icon', type: 'button', role: 'listitem', 'data-app': id, 'data-icon': ic || id, html: `<span class="di-ic">${ICON[ic || id]}</span>` }, h('span', { class: 'di-label' }, label || APPS[id].name));
+      b.addEventListener('click', ev => { $$('.d-icon').forEach(d => d.classList.remove('selected')); b.classList.add('selected'); if (ev.pointerType && ev.pointerType !== 'mouse') open(id); });
+      b.addEventListener('dblclick', () => open(id));
+      b.addEventListener('keydown', ev => { if (ev.key === 'Enter') open(id); });
+      return b;
+    }));
+    const pinIds = cfg.mac ? (cfg.dock || []) : (cfg.pins || []);
+    const pins = $('#dock-pins');
+    pins.replaceChildren(...pinIds.map(id => h('button', { class: 'pin', type: 'button', 'data-app': id, title: id === 'launch' ? 'Launchpad' : APPS[id].name, 'aria-label': id === 'launch' ? 'All apps' : APPS[id].name, html: `<span class="pin-ic">${ICON[id]}</span><span class="pin-label">${id === 'launch' ? 'Launchpad' : APPS[id].name}</span>`, onclick: ev => { ev.stopPropagation(); pinClick(id); } })),
+      ...(cfg.mac && pinIds.length ? [h('span', { class: 'dock-sep', 'aria-hidden': 'true' }), h('button', { class: 'pin trash-pin', type: 'button', 'data-app': 'trash', title: 'Trash', 'aria-label': 'Trash', html: `<span class="pin-ic">${ICON.trash}</span><span class="pin-label">Trash</span>`, onclick: () => open('trash') })] : []));
+    $('.start-label').textContent = cfg.startLabel || 'Start';
+    $('#tb-search span').textContent = cfg.searchPh || 'Search';
+    $('#mb-era').textContent = `${e.name} · ${e.year}`;
+    $('#tb-widgets .tbw-ic').innerHTML = GLYPH.weather;
+    buildTray(); buildQS(); buildCal(); buildMenubar(); fillStart();
+    setBright(store.get('bright', 100));
+    $('#start-menu').dataset.view = 'pinned';
+    refreshPins(); tickClock();
+  }
+  /* buttons that never change */
   $('#start-btn').addEventListener('click', e => { e.stopPropagation(); menu(); });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#start-menu, #start-btn')) menu(false); if (!e.target.closest('.d-icon')) $$('.d-icon').forEach(d => d.classList.remove('selected')); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
-  $('#mb-logo').addEventListener('click', e => { e.stopPropagation(); menu(); });
+  $('#tb-search').addEventListener('click', e => { e.stopPropagation(); menu(true); setTimeout(() => $('#sm-search').focus(), 30); });
+  $('#tb-taskview').addEventListener('click', e => { buildTaskview(); toggleFly('#taskview', e.currentTarget); });
+  $('#tb-widgets').addEventListener('click', () => open('weather'));
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#start-menu, #start-btn, #tb-search, #tray-icons, #clock, #tray-bell, #tb-taskview, .flyout, .mb-cc, #mb-clock, .mb-spot, .menu-list, #taskview, .snap-flyout')) closeFlyouts();
+    if (!e.target.closest('.d-icon')) $$('.d-icon').forEach(d => d.classList.remove('selected'));
+  });
+  document.addEventListener('keydown', e => {
+    if ($('#desktop').hidden) return;
+    if (e.key === 'Escape') closeFlyouts();
+    if (e.key === 'Meta' && !isMac()) menu();
+  });
+  $('#mb-logo').setAttribute('data-menu-host', '');
+  $('#mb-logo').addEventListener('click', e => { e.stopPropagation(); if (cfg.launchpad === undefined && !cfg.mac) return menu(); macMenu('logo', e.currentTarget); });
+  $('#mb-app').setAttribute('data-menu-host', '');
+  $('#mb-app').addEventListener('click', e => macMenu('app', e.currentTarget));
+  $('#mb-app').addEventListener('pointerenter', e => { if (Menu.isOpen && !e.currentTarget.classList.contains('menu-open')) macMenu('app', e.currentTarget); });
+  $('#mb-logo').addEventListener('pointerenter', e => { if (cfg.mac && Menu.isOpen && !e.currentTarget.classList.contains('menu-open')) macMenu('logo', e.currentTarget); });
   /* dock magnification (Mac eras) */
   const bar = $('#taskbar');
   bar.addEventListener('pointermove', e => {
-    if (!document.body.classList.contains('mac') || document.body.classList.contains('era-m1988') || reduced() || e.pointerType !== 'mouse') return;
+    if (!document.body.classList.contains('mac') || document.body.classList.contains('era-m2001') || reduced() || e.pointerType !== 'mouse') return;
     $$('.pin', bar).forEach(p => { const r = p.getBoundingClientRect(); const d = Math.abs(e.clientX - (r.left + r.width / 2)); p.style.setProperty('--mag', Math.max(1, 1.7 - d / 160).toFixed(3)); });
   });
   bar.addEventListener('pointerleave', () => $$('.pin', bar).forEach(p => p.style.setProperty('--mag', 1)));
-  $('#sm-era').onclick = () => { menu(false); showPicker(); };
-  $('#sm-off').onclick = () => { menu(false); closeAll(); $('#desktop').hidden = true; $('#shutdown').hidden = false; };
   $('#power-on').onclick = () => { $('#shutdown').hidden = true; start(store.get('era', '2021')); };
-  const clock = $('#clock');
-  setInterval(() => { const d = new Date(); clock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`; clock.title = d.toDateString();
-    $('#mb-clock').textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + clock.textContent; }, 1000);
-  return { open, closeAll, build, menu };
+  function tickClock() {
+    if (!era) return;
+    const d = new Date();
+    const t = $('.clk-t'), dd = $('.clk-d');
+    if (t) { t.textContent = fmtTime(d, cfg.year12); dd.textContent = d.toLocaleDateString(undefined, { day: 'numeric', month: 'numeric', year: 'numeric' }); $('#clock').title = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    $('#mb-clock').textContent = era.id === 'm2020' ? d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + fmtTime(d, false) : fmtTime(d, true);
+    const big = $('.cal-big'); if (big) { big.textContent = d.toLocaleTimeString(); $('.cal-long').textContent = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    const an = $('.cal-analog svg');
+    if (an) { const s = d.getSeconds(), m = d.getMinutes() + s / 60, hh = d.getHours() % 12 + m / 60; $('.hh', an).setAttribute('transform', `rotate(${hh * 30} 50 50)`); $('.mh', an).setAttribute('transform', `rotate(${m * 6} 50 50)`); $('.sh', an).setAttribute('transform', `rotate(${s * 6} 50 50)`); }
+  }
+  setInterval(tickClock, 1000);
+  return { open, closeAll, build, menu, focus, minimize, restore, toggleMax, wins, closeFlyouts, toggleFly, Menu, showDesktop, get cfg() { return cfg; } };
 })();
 
 /* =====================================================================
@@ -565,39 +1247,48 @@ const Desk = (() => {
    ===================================================================== */
 const Phone = (() => {
   const stage = $('#phonestage');
-  let era, screen, wall, lock, home, appview = null, recentsEl = null, shade, status, nav, island, open = [], locked = true;
+  let era, pc, screen, wall, lock, home, appview = null, recentsEl = null, shade, nc, cc, drawer, status, nav, island, open = [], locked = true;
 
   function build(e) {
-    era = e; open = []; appview = recentsEl = null; locked = true;
+    era = e; pc = PHONE_CFG[e.id] || PHONE_CFG.i2017; open = []; appview = recentsEl = null; locked = true;
     stage.className = 'phonestage ' + e.id + (e.os === 'i' ? ' ios' : ' droid');
     stage.style.setProperty('--p-accent', e.os === 'i' ? '#0a84ff' : e.id === 'p2011' ? '#33b5e5' : e.id === 'p2014' ? '#009688' : '#a8c7fa');
     screen = h('div', { class: 'screen' });
-    const device = h('div', { class: 'device' }, h('span', { class: 'speaker' }), screen);
+    const device = h('div', { class: 'device' }, h('span', { class: 'speaker' }), h('span', { class: 'cam-dot' }), h('span', { class: 'side-btns', 'aria-hidden': 'true' }, h('i', { class: 'sb-power' }), h('i', { class: 'sb-vol-up' }), h('i', { class: 'sb-vol-down' }), h('i', { class: 'sb-action' })), screen);
     stage.replaceChildren(
       h('div', { class: 'stage-glow' }),
       h('aside', { class: 'stage-side' }, h('h2', {}, e.name), h('p', {}, e.year + ' — ' + e.blurb),
-        h('div', { class: 'row' }, ERAS.filter(x => x.kind === 'phone').map(x => h('button', { class: x.id === e.id ? 'on' : '', onclick: () => start(x.id) }, x.year + ' ' + x.name.split(' · ')[1]))),
-        h('p', { style: { marginTop: '14px', fontSize: '13px' } }, h('button', { onclick: showPicker }, '← All eras'))),
+        h('div', { class: 'row' }, ERAS.filter(x => x.kind === 'phone').map(x => h('button', { class: x.id === e.id ? 'on' : '', type: 'button', onclick: () => start(x.id) }, x.year + ' ' + x.name.split(' · ')[1]))),
+        h('p', { style: { marginTop: '14px', fontSize: '13px' } }, h('button', { type: 'button', onclick: showPicker }, '← All eras'))),
       h('div', { class: 'dev-shadow' }),
       device);
-    if (e.nav === 'homebtn') device.append(h('button', { class: 'homebtn', 'aria-label': 'Home button', onclick: homeKey }));
+    if (e.nav === 'homebtn') device.append(h('button', { class: 'homebtn', type: 'button', 'aria-label': 'Home button', onclick: homeKey, ondblclick: () => !locked && era.id !== 'i2007' && toggleRecents() }));
     if (e.nav === 'hw') device.append(h('div', { class: 'hw-keys' },
-      h('button', { 'aria-label': 'Home', html: UI.home, onclick: homeKey }), h('button', { 'aria-label': 'Menu', html: UI.menu, onclick: () => toggleShade() }),
-      h('button', { 'aria-label': 'Back', html: UI.back, onclick: back }), h('button', { 'aria-label': 'Search', html: UI.search, onclick: () => openApp('browser') })));
+      h('button', { type: 'button', 'aria-label': 'Home', html: UI.home, onclick: homeKey }), h('button', { type: 'button', 'aria-label': 'Menu', html: UI.menu, onclick: () => toggleShade() }),
+      h('button', { type: 'button', 'aria-label': 'Back', html: UI.back, onclick: back }), h('button', { type: 'button', 'aria-label': 'Search', html: UI.search, onclick: () => openApp('browser') })));
 
     wall = h('div', { class: 'p-wall' });
-    status = h('div', { class: 'p-status' + (e.light ? '' : '') }, h('span', { class: 'p-time' }), h('span', { class: 'p-ic', html: UI.signal + UI.wifiS }, h('span', { class: 'batt' }, h('i'))));
+    status = h('div', { class: 'p-status' },
+      h('span', { class: 'p-left' }, h('span', { class: 'p-carrier', html: UI.signal }, h('span', {}, pc.carrier || '')), h('span', { class: 'p-notif-ic', html: GLYPH.mail })),
+      h('span', { class: 'p-time' }),
+      h('span', { class: 'p-ic' }, h('span', { class: 'p-sig', html: UI.signal }), h('span', { class: 'p-wifi', html: UI.wifiS }), h('span', { class: 'batt-pct' }, '86%'), h('span', { class: 'batt' }, h('i'))));
     island = e.island ? h('div', { class: 'island' }, h('span', { class: 'isl-ic' }), h('span', { class: 'isl-txt' })) : null;
     lock = buildLock();
     home = buildHome();
-    shade = buildShade();
+    if (e.os === 'i') { nc = buildNC(); cc = buildCC(); shade = nc; } else { shade = buildShade(); nc = cc = null; }
+    drawer = e.os === 'a' ? buildDrawer() : null;
     nav = buildNav();
-    screen.append(wall, home, lock, status, shade, nav, h('div', { class: 'p-dim' }), h('div', { class: 'p-torch' }));
+    screen.append(wall, home);
+    if (drawer) screen.append(drawer);
+    screen.append(lock, status);
+    if (e.os === 'i') screen.append(nc, cc, h('div', { class: 'cc-grab', 'aria-hidden': 'true' })); else screen.append(shade);
+    screen.append(nav, h('div', { class: 'p-dim' }), h('div', { class: 'p-torch' }));
     if (island) screen.append(island);
     if (e.id === 'i2017') screen.append(h('div', { class: 'notch' }));
     screen.append(h('span', { class: 'punch' }));
     tick(); setStatusTone('lock');
     battery();
+    $('.p-dim', screen).style.opacity = ((100 - store.get('pbright', 100)) / 100 * .8).toFixed(2);
     stage.onpointermove = ev => {
       if (reduced() || lite() || innerWidth <= 700) return;
       const rx = (ev.clientX / innerWidth - .5), ry = (ev.clientY / innerHeight - .5);
@@ -605,69 +1296,118 @@ const Phone = (() => {
       wall.style.transform = `translate(${-rx * 14}px, ${-ry * 14}px) scale(1.04)`;
     };
     stage.onpointerleave = () => { device.style.transform = ''; wall.style.transform = ''; };
+    gestures();
   }
 
+  /* ---------- lock screen ---------- */
   function buildLock() {
     const t = h('div', { class: 'p-lock-time' }), d = h('div', { class: 'p-lock-date' });
-    const el = h('div', { class: 'p-lock' }, t, d);
+    const el = h('div', { class: 'p-lock' }, h('div', { class: 'p-lock-top', html: UI.lock }), t, d,
+      h('div', { class: 'p-lock-notifs' }, NOTIFS.slice(0, 2).map(n => pNotif(n, true))));
     if (era.lock === 'slide') {
       const knob = h('div', { class: 'knob', html: '&#10140;' });
       const bar = h('div', { class: 'slide-unlock' }, knob, h('div', { class: 'lbl' }, 'slide to unlock'));
-      el.append(bar);
+      el.append(h('div', { class: 'p-lock-bottom' }, bar));
       knob.addEventListener('pointerdown', e => {
         knob.setPointerCapture(e.pointerId);
         const max = bar.clientWidth - knob.offsetWidth - 12, x0 = e.clientX;
-        const mv = ev => { knob.style.transform = `translateX(${Math.max(0, Math.min(max, ev.clientX - x0))}px)`; };
+        const mv = ev => { const dx = Math.max(0, Math.min(max, ev.clientX - x0)); knob.style.transform = `translateX(${dx}px)`; bar.style.setProperty('--fade', (1 - dx / max * 1.6).toFixed(2)); };
         const up = ev => {
           knob.removeEventListener('pointermove', mv); knob.removeEventListener('pointerup', up);
-          if (ev.clientX - x0 > max * .8) unlock(); else { knob.style.transition = 'transform .25s'; knob.style.transform = ''; setTimeout(() => { knob.style.transition = ''; }, 260); }
+          if (ev.clientX - x0 > max * .8) unlock(); else { knob.style.transition = 'transform .25s'; knob.style.transform = ''; bar.style.setProperty('--fade', 1); setTimeout(() => { knob.style.transition = ''; }, 260); }
         };
         knob.addEventListener('pointermove', mv); knob.addEventListener('pointerup', up);
       });
       knob.addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
       knob.tabIndex = 0;
+    } else if (era.lock === 'ring') {
+      const knob = h('button', { class: 'ring-knob', type: 'button', 'aria-label': 'Drag out of the circle to unlock', html: UI.lock });
+      const ring = h('div', { class: 'ring-unlock' }, h('span', { class: 'ring' }), h('span', { class: 'ring-target', html: UI.lock.replace('V8a3.5 3.5 0 0 1 7 0v2.5', 'V8a3.5 3.5 0 0 1 7 0') }), knob);
+      el.append(h('div', { class: 'p-lock-bottom' }, ring));
+      knob.addEventListener('pointerdown', e => {
+        knob.setPointerCapture(e.pointerId); ring.classList.add('drag');
+        const x0 = e.clientX, y0 = e.clientY, R = ring.clientWidth / 2;
+        const mv = ev => { const dx = ev.clientX - x0, dy = ev.clientY - y0, k = Math.min(1, R / Math.max(1, Math.hypot(dx, dy))); knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`; ring.classList.toggle('hot', Math.hypot(dx, dy) > R * .9); };
+        const up = ev => {
+          knob.removeEventListener('pointermove', mv); knob.removeEventListener('pointerup', up); ring.classList.remove('drag', 'hot');
+          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > R * .9) unlock(); else knob.style.transform = '';
+        };
+        knob.addEventListener('pointermove', mv); knob.addEventListener('pointerup', up);
+      });
+      knob.addEventListener('click', e => { if (e.detail === 0) unlock(); });
     } else {
-      el.append(h('button', { class: 'p-lock-hint', html: UI.up, onclick: unlock }, h('span', {}, era.os === 'i' ? 'Swipe up to open' : 'Swipe up to unlock')));
-      let y0 = null;
-      el.addEventListener('pointerdown', e => { y0 = e.clientY; el.style.transition = 'none'; });
-      el.addEventListener('pointermove', e => { if (y0 != null) el.style.transform = `translateY(${Math.min(0, e.clientY - y0)}px)`; });
-      const end = e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; el.style.transition = ''; el.style.transform = ''; if (dy < -90) unlock(); };
+      el.append(h('div', { class: 'p-lock-bottom' },
+        h('button', { class: 'p-lock-act la-left', type: 'button', 'aria-label': era.os === 'i' ? 'Torch' : 'Phone', html: era.os === 'i' ? UI.torch : GLYPH.phone, onclick: e => { e.stopPropagation(); if (era.os === 'i') { $('.p-torch', screen).classList.toggle('on'); e.currentTarget.classList.toggle('on'); } else openApp('phone'); } }),
+        h('button', { class: 'p-lock-hint', type: 'button', html: era.id === 'p2023' ? UI.finger : UI.up, onclick: unlock }, h('span', {}, era.os === 'i' ? (era.id === 'i2013' ? 'slide to unlock' : 'Swipe up to open') : 'Swipe up to unlock')),
+        h('button', { class: 'p-lock-act la-right', type: 'button', 'aria-label': 'Camera', html: UI.cam, onclick: e => { e.stopPropagation(); openApp('camera'); } })));
+      let y0 = null, x0 = null;
+      el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; x0 = e.clientX; el.style.transition = 'none'; });
+      el.addEventListener('pointermove', e => { if (y0 == null) return; if (era.id === 'i2013') el.style.transform = `translateX(${Math.max(0, e.clientX - x0)}px)`; else el.style.transform = `translateY(${Math.min(0, e.clientY - y0)}px)`; });
+      const end = e => { if (y0 == null) return; const dy = e.clientY - y0, dx = e.clientX - x0; y0 = null; el.style.transition = ''; el.style.transform = ''; if (dy < -90 || (era.id === 'i2013' && dx > 110)) unlock(); };
       el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     }
     el._t = t; el._d = d;
     return el;
   }
   function unlock() {
+    if (!locked) return;
     locked = false; lock.classList.add('gone'); setStatusTone('home');
     home.classList.remove('in'); void home.offsetWidth; home.classList.add('in');
-    islandPulse('🔓', 'Unlocked');
+    islandPulse(UI.lock, 'Unlocked');
   }
+  function relock() { closeAll(); locked = true; lock.classList.remove('gone'); lock.style.transform = ''; setStatusTone('lock'); }
 
+  /* ---------- home ---------- */
+  function appIcon(id, i) {
+    const b = h('button', { class: 'p-app-ic', type: 'button', 'data-app': id, style: { '--i': i, '--c': APPS[id].c }, 'aria-label': APPS[id].name },
+      h('span', { class: 'ic', html: `<i class="art">${ICON[id]}</i><i class="gl">${GLYPH[id] || ICON[id]}</i>` }), h('span', { class: 'lbl' }, APPS[id].name));
+    b.onclick = () => openApp(id, null, b);
+    return b;
+  }
   function buildHome() {
-    const w = h('div', { class: 'p-widget' }, h('div', { class: 'w-time' }), h('div', { class: 'w-date' }));
-    const search = h('button', { class: 'p-search', onclick: () => openApp('browser') }, era.os === 'i' ? 'Search' : 'Search the web');
-    const ic = (id, i) => {
-      const b = h('button', { class: 'p-app-ic', style: { '--i': i, '--c': APPS[id].c }, 'aria-label': APPS[id].name },
-        h('span', { class: 'ic', html: ICON[id] }), h('span', {}, APPS[id].name));
-      b.onclick = () => openApp(id, null, b);
-      return b;
-    };
-    const dockIds = ['browser', 'files', 'notepad', 'settings'];
-    const gridIds = APP_ORDER.filter(id => !dockIds.includes(id));
-    const el = h('div', { class: 'p-home' }, w, search, h('div', { class: 'p-grid' }, gridIds.map(ic)), h('div', { class: 'p-dock' }, dockIds.map((id, i) => ic(id, i + gridIds.length))));
+    const w = h('div', { class: 'p-widget' }, h('div', { class: 'w-analog', html: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="face"/><line class="hh" x1="50" y1="50" x2="50" y2="28"/><line class="mh" x1="50" y1="50" x2="50" y2="16"/><circle cx="50" cy="50" r="3"/></svg>' }), h('div', { class: 'w-time' }), h('div', { class: 'w-date' }));
+    const glance = h('button', { class: 'p-glance', type: 'button', onclick: () => openApp('calendar') }, h('b', { class: 'g-date' }), h('span', { class: 'g-wx', html: GLYPH.weather }, '21°'));
+    const wx = h('button', { class: 'p-wx', type: 'button', onclick: () => openApp('weather') }, h('span', { class: 'wx-city' }, 'Your city'), h('b', { class: 'wx-temp' }, '21°'), h('span', { class: 'wx-ic', html: GLYPH.weather }), h('span', { class: 'wx-desc' }, 'Sunny'), h('span', { class: 'wx-hl' }, 'H:24° L:15°'));
+    const calw = h('button', { class: 'p-calw', type: 'button', onclick: () => openApp('calendar') }, h('span', { class: 'cw-day' }), h('b', { class: 'cw-num' }), h('span', { class: 'cw-ev' }, 'No events today'));
+    const search = h('button', { class: 'p-search', type: 'button', onclick: () => openApp('browser'), html: `<span class="ps-g">${UI.search}</span><span class="ps-txt">${era.os === 'i' ? 'Search' : 'Search the web'}</span><span class="ps-mic">${UI.mic}</span>` });
+    const used = new Set([...pc.grid, ...pc.dock]);
+    const per = era.id === 'i2007' ? 16 : era.id === 'i2013' ? 20 : 24;
+    const rest = era.os === 'i' ? APP_ORDER.filter(id => !used.has(id)) : [];
+    const pages = [pc.grid, ...(rest.length ? [rest] : [])];
+    let n = 0;
+    const pagesEl = h('div', { class: 'p-pages' }, pages.map(list => h('div', { class: 'p-grid' }, list.slice(0, per).map(id => appIcon(id, n++)))));
+    const dots = h('div', { class: 'p-dots' }, pages.map((_, i) => h('i', { class: i ? '' : 'on' })));
+    pagesEl.addEventListener('scroll', () => { const i = Math.round(pagesEl.scrollLeft / Math.max(1, pagesEl.clientWidth)); $$('i', dots).forEach((d, j) => d.classList.toggle('on', i === j)); }, { passive: true });
+    const dock = h('div', { class: 'p-dock' }, pc.dock.map(id => id === '@drawer'
+      ? h('button', { class: 'p-app-ic p-drawer-btn', type: 'button', 'aria-label': 'All apps', onclick: () => toggleDrawer(true) }, h('span', { class: 'ic', html: UI.apps }), h('span', { class: 'lbl' }, 'Apps'))
+      : appIcon(id, n++)));
+    const el = h('div', { class: 'p-home' }, w, glance, h('div', { class: 'p-widgets' }, wx, calw), search, pagesEl, dots, dock);
     el._w = w;
     return el;
   }
+  function buildDrawer() {
+    const q = h('input', { class: 'dr-search', type: 'search', placeholder: 'Search apps', 'aria-label': 'Search apps' });
+    const grid = h('div', { class: 'dr-grid' });
+    const fill = () => grid.replaceChildren(...sortedApps().filter(id => APPS[id].name.toLowerCase().includes(q.value.toLowerCase())).map((id, i) => appIcon(id, i)));
+    q.oninput = fill; fill();
+    const el = h('div', { class: 'p-drawer', role: 'dialog', 'aria-label': 'All apps' }, h('div', { class: 'dr-tabs' }, h('b', {}, 'APPS'), h('span', {}, 'WIDGETS')), q, grid, h('button', { class: 'dr-close', type: 'button', 'aria-label': 'Close all apps', html: UI.apps, onclick: () => toggleDrawer(false) }));
+    let y0 = null;
+    el.addEventListener('pointerdown', e => { if (grid.scrollTop > 0 || e.target.closest('input')) return; y0 = e.clientY; });
+    el.addEventListener('pointerup', e => { if (y0 != null && e.clientY - y0 > 80) toggleDrawer(false); y0 = null; });
+    return el;
+  }
+  function toggleDrawer(on) { if (!drawer) return; drawer.classList.toggle('open', on); if (!on) $('.dr-search', drawer).value = ''; setStatusTone(on ? 'drawer' : 'home'); }
 
+  /* ---------- nav ---------- */
   function buildNav() {
     const n = h('div', { class: 'p-nav' });
     if (era.nav === 'three') {
       const icons = era.id === 'p2014' ? [UI.tri, UI.home, UI.sq] : [UI.back, UI.home, UI.recents];
-      n.append(h('button', { 'aria-label': 'Back', html: icons[0], onclick: back }), h('button', { 'aria-label': 'Home', html: icons[1], onclick: homeKey }), h('button', { 'aria-label': 'Recent apps', html: icons[2], onclick: toggleRecents }));
+      n.append(h('button', { type: 'button', 'aria-label': 'Back', html: icons[0], onclick: back }), h('button', { type: 'button', 'aria-label': 'Home', html: icons[1], onclick: homeKey }), h('button', { type: 'button', 'aria-label': 'Recent apps', html: icons[2], onclick: toggleRecents }));
     } else if (era.nav === 'hw') {
-      n.append(h('button', { 'aria-label': 'Back', html: UI.back, onclick: back }), h('button', { 'aria-label': 'Home', html: UI.home, onclick: homeKey }), h('button', { 'aria-label': 'Recent apps', html: UI.recents, onclick: toggleRecents }));
+      n.append(h('button', { type: 'button', 'aria-label': 'Back', html: UI.back, onclick: back }), h('button', { type: 'button', 'aria-label': 'Home', html: UI.home, onclick: homeKey }), h('button', { type: 'button', 'aria-label': 'Recent apps', html: UI.recents, onclick: toggleRecents }));
     } else if (era.nav === 'pill' || era.nav === 'indicator') {
-      const pill = h('button', { class: 'pill', 'aria-label': 'Home (hold for recent apps)' });
+      const pill = h('button', { class: 'pill', type: 'button', 'aria-label': 'Home (hold for recent apps)' });
       let t, held, y0;
       pill.addEventListener('pointerdown', e => { held = false; y0 = e.clientY; t = setTimeout(() => { held = true; toggleRecents(); }, 420); });
       pill.addEventListener('pointerup', e => { clearTimeout(t); if (held) return; if (y0 - e.clientY > 30 && appview) { toggleRecents(); return; } homeKey(); });
@@ -676,42 +1416,104 @@ const Phone = (() => {
     return n;
   }
 
+  /* ---------- shades ---------- */
+  function pNotif(n, onLock) {
+    const c = h('button', { class: 'p-notif', type: 'button', html: `<span class="pn-ic">${ICON[n.app]}</span>` },
+      h('span', { class: 'pn-body' }, h('span', { class: 'pn-head' }, h('small', { class: 'pn-app' }, APPS[n.app].name), h('small', { class: 'pn-when' }, 'now')), h('b', {}, n.title), h('span', { class: 'pn-text' }, n.text)));
+    c.onclick = () => { if (onLock && locked) unlock(); openApp(n.app); };
+    return c;
+  }
+  const TILES = [['wifi', 'Wi-Fi', true], ['bt', 'Bluetooth', true], ['torch', 'Flashlight', false], ['moon', 'Do Not Disturb', false], ['plane', 'Airplane mode', false], ['sun', 'Auto-rotate', true], ['saver', 'Battery Saver', false], ['loc', 'Location', true]];
+  function tileBtn([k, label, on], cls) {
+    const b = h('button', { class: cls + (on ? ' on' : ''), type: 'button', 'data-k': k, 'aria-pressed': on, html: `<span class="t-ic">${UI[k]}</span>` }, h('span', { class: 't-label' }, label), h('small', { class: 't-state' }, on ? 'On' : 'Off'));
+    b.onclick = () => {
+      const v = b.classList.toggle('on'); b.setAttribute('aria-pressed', v); $('.t-state', b).textContent = v ? 'On' : 'Off';
+      $$(`[data-k="${k}"]`, screen).forEach(o => { if (o !== b) { o.classList.toggle('on', v); } });
+      if (k === 'torch') $('.p-torch', screen).classList.toggle('on', v);
+      if (k === 'plane') { stage.classList.toggle('plane', v); islandPulse(UI.plane, v ? 'Airplane mode on' : 'Airplane mode off'); }
+      if (k === 'wifi') stage.classList.toggle('wifi-off', !v);
+    };
+    return b;
+  }
+  const brightInput = cls => h('input', { class: cls, type: 'range', min: 20, max: 100, value: store.get('pbright', 100), 'aria-label': 'Brightness', oninput: e => { store.set('pbright', +e.target.value); $('.p-dim', screen).style.opacity = ((100 - e.target.value) / 100 * .8).toFixed(2); } });
   function buildShade() {
-    const tiles = [['wifi', 'Wi-Fi', true], ['bt', 'Bluetooth', false], ['torch', 'Torch', false], ['moon', 'Do not disturb', false], ['plane', 'Flight mode', false], ['sun', 'Auto-rotate', true]];
-    const el = h('div', { class: 'p-shade', role: 'dialog', 'aria-label': era.os === 'i' ? 'Control centre' : 'Quick settings' },
-      h('h4', {}, era.os === 'i' ? 'Control centre' : 'Quick settings'),
-      h('div', { class: 'tiles' }, tiles.map(([k, label, on]) => {
-        const b = h('button', { class: 'tile' + (on ? ' on' : ''), html: UI[k] }, h('span', {}, label));
-        b.onclick = () => { b.classList.toggle('on'); if (k === 'torch') $('.p-torch', screen).classList.toggle('on', b.classList.contains('on')); if (k === 'plane') islandPulse('✈', b.classList.contains('on') ? 'Flight mode on' : 'Flight mode off'); };
-        return b;
-      })),
-      h('label', { class: 'bright', html: UI.sun }, h('input', { type: 'range', min: 20, max: 100, value: 100, 'aria-label': 'Brightness', oninput: e => { $('.p-dim', screen).style.opacity = (100 - e.target.value) / 100 * .8; } })),
-      h('div', { class: 'notif' }, h('b', {}, 'DeskEra'), 'Welcome! Pull down from the top any time to open this panel.'),
-      h('div', { class: 'notif' }, h('b', {}, 'Tip'), era.nav === 'indicator' || era.nav === 'pill' ? 'Tap the bar at the bottom to go home. Hold it to see recent apps.' : 'Use the buttons at the bottom to go back, home or see recent apps.'),
+    const el = h('div', { class: 'p-shade', role: 'dialog', 'aria-label': 'Notifications and quick settings' },
+      h('div', { class: 'qs-head' }, h('b', { class: 'qs-time' }), h('span', { class: 'qs-date' }), h('button', { class: 'qs-gear', type: 'button', 'aria-label': 'Settings', html: UI.gear, onclick: () => openApp('settings') })),
+      h('div', { class: 'qs-tiles' }, TILES.map(t => tileBtn(t, 'qtile'))),
+      h('label', { class: 'qs-bright', html: `<span class="t-ic">${UI.sun}</span>` }, brightInput('qs-range')),
+      h('div', { class: 'p-notifs' }, h('div', { class: 'pn-title' }, 'Notifications'), NOTIFS.map(n => pNotif(n)), h('button', { class: 'pn-clear', type: 'button', onclick: e => { $$('.p-notif', el).forEach(n => n.remove()); e.currentTarget.textContent = 'No notifications'; } }, 'Clear all')),
       h('div', { class: 'shade-handle' }));
-    let y0 = null;
-    el.addEventListener('pointerdown', e => { if (e.target.closest('button, input')) return; y0 = e.clientY; });
-    el.addEventListener('pointerup', e => { if (y0 != null && y0 - e.clientY > 40) toggleShade(false); y0 = null; });
+    swipeClose(el, () => toggleShade(false));
     return el;
   }
+  function buildNC() {
+    const el = h('div', { class: 'p-nc', role: 'dialog', 'aria-label': 'Notification Centre' },
+      h('div', { class: 'nc-time' }), h('div', { class: 'nc-date' }),
+      h('div', { class: 'p-notifs' }, h('div', { class: 'pn-title' }, 'Notification Centre'), NOTIFS.map(n => pNotif(n))),
+      h('div', { class: 'shade-handle' }));
+    swipeClose(el, () => toggleShade(false));
+    return el;
+  }
+  function buildCC() {
+    const conn = h('div', { class: 'cc-mod cc-conn' }, tileBtn(['plane', 'Airplane Mode', false], 'cc-round'), tileBtn(['cell', 'Mobile Data', true], 'cc-round'), tileBtn(['wifi', 'Wi-Fi', true], 'cc-round'), tileBtn(['bt', 'Bluetooth', true], 'cc-round'));
+    let playing = false;
+    const playBtn = h('button', { type: 'button', class: 'cc-play', 'aria-label': 'Play', html: UI.play });
+    playBtn.onclick = () => { playing = !playing; playBtn.innerHTML = playing ? UI.pause : UI.play; $('.cc-song', el).textContent = playing ? 'ErrorOS Radio' : 'Not Playing'; };
+    const media = h('div', { class: 'cc-mod cc-media' }, h('span', { class: 'cc-song' }, 'Not Playing'), h('span', { class: 'cc-ctrls' }, h('button', { type: 'button', 'aria-label': 'Previous', html: UI.prev }), playBtn, h('button', { type: 'button', 'aria-label': 'Next', html: UI.next })));
+    const vSlider = (cls, icon, label, inp) => h('label', { class: 'cc-mod cc-slider ' + cls, html: `<span class="t-ic">${icon}</span>` }, inp || h('input', { type: 'range', min: 0, max: 100, value: 60, 'aria-label': label }));
+    const el = h('div', { class: 'p-cc', role: 'dialog', 'aria-label': 'Control Centre' },
+      h('div', { class: 'cc-grid' },
+        conn, media,
+        h('div', { class: 'cc-mod cc-small cc-rot' }, tileBtn(['rotlock', 'Orientation Lock', false], 'cc-sq')),
+        h('div', { class: 'cc-mod cc-small cc-mirror' }, tileBtn(['share', 'Screen Mirroring', false], 'cc-sq')),
+        h('div', { class: 'cc-mod cc-focus' }, tileBtn(['moon', 'Focus', false], 'cc-wide')),
+        vSlider('cc-bright', UI.sun, 'Brightness', brightInput('')),
+        vSlider('cc-vol', UI.vol, 'Volume'),
+        h('div', { class: 'cc-mod cc-small' }, tileBtn(['torch', 'Torch', false], 'cc-sq')),
+        h('div', { class: 'cc-mod cc-small' }, h('button', { class: 'cc-sq', type: 'button', 'aria-label': 'Timer', html: `<span class="t-ic">${UI.timer}</span>`, onclick: () => openApp('clock') })),
+        h('div', { class: 'cc-mod cc-small' }, h('button', { class: 'cc-sq', type: 'button', 'aria-label': 'Calculator', html: `<span class="t-ic">${UI.calc}</span>`, onclick: () => openApp('calc') })),
+        h('div', { class: 'cc-mod cc-small' }, h('button', { class: 'cc-sq', type: 'button', 'aria-label': 'Camera', html: `<span class="t-ic">${UI.cam}</span>`, onclick: () => openApp('camera') }))),
+      h('div', { class: 'shade-handle' }));
+    swipeClose(el, () => toggleCC(false), true);
+    return el;
+  }
+  function swipeClose(el, fn, either) {
+    let y0 = null;
+    el.addEventListener('pointerdown', e => { if (e.target.closest('button, input')) return; y0 = e.clientY; });
+    el.addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; if (dy < -40 || (either && dy > 40)) fn(); else if (Math.abs(dy) < 6 && e.target === el) fn(); });
+  }
   function toggleShade(show) {
+    if (era.id === 'i2007') return;
     const on = show ?? !shade.classList.contains('open');
+    if (on) toggleCC(false);
     shade.classList.toggle('open', on);
     wall.classList.toggle('blur', on && era.os === 'i');
+    stage.classList.toggle('shade-open', on);
+    if (on) tick();
+  }
+  function toggleCC(show) {
+    if (!cc) return toggleShade(show);
+    const on = show ?? !cc.classList.contains('open');
+    if (on) { shade.classList.remove('open'); }
+    cc.classList.toggle('open', on);
+    wall.classList.toggle('blur', on);
+    stage.classList.toggle('cc-open', on);
   }
 
+  /* ---------- apps ---------- */
   function openApp(id, arg, fromEl) {
     if (locked) unlock();
     if (recentsEl) closeRecents();
-    toggleShade(false);
+    toggleShade(false); toggleCC(false); toggleDrawer(false);
     if (appview) appview.remove();
     const app = APPS[id];
-    const title = h('span', {}, app.name);
+    noteRecent(id);
+    const title = h('span', { class: 'ab-title' }, app.name);
     const body = h('div', { class: 'p-appbody' });
-    const backBtn = h('button', { 'aria-label': 'Back', html: UI.back, onclick: back });
-    const bar = h('header', { class: 'p-appbar' }, backBtn, title);
-    if (era.os === 'i') { backBtn.innerHTML = '‹'; backBtn.classList.add('ios-back'); }
-    appview = h('section', { class: 'p-appview', role: 'dialog', 'aria-label': app.name, style: { '--bar': appBar(id) } }, bar, body);
+    const backBtn = h('button', { class: 'ab-back', type: 'button', 'aria-label': 'Back', html: UI.back, onclick: back });
+    const bar = h('header', { class: 'p-appbar' }, backBtn, h('span', { class: 'ab-ic', html: ICON[id] }), title, h('button', { class: 'ab-more', type: 'button', 'aria-label': 'More options', html: UI.dots, onclick: e => { const r = e.currentTarget.getBoundingClientRect(); Menu.open([{ label: 'Settings', act: () => openApp('settings') }, { label: 'Help', act: () => openApp('about') }, { label: 'Close app', act: back }], r.left - 140, r.bottom, { cls: 'phone-menu' }); } }));
+    if (era.os === 'i') { backBtn.innerHTML = '<span class="chev">‹</span><span class="ab-back-txt">Home</span>'; backBtn.classList.add('ios-back'); }
+    appview = h('section', { class: 'p-appview', role: 'dialog', 'data-app': id, 'aria-label': app.name, style: { '--bar': appBar(id), '--c': app.c } }, bar, body);
     appview._id = id;
     if (fromEl && !reduced()) {
       const r = fromEl.getBoundingClientRect(), s = screen.getBoundingClientRect();
@@ -723,7 +1525,8 @@ const Phone = (() => {
     open = [id, ...open.filter(x => x !== id)].slice(0, 8);
     setStatusTone('app');
     islandPulse(ICON[id], app.name, true);
-    app.render(body, { arg, setTitle: t => { title.textContent = t.replace(/ - \w+$/, ''); }, close: back, open: (i, a) => openApp(i, a), toast });
+    app.render(body, { arg, setTitle: t => { title.textContent = t.replace(/ - \w+$/, ''); }, close: back, open: (i, a) => openApp(i, a), toast, phone: true });
+    document.dispatchEvent(new CustomEvent('deskera:phone-app', { detail: { app: id, el: appview, body, era } }));
     setTimeout(() => appview && appview.classList.remove('opening'), 450);
   }
   function appBar(id) {
@@ -736,23 +1539,28 @@ const Phone = (() => {
     if (reduced()) v.remove(); else { v.classList.add('closing'); setTimeout(() => v.remove(), 300); }
     setStatusTone('home');
   }
+  function closeAll() { toggleShade(false); toggleCC(false); toggleDrawer(false); if (recentsEl) closeRecents(); closeApp(); }
   function back() {
     if (shade.classList.contains('open')) return toggleShade(false);
+    if (cc && cc.classList.contains('open')) return toggleCC(false);
+    if (drawer && drawer.classList.contains('open')) return toggleDrawer(false);
     if (recentsEl) return closeRecents();
     if (appview) return closeApp();
   }
   function homeKey() {
     if (locked) { unlock(); return; }
-    toggleShade(false); if (recentsEl) closeRecents(); closeApp();
+    const wasHome = !appview && !recentsEl && !(drawer && drawer.classList.contains('open'));
+    closeAll();
+    if (wasHome) { const p = $('.p-pages', home); if (p) p.scrollTo({ left: 0, behavior: reduced() ? 'auto' : 'smooth' }); }
   }
   function toggleRecents() { recentsEl ? closeRecents() : showRecents(); }
   function showRecents() {
     if (locked) return;
-    toggleShade(false);
+    toggleShade(false); toggleCC(false);
     recentsEl = h('div', { class: 'p-recents', onclick: e => { if (e.target === recentsEl) closeRecents(); } });
     if (!open.length) recentsEl.append(h('p', { class: 'empty' }, 'No recent apps'));
-    open.forEach(id => {
-      const card = h('button', { class: 'rcard', style: { '--bar': appBar(id) === 'transparent' ? '#444' : appBar(id) } },
+    open.forEach((id, i) => {
+      const card = h('button', { class: 'rcard', type: 'button', style: { '--bar': appBar(id) === 'transparent' ? '#444' : appBar(id), '--i': i, '--c': APPS[id].c } },
         h('header', { html: ICON[id] }, h('span', {}, APPS[id].name)), h('div', { class: 'snap', html: ICON[id] }));
       let y0 = null;
       card.addEventListener('pointerdown', e => { y0 = e.clientY; });
@@ -765,24 +1573,25 @@ const Phone = (() => {
       });
       recentsEl.append(card);
     });
-    if (open.length) recentsEl.append(h('p', { class: 'empty', style: { position: 'absolute', bottom: '56px', left: 0 } }, 'Swipe a card up to close it'));
+    if (open.length) recentsEl.append(h('button', { class: 'rc-clear', type: 'button', onclick: () => { open = []; closeApp(); closeRecents(); } }, 'Clear all'));
     screen.insertBefore(recentsEl, status);
+    stage.classList.add('recents-open');
   }
-  function closeRecents() { if (recentsEl) { recentsEl.remove(); recentsEl = null; } }
+  function closeRecents() { if (recentsEl) { recentsEl.remove(); recentsEl = null; stage.classList.remove('recents-open'); } }
 
   function islandPulse(icon, text) {
     if (!island) return;
     $('.isl-ic', island).innerHTML = icon.startsWith('<svg') ? icon : `<b>${icon}</b>`;
     $('.isl-txt', island).textContent = text;
     island.classList.remove('wide'); void island.offsetWidth; island.classList.add('wide');
-    clearTimeout(island._t); island._t = setTimeout(() => island.classList.remove('wide'), 1800);
+    const isl = island; clearTimeout(isl._t); isl._t = setTimeout(() => isl.classList.remove('wide'), 1800);
   }
   function setStatusTone(where) {
-    const dark = where === 'app' ? (era.light || era.id === 'p2014' ? era.light : false) : era.light;
-    status.classList.toggle('light', !dark && era.id === 'p2023' ? true : false);
+    status.classList.toggle('light', era.id === 'p2023' && where !== 'app' && where !== 'drawer');
     stage.classList.toggle('on-app', where === 'app');
     stage.classList.toggle('on-home', where === 'home');
     stage.classList.toggle('on-lock', where === 'lock');
+    stage.classList.toggle('on-drawer', where === 'drawer');
   }
   function toast(msg) {
     const t = h('div', { class: 'toast', role: 'status' }, msg);
@@ -791,32 +1600,52 @@ const Phone = (() => {
   function tick() {
     if (!screen || !screen.isConnected) return;
     const d = new Date(), hh = pad(d.getHours()), mm = pad(d.getMinutes());
+    const h12 = d.getHours() % 12 || 12;
     const dateTxt = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-    $('.p-time', status).textContent = `${hh}:${mm}`;
-    lock._t.innerHTML = `<span class="hh">${hh}</span>${era.id === 'p2023' ? '' : ':'}<span class="mm">${mm}</span>`;
+    const t12 = era.os === 'i' || era.id === 'p2009';
+    $('.p-time', status).textContent = era.os === 'i' && era.id === 'i2007' ? `${h12}:${mm} ${d.getHours() < 12 ? 'AM' : 'PM'}` : t12 ? `${h12}:${mm}` : `${hh}:${mm}`;
+    lock._t.innerHTML = `<span class="hh">${t12 ? h12 : hh}</span><span class="colon">:</span><span class="mm">${mm}</span>`;
     lock._d.textContent = dateTxt;
-    $('.w-time', home._w).innerHTML = `${hh}:<span class="mm">${mm}</span>`;
+    $('.w-time', home._w).innerHTML = `<span class="hh">${hh}</span><span class="colon">:</span><span class="mm">${mm}</span>`;
     $('.w-date', home._w).textContent = dateTxt;
+    const an = $('.w-analog svg', home); if (an) { const m = d.getMinutes(), hr = d.getHours() % 12 + m / 60; $('.hh', an).setAttribute('transform', `rotate(${hr * 30} 50 50)`); $('.mh', an).setAttribute('transform', `rotate(${m * 6} 50 50)`); }
+    const g = $('.g-date', home); if (g) g.textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    const cd = $('.cw-day', home); if (cd) { cd.textContent = d.toLocaleDateString(undefined, { weekday: 'long' }).toUpperCase(); $('.cw-num', home).textContent = d.getDate(); }
+    if (nc) { $('.nc-time', nc).textContent = `${t12 ? h12 : hh}:${mm}`; $('.nc-date', nc).textContent = dateTxt; }
+    if (shade && $('.qs-time', shade)) { $('.qs-time', shade).textContent = `${hh}:${mm}`; $('.qs-date', shade).textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
   }
   setInterval(tick, 1000);
   function battery() {
-    const set = l => $('.batt', status).style.setProperty('--lvl', Math.round(l * 100) + '%');
+    const set = l => { $('.batt', status).style.setProperty('--lvl', Math.round(l * 100) + '%'); $('.batt-pct', status).textContent = Math.round(l * 100) + '%'; };
     set(.86);
     if (navigator.getBattery) navigator.getBattery().then(b => { set(b.level); b.onlevelchange = () => set(b.level); }).catch(() => {});
   }
 
-  /* pull down from the status bar to open the shade */
-  stage.addEventListener('pointerdown', e => {
-    if (!e.target.closest('.p-status')) return;
-    const y0 = e.clientY;
-    const up = ev => { stage.removeEventListener('pointerup', up); if (ev.clientY - y0 > 30 || Math.abs(ev.clientY - y0) < 6) toggleShade(true); };
-    stage.addEventListener('pointerup', up);
-  });
+  /* ---------- gestures: pull the shades, swipe up for the drawer ---------- */
+  function gestures() {
+    screen.addEventListener('pointerdown', e => {
+      const s = screen.getBoundingClientRect(), y = e.clientY - s.top, x = e.clientX - s.left;
+      const fromTop = y < 44 && !e.target.closest('.p-shade, .p-nc, .p-cc');
+      const fromBottom = y > s.height - 36 && era.id === 'i2013' && !appview;
+      const onHome = !locked && !appview && !e.target.closest('.p-drawer, .p-shade, .p-nc, .p-cc, .p-recents, button, input') && era.id === 'p2023';
+      if (!fromTop && !fromBottom && !onHome) return;
+      const y0 = e.clientY;
+      const up = ev => {
+        screen.removeEventListener('pointerup', up);
+        const dy = ev.clientY - y0;
+        if (fromTop && (dy > 30 || Math.abs(dy) < 6)) {
+          if (era.os === 'i' && era.id !== 'i2013' && x > s.width * .62) toggleCC(true); else toggleShade(true);
+        } else if (fromBottom && dy < -30) toggleCC(true);
+        else if (onHome && dy < -60) toggleDrawer(true);
+      };
+      screen.addEventListener('pointerup', up);
+    });
+  }
   document.addEventListener('keydown', e => {
     if (stage.hidden) return;
     if (e.key === 'Escape') back();
   });
-  return { build, open: openApp, toast };
+  return { build, open: openApp, toast, toggleShade, toggleCC, toggleDrawer, toggleRecents, unlock, relock, home: homeKey, back };
 })();
 
 /* =====================================================================
@@ -838,27 +1667,46 @@ function splitTitle() {
   t.setAttribute('aria-label', t.dataset.text);
   t.replaceChildren(...[...t.dataset.text].map((ch, i) => h('span', { style: { '--i': i }, 'aria-hidden': 'true' }, ch)));
 }
+const eraFiles = {};
+function loadEra(id) {
+  if (eraFiles[id]) return eraFiles[id];
+  return (eraFiles[id] = new Promise(res => {
+    let n = 2; const done = () => { if (--n === 0) res(); };
+    const l = h('link', { rel: 'stylesheet', href: `eras/${id}.css` }); l.onload = l.onerror = done; document.head.append(l);
+    const s = h('script', { src: `eras/${id}.js` }); s.onload = s.onerror = done; document.body.append(s);
+    setTimeout(res, 3000);
+  }));
+}
+function runHook(e, kind) {
+  const hk = (window.DeskEraHooks || {})[e.id];
+  if (hk && typeof hk[kind] === 'function') { try { hk[kind](API, e); } catch (err) { console.warn('Era hook failed', e.id, err); } }
+}
+let startTok = 0;
 function start(id) {
-  const e = eraById(id);
+  const e = eraById(id), tok = ++startTok;
   store.set('era', e.id);
-  Desk.closeAll();
-  $('#picker').hidden = true;
-  document.body.className = (e.kind === 'desk' ? 'era-' + e.id + (e.mac ? ' mac' : '') : 'mode-phone era-2021') + (store.get('noMotion', false) ? ' no-motion' : '');
+  Desk.closeAll(); Desk.closeFlyouts(); Menu.closeAll();
+  $('#picker').hidden = true; $('#shutdown').hidden = true;
+  document.body.className = (e.kind === 'desk' ? 'era-' + e.id + (e.mac ? ' mac' : '') : 'mode-phone phone-' + e.id + (e.os === 'i' ? ' phone-ios' : ' phone-droid')) + (store.get('noMotion', false) ? ' no-motion' : '');
+  document.documentElement.dataset.era = e.id;
   const boot = $('#boot');
   const go = () => {
-    boot.hidden = true;
+    if (tok !== startTok) return;
+    boot.hidden = true; boot.classList.remove('on');
     if (e.kind === 'desk') {
       $('#phonestage').hidden = true; $('#desktop').hidden = false;
-      $('#tray-era').textContent = `${e.name} · ${e.year}`; $('#mb-era').textContent = `${e.name} · ${e.year}`;
-      Desk.build();
+      Desk.build(e); runHook(e, 'desk');
     } else {
       $('#desktop').hidden = true; $('#phonestage').hidden = false;
-      Phone.build(e);
+      Phone.build(e); runHook(e, 'phone');
     }
   };
-  if (reduced()) return go();
-  boot.hidden = false; $('.boot-text', boot).textContent = `Starting ${e.name} · ${e.year}`;
-  setTimeout(go, e.kind === 'desk' ? 1100 : 700);
+  const ready = loadEra(e.id);
+  if (reduced()) { ready.then(go); return; }
+  $('#desktop').hidden = true; $('#phonestage').hidden = true;
+  boot.hidden = false; boot.classList.add('on'); $('.boot-text', boot).textContent = `Starting ${e.name} · ${e.year}`;
+  runHook(e, 'boot');
+  Promise.all([ready, new Promise(r => setTimeout(r, e.kind === 'desk' ? 1400 : 900))]).then(go);
 }
 function toast(msg) {
   if (!$('#phonestage').hidden) return Phone.toast(msg);
@@ -889,6 +1737,11 @@ function toast(msg) {
     raf = parts.length ? requestAnimationFrame(frame) : 0;
   }
 })();
+
+/* ---------- the toolkit era files and apps.js can use ---------- */
+const API = { h, $, $$, svg, ICON, GLYPH, UI, APPS, APP_ORDER, ERAS, DESK_CFG, PHONE_CFG, NOTIFS, store, FS, pad, reduced, lite, Desk, Phone, Menu, sortedApps,
+  toast: m => toast(m), start: id => start(id), showPicker: () => showPicker(), get era() { return eraById(store.get('era', '2021')); } };
+window.ErrorOS = window.DeskEra = API;
 
 /* ---------- start ---------- */
 $('#era-grid').replaceChildren(...ERAS.filter(e => e.kind === 'desk').map(card));

@@ -1,0 +1,434 @@
+/* ErrorOS era m1988 ("Mono 1988"): the 1-bit black-and-white desktop of 1988.
+   Black and white only, 50% dither grey, crisp pixel edges, no blur, no antialiased art.
+   All artwork is original (eras/m1988-*.svg and the pixel icons drawn in eras/m1988.js). */
+
+body.era-m1988 {
+  --m88-sys: Chicago, "ChicagoFLF", "Chikarego", Charcoal, Geneva, "Arial Black", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+  --m88-app: Geneva, "Geneva CY", Verdana, "DejaVu Sans", "Liberation Sans", sans-serif;
+  /* a 2 x 2 bitmap tile: an exact checkerboard with no seams at any pixel ratio */
+  --m88-grey: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23fff'/%3E%3Crect width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3C/svg%3E") 0 0 / 2px 2px repeat #fff;
+  --m88-stripes: repeating-linear-gradient(#000 0 1px, #fff 1px 2px) 1px 3px / calc(100% - 2px) 11px no-repeat;
+  --font: var(--m88-sys); --text: #000; --accent: #000;
+  --win-bg: #fff; --win-border: 1px solid #000; --win-radius: 0; --win-shadow: 1px 1px 0 #000;
+  --title-bg: #fff; --title-text: #000; --title-h: 19px; --title-inactive: #fff;
+  --task-h: 0px; --btn-bg: #fff; --btn-border: 1px solid #000; --btn-radius: 6px; --menu-bg: #fff; --menu-radius: 0; --icon-text: #000;
+  font: bold 12px/16px var(--m88-sys);
+  -webkit-font-smoothing: none; -moz-osx-font-smoothing: unset; font-smooth: never;
+  background: #000;
+}
+body.era-m1988 ::selection { background: #000; color: #fff; }
+body.era-m1988 :focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+body.era-m1988 #sparks { display: none; }
+body.era-m1988 svg, body.era-m1988 .m88-ic { shape-rendering: crispEdges; }
+
+/* ---------- desktop: the 50% grey dither ---------- */
+body.era-m1988 .wallpaper { background: var(--m88-grey); image-rendering: pixelated; }
+body.era-m1988 .wallpaper::after, body.era-m1988 .wallpaper::before, body.era-m1988 .wp-art, body.era-m1988 .blob { display: none !important; }
+body.era-m1988 .windows { inset: 20px 0 0 0; }
+/* the screen's own rounded black corners */
+body.era-m1988 .desktop::before { content: ""; position: fixed; inset: 0; z-index: 2990; pointer-events: none;
+  background: url(m1988-c-tl.svg) left top / 6px 6px no-repeat, url(m1988-c-tr.svg) right top / 6px 6px no-repeat, url(m1988-c-bl.svg) left bottom / 6px 6px no-repeat, url(m1988-c-br.svg) right bottom / 6px 6px no-repeat; }
+body.era-m1988 .taskbar, body.era-m1988 .snap-preview, body.era-m1988 .snap-flyout, body.era-m1988 .taskview { display: none !important; }
+
+/* ---------- menu bar: 20px, white, 1px black line ---------- */
+body.era-m1988 .menubar { height: 20px; padding: 0 0 0 10px; gap: 0; background: #fff; color: #000; border-bottom: 1px solid #000; font: bold 12px/19px var(--m88-sys); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 920; }
+body.era-m1988 .menubar::before, body.era-m1988 .menubar::after { display: none; }
+body.era-m1988 .mb-menus { display: flex; gap: 0; }
+body.era-m1988 .mb-item { height: 19px; padding: 0 9px; margin: 0; border: 0; border-radius: 0; background: #fff; color: #000; font: inherit; line-height: 19px; white-space: nowrap; }
+body.era-m1988 .mb-item:hover { background: #fff; }
+body.era-m1988 .mb-item:focus-visible, body.era-m1988 .menu-item:focus-visible, body.era-m1988 .wbtn:focus-visible { outline: none; }
+body.era-m1988 .mb-item.menu-open { background: #000; color: #fff; }
+body.era-m1988 .mb-appname, body.era-m1988 .mb-right { display: none !important; }
+/* the logo: the ErrorOS mark as a tiny solid pixel icon (never an apple) */
+body.era-m1988 .mb-logo { width: 32px; height: 19px; padding: 0; position: relative; display: grid; place-items: center; }
+body.era-m1988 .mb-logo::before, body.era-m1988 .mb-logo::after { content: none; display: none; }
+body.era-m1988 .mb-logo .logo-mark { display: block; width: 14px; height: 16px; background: url(m1988-mark.svg) 0 0 / 14px 16px no-repeat; image-rendering: pixelated; }
+body.era-m1988 .mb-logo.menu-open .logo-mark { filter: invert(1); }
+
+/* ---------- pull-down menus: white, 1px black frame, 1px shadow, inverted highlight ---------- */
+body.era-m1988 .menu-list { min-width: 0; padding: 0; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; box-shadow: 1px 1px 0 #000; font: bold 12px/16px var(--m88-sys); animation: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.era-m1988 .menu-list.mac-menu, body.era-m1988 .menu-list.m88-menu { min-width: 120px; }
+body.era-m1988 .menu-item { min-height: 16px; height: 16px; padding: 0 12px 0 0; gap: 0; border-radius: 0; background: #fff; color: #000; font: inherit; line-height: 16px; }
+body.era-m1988 .menu-item:hover:not(:disabled), body.era-m1988 .menu-item.open, body.era-m1988 .menu-item.m88-hot { background: #000; color: #fff; }
+body.era-m1988 .menu-item:disabled { opacity: 1; }
+body.era-m1988 .menu-item:disabled .mi-label, body.era-m1988 .menu-item:disabled .mi-key {
+  color: transparent; background: var(--m88-grey); -webkit-background-clip: text; background-clip: text;
+}
+body.era-m1988 .mi-ic { width: 14px; height: 16px; display: grid; place-items: center; }
+body.era-m1988 .mi-ic svg { display: none; }
+body.era-m1988 .menu-item.checked .mi-ic::before { content: "\2713"; font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .mi-label { padding-right: 6px; }
+body.era-m1988 .mi-key { opacity: 1; margin-left: 18px; font: inherit; }
+body.era-m1988 .mi-arrow svg { stroke: currentColor; }
+body.era-m1988 .menu-sep { height: 16px; margin: 0; background: repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px) 0 7px / 100% 1px no-repeat; }
+
+/* ---------- desktop icons: Hard Disk top right, Trash bottom right ---------- */
+body.era-m1988 .icons { position: absolute; inset: 20px 0 0 0; display: block; direction: ltr; pointer-events: none; }
+body.era-m1988 .d-icon { position: absolute; right: 12px; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none !important; color: #000; text-shadow: none; pointer-events: auto; font: 10px/12px var(--m88-app); }
+body.era-m1988 .d-icon[data-app="computer"] { top: 14px; }
+body.era-m1988 .d-icon[data-app="trash"] { top: auto; bottom: 10px; }
+body.era-m1988 .d-icon .di-ic { display: block; width: 32px; height: 32px; padding: 0; background: none; }
+body.era-m1988 .d-icon .di-ic svg { width: 32px; height: 32px; filter: none; transform: none; }
+body.era-m1988 .d-icon .di-label { display: block; padding: 0 2px; background: #fff; color: #000; font: 10px/12px var(--m88-app); white-space: nowrap; }
+body.era-m1988 .d-icon:hover { background: none; border: 0; }
+body.era-m1988 .d-icon.selected .pk, body.era-m1988 .file.sel .pk { fill: #fff; }
+body.era-m1988 .d-icon.selected .pw, body.era-m1988 .file.sel .pw { fill: #000; }
+body.era-m1988 .d-icon.selected .di-label, body.era-m1988 .file.sel > span:not(.m88-col) { background: #000; color: #fff; }
+body.era-m1988 .d-icon:focus-visible { outline: 0; }
+
+/* ---------- windows: 1px frame, 1px shadow, pinstriped title bar ---------- */
+body.era-m1988 .window { border: 1px solid #000; border-radius: 0; background: #fff; color: #000; box-shadow: 1px 1px 0 #000; animation: none !important; filter: none !important; overflow: visible; font: 12px/16px var(--m88-app); }
+body.era-m1988 .window.closing { visibility: hidden; }
+body.era-m1988 .window.geo { transition: none; }
+body.era-m1988 .window.maximized { left: 2px !important; top: 2px !important; width: calc(100% - 5px) !important; height: calc(100% - 5px) !important; border-width: 1px; }
+body.era-m1988 .titlebar { position: relative; height: 19px; flex: none; padding: 0 30px; gap: 0; border-bottom: 1px solid #000; background: #fff; color: #000; justify-content: center; cursor: default; }
+body.era-m1988 .window.active .titlebar { background: var(--m88-stripes), #fff; }
+body.era-m1988 .titlebar > svg { display: none; }
+body.era-m1988 .titlebar .title { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 18px; padding: 0 6px; background: #fff; color: #000; font: bold 12px/18px var(--m88-sys); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.era-m1988 .wbtns { position: static; display: contents; }
+body.era-m1988 .wbtn { position: absolute; top: 3px; width: 11px !important; height: 11px !important; padding: 0; margin: 0; border: 1px solid #000 !important; border-radius: 0; background: #fff !important; color: #000; box-shadow: 0 0 0 1px #fff; font-size: 0; display: block; }
+body.era-m1988 .wbtn i, body.era-m1988 .wbtn i::before, body.era-m1988 .wbtn i::after { display: none !important; }
+body.era-m1988 .wbtn.close { left: 7px; }
+body.era-m1988 .wbtn.close:active { background: #fff url(m1988-burst.svg) 0 0 / 9px 9px no-repeat !important; }
+body.era-m1988 .wbtn[data-act="max"] { display: block; right: 7px; background: #fff url(m1988-zoom.svg) 0 0 / 9px 9px no-repeat !important; }
+body.era-m1988 .wbtn[data-act="max"]:active { background: #fff url(m1988-burst.svg) 0 0 / 9px 9px no-repeat !important; }
+body.era-m1988 .wbtn[data-act="min"] { display: none !important; }
+body.era-m1988 .wbtn:hover, body.era-m1988 .wbtn.close:hover { color: #000; }
+body.era-m1988 .window:not(.active) .wbtn { display: none !important; }
+body.era-m1988 .window.m88-da .wbtn[data-act="max"], body.era-m1988 .window.m88-da .resize { display: none !important; }
+body.era-m1988 .window.m88-da .titlebar { padding: 0 22px; }
+body.era-m1988 .window.m88-da, body.era-m1988 .window.m88-doc, body.era-m1988 .window.m88-finder { min-width: 0; min-height: 0; }
+body.era-m1988 .window .body { background: #fff; color: #000; }
+body.era-m1988 .window.m88-app .body { filter: grayscale(1) contrast(1.15); }
+body.era-m1988 .w-menu, body.era-m1988 .w-status { display: none !important; }
+body.era-m1988 .toolbar { background: #fff; border-bottom: 1px solid #000; padding: 4px 6px; }
+
+/* the dotted frame that follows the pointer while a window is dragged, and the zoom rectangles */
+.m88-ghost { position: fixed; z-index: 2500; pointer-events: none; border: 1px dotted #000; }
+.m88-zoom { position: fixed; inset: 0; z-index: 2600; pointer-events: none; }
+.m88-zoom i { position: absolute; display: none; border: 1px dotted #000; }
+.m88-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* an icon whose window is open is drawn in grey, as the 1988 desk did */
+body.era-m1988 .m88-opened .pw { fill: url(#m88-grey); }
+body.era-m1988 .m88-opened.selected .pw, body.era-m1988 .file.sel.m88-opened .pw { fill: url(#m88-grey); }
+body.era-m1988 .m88-opened.selected .pk, body.era-m1988 .file.sel.m88-opened .pk { fill: #000; }
+body:not(.era-m1988) .m88-ghost, body:not(.era-m1988) .m88-zoom { display: none; }
+
+/* ---------- scroll bars, grow box (Finder windows and documents) ---------- */
+body.era-m1988 .window.m88-sbars .body { margin: 0 16px 16px 0; }
+body.era-m1988 .m88-sb { position: absolute; z-index: 2; display: flex; background: #fff; }
+body.era-m1988 .m88-v { right: 0; top: var(--m88-sbt, 19px); bottom: 16px; width: 16px; flex-direction: column; border-left: 1px solid #000; }
+body.era-m1988 .m88-h { left: 0; bottom: 0; right: 16px; height: 16px; flex-direction: row; border-top: 1px solid #000; }
+body.era-m1988 .window.m88-finder { --m88-sbt: 40px; }
+body.era-m1988 .window.m88-finder[data-view="name"], body.era-m1988 .window.m88-finder[data-view="date"],
+body.era-m1988 .window.m88-finder[data-view="size"], body.era-m1988 .window.m88-finder[data-view="kind"] { --m88-sbt: 55px; }
+body.era-m1988 .sb-arrow { flex: none; display: block; width: 15px; height: 15px; background: #fff 0 0 / 15px 15px no-repeat; }
+body.era-m1988 .m88-v .sb-up { border-bottom: 1px solid #000; height: 16px; background-image: url(m1988-up.svg); }
+body.era-m1988 .m88-v .sb-down { border-top: 1px solid #000; height: 16px; background-image: url(m1988-down.svg); }
+body.era-m1988 .m88-h .sb-left { border-right: 1px solid #000; width: 16px; background-image: url(m1988-left.svg); }
+body.era-m1988 .m88-h .sb-right { border-left: 1px solid #000; width: 16px; background-image: url(m1988-right.svg); }
+body.era-m1988 .m88-v .sb-up.on { background-image: url(m1988-up-on.svg); }
+body.era-m1988 .m88-v .sb-down.on { background-image: url(m1988-down-on.svg); }
+body.era-m1988 .m88-h .sb-left.on { background-image: url(m1988-left-on.svg); }
+body.era-m1988 .m88-h .sb-right.on { background-image: url(m1988-right-on.svg); }
+body.era-m1988 .sb-track { position: relative; flex: 1; min-width: 0; min-height: 0; background: var(--m88-grey); }
+body.era-m1988 .sb-thumb { position: absolute; left: 0; top: -1px; width: 15px; height: 17px; background: #fff; border: solid #000; border-width: 1px 0; }
+body.era-m1988 .m88-h .sb-thumb { top: 0; left: -1px; width: 17px; height: 15px; border-width: 0 1px; }
+body.era-m1988 .window:not(.active) .m88-sb > *, body.era-m1988 .window:not(.active) .sb-track { background: #fff; }
+body.era-m1988 .window:not(.active) .sb-thumb { display: none; }
+body.era-m1988 .window:not(.active) .m88-v .sb-up, body.era-m1988 .window:not(.active) .m88-v .sb-down { border-color: #fff; }
+body.era-m1988 .window:not(.active) .m88-h .sb-left, body.era-m1988 .window:not(.active) .m88-h .sb-right { border-color: #fff; }
+body.era-m1988 .window .resize { right: 0; bottom: 0; width: 16px; height: 16px; z-index: 3; cursor: default; background: #fff; }
+body.era-m1988 .window.m88-sbars .resize { border: solid #000; border-width: 1px 0 0 1px; background: #fff url(m1988-grow.svg) 0 0 / 15px 15px no-repeat; }
+body.era-m1988 .window.m88-sbars:not(.active) .resize { background-image: none; }
+body.era-m1988 .window:not(.m88-sbars) .resize { background: transparent; }
+body.era-m1988 .window .body, body.era-m1988 .files, body.era-m1988 .notepad textarea { scrollbar-width: none; }
+body.era-m1988 .window .body::-webkit-scrollbar, body.era-m1988 .files::-webkit-scrollbar, body.era-m1988 .notepad textarea::-webkit-scrollbar { display: none; }
+
+/* ---------- Finder windows ---------- */
+body.era-m1988 .m88-info { flex: none; display: flex; justify-content: space-between; height: 20px; padding: 3px 10px 0; margin-right: 0; border-bottom: 3px double #000; font: 10px/12px var(--m88-app); white-space: nowrap; overflow: hidden; gap: 12px; }
+body.era-m1988 .m88-info span { flex: 1; text-align: center; }
+body.era-m1988 .m88-info span:first-child { text-align: left; flex: none; }
+body.era-m1988 .m88-info span:last-child { text-align: right; flex: none; }
+body.era-m1988 .m88-cols { display: none; }
+.m88-info, .m88-cols { display: none; }
+body.era-m1988 .m88-finder .m88-info { display: flex; }
+body.era-m1988 .explorer { display: block; height: 100%; }
+body.era-m1988 .explorer aside, body.era-m1988 .fx-bar { display: none !important; }
+body.era-m1988 .fx-main { height: 100%; }
+body.era-m1988 .files { height: 100%; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, 84px); grid-auto-rows: 58px; align-content: start; gap: 6px 4px; padding: 10px 8px; }
+body.era-m1988 .fx-empty { display: none; }
+body.era-m1988 .file { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; border-radius: 0; background: none !important; color: #000; font: 10px/12px var(--m88-app); text-align: center; }
+body.era-m1988 .file:hover { background: none; border: 0; }
+body.era-m1988 .file > svg:not(.m88-ic) { display: none; }
+body.era-m1988 .file .m88-ic { width: 32px; height: 32px; flex: none; }
+body.era-m1988 .file .m88-ic.sm, body.era-m1988 .file .m88-col { display: none; }
+/* icon view: the white name box is as wide as the name and may overhang the icon's cell; names are never cut short */
+body.era-m1988 .file > span:not(.m88-col) { padding: 0 2px; max-width: none; overflow: visible; white-space: nowrap; position: relative; z-index: 1; }
+body.era-m1988 .file[hidden] { display: none; }
+/* by Small Icon */
+body.era-m1988 .m88-finder[data-view="small"] .files { grid-template-columns: repeat(auto-fill, 136px); grid-auto-rows: 18px; gap: 2px 6px; }
+body.era-m1988 .m88-finder[data-view="small"] .file { flex-direction: row; gap: 4px; text-align: left; }
+body.era-m1988 .m88-finder[data-view="small"] .file .m88-ic { display: none; }
+body.era-m1988 .m88-finder[data-view="small"] .file .m88-ic.sm { display: block; width: 16px; height: 16px; }
+body.era-m1988 .m88-finder[data-view="small"] .file > span:not(.m88-col) { max-width: 112px; }
+/* by Name / Date / Size / Kind: the list */
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .m88-cols { display: grid; flex: none; grid-template-columns: 1fr 46px 70px 96px; gap: 0 8px; height: 15px; padding: 0 4px 0 28px; border-bottom: 1px solid #000; font: 10px/14px var(--m88-app); }
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .files { display: flex; flex-direction: column; gap: 0; padding: 2px 4px; }
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .file { display: grid; grid-template-columns: 16px minmax(0, 1fr) 46px 70px 96px; gap: 0 8px; align-items: center; height: 17px; flex: none; text-align: left; }
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .file .m88-ic { display: none; }
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .file .m88-ic.sm { display: block; width: 16px; height: 16px; }
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .file .m88-col { display: block; padding: 0; }
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .file > span:not(.m88-col) { max-width: none; justify-self: start; }
+body.era-m1988 .m88-finder .file.sel .m88-col { color: #000; }
+body.era-m1988 .m88-finder:is([data-view="name"], [data-view="date"], [data-view="size"], [data-view="kind"]) .file > span:not(.m88-col) { overflow: hidden; text-overflow: ellipsis; }
+body.era-m1988 .m88-cols span { cursor: default; white-space: nowrap; overflow: hidden; text-align: left; }
+body.era-m1988 .m88-cols span[data-k="size"] { text-align: right; }
+body.era-m1988 .m88-cols span.on { text-decoration: underline; text-underline-offset: 1px; }
+body.era-m1988 .m88-col.m88-size { text-align: right; }
+
+/* ---------- controls: buttons, fields, check boxes, sliders ---------- */
+body.era-m1988 .btn, body.era-m1988 .window button.btn { min-height: 20px; height: 20px; padding: 0 12px; border: 1px solid #000; border-radius: 6px; background: #fff; color: #000; font: bold 12px/18px var(--m88-sys); box-shadow: none; filter: none; text-shadow: none; }
+body.era-m1988 .btn:hover { filter: none; background: #fff; }
+body.era-m1988 .btn:active { background: #000; color: #fff; filter: none; }
+body.era-m1988 .btn.default, body.era-m1988 .btn.primary, body.era-m1988 .calc-keys .eq.default { box-shadow: 0 0 0 1px #fff, 0 0 0 4px #000; border-radius: 6px; }
+body.era-m1988 .field, body.era-m1988 input[type="text"], body.era-m1988 input[type="search"], body.era-m1988 select { min-height: 20px; padding: 1px 4px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font: 12px/16px var(--m88-app); box-shadow: none; outline: none; }
+body.era-m1988 select { appearance: none; -webkit-appearance: none; padding-right: 18px; box-shadow: 1px 1px 0 #000; font: bold 12px/16px var(--m88-sys);
+  background: #fff url(m1988-down.svg) right 1px center / 15px 15px no-repeat; }
+body.era-m1988 input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 12px; height: 12px; margin: 0 6px 0 0; border: 1px solid #000; border-radius: 0; background: #fff; vertical-align: -1px; flex: none; }
+body.era-m1988 input[type="checkbox"]:checked { background: #fff url(m1988-x.svg) 0 0 / 10px 10px no-repeat; }
+body.era-m1988 input[type="range"] { appearance: none; -webkit-appearance: none; height: 16px; background: transparent; accent-color: #000; }
+body.era-m1988 input[type="range"]::-webkit-slider-runnable-track { height: 6px; border: 1px solid #000; background: var(--m88-grey); }
+body.era-m1988 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 14px; margin-top: -5px; border: 1px solid #000; border-radius: 0; background: #fff; box-shadow: 1px 1px 0 #000; }
+body.era-m1988 input[type="range"]::-moz-range-track { height: 4px; border: 1px solid #000; background: #fff; }
+body.era-m1988 input[type="range"]::-moz-range-thumb { width: 8px; height: 13px; border: 1px solid #000; border-radius: 0; background: #fff; }
+body.era-m1988 .muted { color: #000; font: 10px/13px var(--m88-app); }
+
+/* ---------- Note Pad / documents ---------- */
+body.era-m1988 .notepad .toolbar { display: none; }
+body.era-m1988 .notepad textarea { padding: 4px 6px; background: #fff; color: #000; font: 12px/16px var(--m88-app); caret-color: #000; }
+
+/* ---------- Calculator desk accessory ---------- */
+body.era-m1988 .m88-calc .calc { display: grid; grid-template-rows: 20px 1fr; gap: 6px; height: 100%; padding: 6px 7px 7px; background: #fff; }
+body.era-m1988 .m88-calc .calc-screen { height: 20px; padding: 0 4px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font: bold 12px/18px var(--m88-sys); text-align: right; }
+body.era-m1988 .m88-calc .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px 5px; }
+body.era-m1988 .m88-calc .calc-keys .btn { min-height: 0; height: auto; padding: 0; border-radius: 3px; font: bold 12px/14px var(--m88-sys); box-shadow: 1px 1px 0 #000; }
+body.era-m1988 .m88-calc .calc-keys .btn:active { box-shadow: none; transform: translate(1px, 1px); }
+body.era-m1988 .m88-calc .calc-keys .eq { background: #fff; color: #000; border-color: #000; }
+body.era-m1988 .m88-calc .calc-keys .eq:active { background: #000; color: #fff; }
+/* the 1988 key layout: C ± = *  /  7 8 9 /  4 5 6 -  1 2 3 +  0 . */
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(1) { grid-area: 1 / 1; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(2) { grid-area: 1 / 2; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(3) { display: none; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(19) { grid-area: 1 / 3; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(8) { grid-area: 1 / 4; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(5) { grid-area: 2 / 1; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(6) { grid-area: 2 / 2; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(7) { grid-area: 2 / 3; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(4) { grid-area: 2 / 4; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(9) { grid-area: 3 / 1; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(10) { grid-area: 3 / 2; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(11) { grid-area: 3 / 3; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(12) { grid-area: 3 / 4; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(13) { grid-area: 4 / 1; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(14) { grid-area: 4 / 2; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(15) { grid-area: 4 / 3; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(16) { grid-area: 4 / 4 / span 2 / auto; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(17) { grid-area: 5 / 1 / auto / span 2; grid-column: 1 / span 2 !important; }
+body.era-m1988 .m88-calc .calc-keys .btn:nth-child(18) { grid-area: 5 / 3; }
+
+/* ---------- Alarm Clock desk accessory: just the time ---------- */
+body.era-m1988 .m88-clock .body > div:not(.m88-time) { display: none !important; }
+body.era-m1988 .m88-clock .m88-time { display: grid; place-items: center; height: 100%; font: bold 12px/16px var(--m88-sys); }
+
+/* ---------- About, Control Panel, Mines ---------- */
+body.era-m1988 .about { padding: 12px 16px; gap: 8px; font: 12px/16px var(--m88-app); }
+body.era-m1988 .about h2 { display: flex; align-items: center; gap: 12px; margin: 0; font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .about h2 .m88-ic { width: 32px; height: 32px; }
+body.era-m1988 .about p { margin: 0; }
+body.era-m1988 .settings { padding: 10px 12px; gap: 12px; font: 12px/16px var(--m88-app); }
+body.era-m1988 .settings section { border: 1px solid #000; padding: 6px 8px 8px; position: relative; }
+body.era-m1988 .settings h3 { margin: 0 0 6px; font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .settings .switch { display: flex; align-items: center; gap: 4px; font: 12px/18px var(--m88-app); }
+body.era-m1988 .era-row { gap: 6px; }
+body.era-m1988 .era-pick { border: 1px solid #000; border-radius: 0; background: #fff; color: #000; box-shadow: none; font: 10px/12px var(--m88-app); padding: 4px; }
+body.era-m1988 .era-pick:hover { background: #fff; transform: none; }
+body.era-m1988 .era-pick.on { background: #000; color: #fff; }
+body.era-m1988 .era-pick strong { font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .era-pick .muted { color: inherit; }
+body.era-m1988 .era-pick .thumb { filter: grayscale(1) contrast(1.4); border-radius: 0; border: 1px solid #000; }
+body.era-m1988 .mines { gap: 6px; padding: 8px; font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .mines-bar { max-width: 240px; }
+body.era-m1988 .mines-bar .btn { font-family: var(--m88-sys); filter: grayscale(1); }
+body.era-m1988 .mines-grid { border: 1px solid #000; box-shadow: 1px 1px 0 #000; }
+body.era-m1988 .cell { width: 24px; height: 24px; border: 1px solid #000; border-width: 0 1px 1px 0; background: var(--m88-grey); color: #000; font: bold 12px/1 var(--m88-sys); }
+body.era-m1988 .cell.open { border: 1px solid #000; border-width: 0 1px 1px 0; background: #fff; }
+body.era-m1988 .cell.boom { background: #000; color: #fff; }
+body.era-m1988 .mines .muted { text-align: center; }
+
+/* ---------- panels the 1988 desk did not have, drawn as desk-accessory windows ---------- */
+body.era-m1988 .flyout { position: absolute; top: 28px; right: 10px; bottom: auto; width: 232px; max-height: calc(100% - 40px); padding: 19px 0 0; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; box-shadow: 1px 1px 0 #000; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none !important; overflow: auto; font: 12px/16px var(--m88-app); }
+body.era-m1988 .flyout::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 19px; border-bottom: 1px solid #000; background: url(m1988-closebox.svg) 6px 2px / 13px 13px no-repeat, var(--m88-stripes), #fff; }
+body.era-m1988 .flyout::after { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 18px; padding: 0 6px; background: #fff; font: bold 12px/18px var(--m88-sys); white-space: nowrap; }
+body.era-m1988 .qs-panel::after { content: "Control Panel"; }
+body.era-m1988 .cal-panel::after { content: "Calendar"; }
+body.era-m1988 .qs-notifs, body.era-m1988 .qs-tiles, body.era-m1988 .qs-foot, body.era-m1988 .cal-notifs, body.era-m1988 .cal-widgets, body.era-m1988 .cal-analog, body.era-m1988 .cal-link, body.era-m1988 .cal-time { display: none !important; }
+body.era-m1988 .qs-slider { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0; padding: 10px 14px; }
+body.era-m1988 .qs-slider + .qs-slider { border-top: 1px solid #000; }
+body.era-m1988 .qs-slider .qs-ic { display: none; }
+body.era-m1988 .qs-slider::before { font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .qs-vol::before { content: "Speaker Volume"; }
+body.era-m1988 .qs-bright::before { content: "Brightness"; }
+body.era-m1988 .qs-slider::after { content: "0 1 2 3 4 5 6 7"; display: block; padding: 0 2px; font: 10px/12px var(--m88-app); text-align: justify; text-align-last: justify; }
+body.era-m1988 .qs-bright::after { content: "dim bright"; }
+body.era-m1988 .qs-slider input { width: 100%; min-width: 0; margin: 4px 0 0; }
+body.era-m1988 .cal-card { padding: 6px 10px 10px; }
+body.era-m1988 .cal-head { margin: 0 0 4px; }
+body.era-m1988 .cal-month { font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .cal-nav { gap: 2px; }
+body.era-m1988 .cal-nav button { width: 17px; height: 17px; padding: 0; border: 1px solid #000; border-radius: 0; background: #fff url(m1988-left.svg) 0 0 / 15px 15px no-repeat; }
+body.era-m1988 .cal-nav button + button { background-image: url(m1988-right.svg); }
+body.era-m1988 .cal-nav button:active { background-image: url(m1988-left-on.svg); }
+body.era-m1988 .cal-nav button + button:active { background-image: url(m1988-right-on.svg); }
+body.era-m1988 .cal-nav svg { display: none; }
+body.era-m1988 .cal-grid { gap: 0; border: 1px solid #000; font: 10px/12px var(--m88-app); }
+body.era-m1988 .cal-wd { padding: 2px 0; font: bold 12px/14px var(--m88-sys); opacity: 1; border-bottom: 1px solid #000; }
+body.era-m1988 .cal-d { aspect-ratio: auto; height: 20px; border-radius: 0; background: #fff; color: #000; font: 10px/20px var(--m88-app); }
+body.era-m1988 .cal-d:hover:not(.today) { background: #fff; }
+body.era-m1988 .cal-d.other { opacity: 1; color: transparent; background: var(--m88-grey); -webkit-background-clip: text; background-clip: text; }
+body.era-m1988 .cal-d.today { background: #000; color: #fff; font-weight: bold; }
+
+/* ---------- alerts (toasts) ---------- */
+body.era-m1988 .toast { left: 50%; top: 60px; bottom: auto; padding: 10px 16px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 3px #000, 1px 1px 0 #000; font: bold 12px/16px var(--m88-sys); animation: none; }
+
+/* ---------- boot: grey screen, the ErrorOS mark, a blank grey moment, then the welcome box ---------- */
+body.era-m1988 .boot { display: grid; place-items: center; place-content: stretch; gap: 0; color: #000;
+  background: url(m1988-c-tl.svg) left top / 6px 6px no-repeat, url(m1988-c-tr.svg) right top / 6px 6px no-repeat, url(m1988-c-bl.svg) left bottom / 6px 6px no-repeat, url(m1988-c-br.svg) right bottom / 6px 6px no-repeat, var(--m88-grey); }
+body.era-m1988 .boot > * { grid-area: 1 / 1; }
+body.era-m1988 .boot-logo { width: 32px; height: 32px; border-radius: 0; background: url(m1988-boot.svg) 0 0 / 32px 32px no-repeat; animation: m88Show 1.4s steps(1, end) both; box-shadow: none; filter: none; }
+body.era-m1988 .boot-bar { width: auto; height: auto; padding: 16px 40px; overflow: visible; border: 1px solid #000; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 3px #000, 1px 1px 0 #000; animation: m88Hide 1.4s steps(1, end) both; }
+body.era-m1988 .boot-bar span { display: none; }
+body.era-m1988 .boot-bar::after { content: "Welcome to ErrorOS."; display: block; color: #000; font: bold 12px/16px var(--m88-sys); white-space: nowrap; }
+body.era-m1988 .boot-text { display: none; }
+@keyframes m88Show { 0% { visibility: visible; } 45% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes m88Hide { 0% { visibility: hidden; } 55% { visibility: visible; } 100% { visibility: visible; } }
+
+/* ---------- shut down: the safe-to-switch-off dialog ---------- */
+body.era-m1988 .shutdown { gap: 0; place-content: center;
+  background: url(m1988-c-tl.svg) left top / 6px 6px no-repeat, url(m1988-c-tr.svg) right top / 6px 6px no-repeat, url(m1988-c-bl.svg) left bottom / 6px 6px no-repeat, url(m1988-c-br.svg) right bottom / 6px 6px no-repeat, var(--m88-grey); color: #000; font: bold 12px/16px var(--m88-sys); padding: 0; }
+body.era-m1988 .shutdown p { width: min(360px, calc(100vw - 24px)); margin: 0; padding: 22px 24px 62px; border: 1px solid #000; background: #fff; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 3px #000, 1px 1px 0 #000; font-size: 0; text-align: center; }
+body.era-m1988 .shutdown p::before { content: "It is now safe to switch off your computer."; font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .shutdown button { position: relative; margin-top: -46px; justify-self: center; height: 20px; min-width: 70px; padding: 0 14px; border: 1px solid #000; border-radius: 6px; background: #fff; color: #000; font-size: 0; box-shadow: 0 0 0 1px #fff, 0 0 0 4px #000; }
+body.era-m1988 .shutdown button::after { content: "Restart"; font: bold 12px/18px var(--m88-sys); }
+body.era-m1988 .shutdown button:active { background: #000; }
+body.era-m1988 .shutdown button:active::after { color: #fff; }
+
+/* the sleep screen and the dim layer stay plain black */
+body.era-m1988 .sleep-screen { background: #000; animation: none; }
+
+/* ---------- phones and small screens: a 390px screen is close to the original 512px one ---------- */
+@media (max-width: 700px) {
+  body.era-m1988 .mb-menus { display: flex !important; }
+  body.era-m1988 .menubar { padding-left: 4px; }
+  body.era-m1988 .mb-item { padding: 0 7px; }
+  body.era-m1988 .mb-logo { width: 28px; }
+  body.era-m1988 .window { top: 0 !important; height: 100% !important; border-width: 0 0 1px; box-shadow: none; }
+  body.era-m1988 .window.m88-da:not(.maximized) { left: 8px !important; top: 8px !important; width: min(var(--m88-w, 100%), calc(100% - 16px)) !important; height: min(var(--m88-h, 100%), calc(100% - 16px)) !important; border-width: 1px; box-shadow: 1px 1px 0 #000; }
+  body.era-m1988 .flyout { right: 6px; width: min(232px, calc(100vw - 14px)); }
+  body.era-m1988 .titlebar { touch-action: none; }
+}
+
+/* =====================================================================
+   Round 2: behaviour and detail fixes
+   ===================================================================== */
+/* a scroll bar with nothing to scroll is plain white with no thumb */
+body.era-m1988 .m88-sb.idle .sb-track { background: #fff; }
+body.era-m1988 .m88-sb.idle .sb-thumb { display: none; }
+
+/* small labels: solid black strokes even where the browser smooths text */
+body.era-m1988 .d-icon .di-label, body.era-m1988 .file > span, body.era-m1988 .m88-info, body.era-m1988 .m88-cols {
+  font-size: 11px; line-height: 12px; letter-spacing: 0; -webkit-text-stroke: .25px currentColor; }
+body.era-m1988 .m88-info { line-height: 13px; }
+
+/* a selection in a window at the back is only framed, not inverted */
+body.era-m1988 .window:not(.active) .file.sel > span:not(.m88-col) { background: #fff; color: #000; outline: 1px solid #000; outline-offset: -1px; }
+body.era-m1988 .window:not(.active) .file.sel .pk { fill: #000; }
+body.era-m1988 .window:not(.active) .file.sel .pw { fill: #fff; }
+body.era-m1988 .window:not(.active) .file.sel.m88-opened .pw { fill: url(#m88-grey); }
+
+/* dragged desktop icons: dotted outlines of the icon and of its name */
+.m88-icghost i { position: absolute; border: 1px dotted #000; }
+
+/* ---------- Note Pad desk accessory: a small page with a turned-down corner and a page number ---------- */
+body.era-m1988 .window.m88-notepad .wbtn[data-act="max"], body.era-m1988 .window.m88-notepad .resize { display: none !important; }
+body.era-m1988 .m88-notepad .notepad { position: relative; height: 100%; }
+body.era-m1988 .m88-notepad .notepad textarea { height: 100%; padding: 4px 8px 20px; resize: none; font: 12px/16px var(--m88-app); }
+body.era-m1988 .m88-notepad .m88-page { position: absolute; left: 0; bottom: 0; width: 28px; height: 16px; padding: 3px 0 0 16px; pointer-events: none; font: 10px/12px var(--m88-app); -webkit-text-stroke: .2px #000; }
+body.era-m1988 .m88-notepad .m88-page::before { content: ""; position: absolute; left: 0; bottom: 0; width: 13px; height: 13px;
+  background: linear-gradient(45deg, #fff 0 calc(50% - .5px), #000 calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)); border: solid #000; border-width: 1px 1px 0 0; }
+
+/* ---------- Get Info ---------- */
+body.era-m1988 .m88-getinfo { display: grid; gap: 8px; padding: 10px 12px; font: 10px/13px var(--m88-app); -webkit-text-stroke: .2px #000; }
+body.era-m1988 .m88-getinfo .gi-head { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid #000; }
+body.era-m1988 .m88-getinfo .gi-head b { font: bold 12px/16px var(--m88-sys); -webkit-text-stroke: 0; }
+body.era-m1988 .m88-getinfo .gi-head .m88-ic { width: 32px; height: 32px; flex: none; }
+body.era-m1988 .m88-getinfo .gi-rows { display: grid; grid-template-columns: 58px 1fr; gap: 2px 6px; }
+body.era-m1988 .m88-getinfo .gi-rows b { font-weight: bold; }
+body.era-m1988 .m88-getinfo .gi-lock { display: flex; align-items: center; font: 10px/14px var(--m88-app); }
+body.era-m1988 .m88-getinfo .gi-note { height: 46px; padding: 2px 4px; border: 1px solid #000; border-radius: 0; resize: none; background: #fff; color: #000; font: 10px/13px var(--m88-app); outline: none; }
+
+/* ---------- Calculator: keys pressed from the keyboard ---------- */
+body.era-m1988 .m88-calc .calc-keys .btn.m88-down { background: #000; color: #fff; box-shadow: none; transform: translate(1px, 1px); }
+
+/* ---------- Mines: 1-bit face, flags and mines ---------- */
+body.era-m1988 .m88-mines .mines { padding: 8px 8px 6px; gap: 6px; }
+body.era-m1988 .m88-mines .mines-bar { max-width: 218px; }
+body.era-m1988 .window .mines-bar button.btn { font-size: 0; width: 24px; min-width: 0; height: 22px; min-height: 0; padding: 0; border-radius: 4px; filter: none;
+  background: #fff url(m1988-face.svg) center / 16px 16px no-repeat; }
+body.era-m1988 .window .mines-bar button.btn[data-face="dead"] { background-image: url(m1988-face-dead.svg); }
+body.era-m1988 .window .mines-bar button.btn:active { background-color: #fff; outline: 1px solid #000; }
+body.era-m1988 .cell[data-m="flag"], body.era-m1988 .cell[data-m="mine"] { font-size: 0; background: #fff url(m1988-flag.svg) center / 12px 12px no-repeat; }
+body.era-m1988 .cell:not(.open)[data-m="flag"] { background: url(m1988-flag.svg) center / 12px 12px no-repeat, var(--m88-grey); }
+body.era-m1988 .cell[data-m="mine"] { background-image: url(m1988-mine.svg); }
+body.era-m1988 .cell.boom[data-m="mine"] { background-color: #fff; outline: 2px solid #000; outline-offset: -3px; }
+body.era-m1988 .window .mines button.m88-flagbtn { height: 20px; min-height: 0; font-size: 12px; }
+body.era-m1988 .mines .muted { margin: 0; }
+
+/* ---------- Paint: tool palette on the left, fill patterns along the bottom ---------- */
+body.era-m1988 .window.m88-paint .body { filter: none; }
+body.era-m1988 .m88-paint .paint { display: grid; grid-template: minmax(0, 1fr) 30px / 56px minmax(0, 1fr); height: 100%; }
+body.era-m1988 .m88-paint .paint > .toolbar { display: none; }
+body.era-m1988 .m88-paint .paint canvas { grid-area: 1 / 2; width: 100%; height: 100%; border-left: 1px solid #000; cursor: crosshair; }
+body.era-m1988 .m88-paint .m88-tools { grid-area: 1 / 1; display: grid; grid-template-columns: 24px 24px; grid-auto-rows: 24px; gap: 2px; align-content: start; padding: 4px; background: #fff; }
+body.era-m1988 .m88-paint .m88-tool { display: grid; place-items: center; padding: 0; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; }
+body.era-m1988 .m88-paint .m88-tool svg path { fill: currentColor; }
+body.era-m1988 .m88-paint .m88-tool.on, body.era-m1988 .m88-paint .m88-tool:active { background: #000; color: #fff; }
+body.era-m1988 .m88-paint .m88-width { grid-column: span 2; height: 14px; align-self: center; }
+body.era-m1988 .m88-paint .m88-width i { display: block; width: 36px; background: currentColor; }
+body.era-m1988 .m88-paint .m88-pats { grid-area: 2 / 1 / 3 / 3; display: flex; gap: 3px; align-items: center; padding: 0 4px; border-top: 1px solid #000; background: #fff; overflow: hidden; }
+body.era-m1988 .m88-paint .m88-pat { flex: none; width: 24px; height: 20px; padding: 0; border: 1px solid #000; border-radius: 0; image-rendering: pixelated; }
+body.era-m1988 .m88-paint .m88-pat.on { outline: 2px solid #000; outline-offset: 1px; }
+body.era-m1988 .m88-paint .m88-pats::before { content: ""; flex: none; width: 46px; height: 20px; margin-right: 6px; border: 1px solid #000; background: var(--m88-pat, #000); }
+
+/* ---------- Control Panel (the era picker) and Terminal ---------- */
+body.era-m1988 .era-pick .thumb { filter: grayscale(1) contrast(40); image-rendering: pixelated; }
+body.era-m1988 .window[data-app="terminal"] .body { filter: none; }
+body.era-m1988 .window[data-app="terminal"] .term { padding: 4px 6px; background: #fff; color: #000; font: 12px/16px Monaco, "Courier New", "Liberation Mono", monospace; scrollbar-width: none; }
+body.era-m1988 .window[data-app="terminal"] .term::-webkit-scrollbar { display: none; }
+body.era-m1988 .window[data-app="terminal"] .term input { color: #000; caret-color: #000; }
+
+/* ---------- panels: a working close box, and they can be moved ---------- */
+.m88-flyclose { display: none; }
+body.era-m1988 .m88-flyclose { display: block; position: absolute; left: 6px; top: 3px; z-index: 2; width: 13px; height: 13px; padding: 0; border: 0; border-radius: 0; background: url(m1988-closebox.svg) 0 0 / 13px 13px no-repeat; }
+body.era-m1988 .m88-flyclose:active { background: #fff url(m1988-burst.svg) 3px 3px / 7px 7px no-repeat; outline: 1px solid #000; outline-offset: -2px; }
+body.era-m1988 .flyout::before { background: var(--m88-stripes), #fff; }
+body.era-m1988 .flyout.m88-moved { left: var(--m88-fx); top: var(--m88-fy); right: auto; }
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  body.era-m1988 .d-icon[data-app="trash"] { bottom: 18px; }
+  /* leave a column of the desk showing on the right, so the disk and the Trash stay in reach */
+  body.era-m1988 .window:not(.m88-da) { left: 0 !important; width: calc(100% - 84px) !important; border-width: 0 1px 1px 0; }
+  body.era-m1988 .window.maximized:not(.m88-da) { width: 100% !important; }
+}
+body.era-m1988 .window[data-app="terminal"] .term input:focus-visible { outline: none; }

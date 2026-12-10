@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ErrorOS PC: run a real OS in your browser</title>
+<meta name="description" content="ErrorOS PC boots real operating systems in your browser with the v86 emulator: KolibriOS, FreeDOS, Tiny Core Linux, or your own ISO or disk image. Nothing is uploaded.">
+<meta name="theme-color" content="#07080f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2300d4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='7' y='9' width='18' height='12' rx='2' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12 25h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="run.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
+
+<header class="hero" id="hero">
+  <nav class="topnav">
+    <a class="wordmark" href="./" aria-label="ErrorOS home">ErrorOS<span class="wm-tag">PC</span></a>
+    <div class="topnav-links">
+      <a class="btn ghost sm" href="./">&larr; Back to ErrorOS</a>
+      <a class="btn ghost sm" href="install.html">Install on your PC</a>
+    </div>
+  </nav>
+  <div class="hero-body">
+    <p class="eyebrow">ErrorOS PC &middot; x86 emulator</p>
+    <h1>Run a real OS <span class="grad">in your browser</span></h1>
+    <p class="lede">Boot a free operating system in seconds, or bring your own ISO or disk image. Everything runs on your device with the v86 emulator; nothing is uploaded.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#catalog-section">Pick an OS</a>
+      <a class="btn ghost" href="#own-file">Use your own file</a>
+      <a class="btn ghost" href="#info">What can run here?</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ===== Menu ===== -->
+  <section id="launcher" class="launcher">
+    <div class="section-head" id="catalog-section">
+      <h2>Free operating systems</h2>
+      <p class="muted">Downloaded once from this site, checked, then kept on your device so the next boot is instant.</p>
+    </div>
+    <div class="catalog" id="catalog" aria-live="polite">
+      <p class="muted">Loading catalog&hellip;</p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card own" id="own-file" aria-labelledby="own-title">
+        <h2 id="own-title">Use your own file</h2>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="drop-help">
+          <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M24 31V11m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 29v6a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <strong>Drop an ISO or disk image anywhere on this page</strong>
+          <span id="drop-help" class="muted">.iso, .img, .ima, .vfd, .flp, .bin or .gz. The file stays on your device.</span>
+          <span class="btn primary sm">Choose a file</span>
+        </div>
+        <input type="file" id="filepick" hidden accept=".iso,.img,.ima,.vfd,.flp,.bin,.gz,.zip">
+        <div class="own-picked" id="ownPicked" hidden>
+          <div class="picked-row">
+            <div class="picked-name"><strong id="ownName"></strong><span class="muted" id="ownMeta"></span></div>
+            <button class="btn primary" id="ownBoot" type="button">Boot</button>
+          </div>
+          <details class="adv" id="ownAdv">
+            <summary>Advanced: boot as <span id="ownDriveLabel"></span></summary>
+            <div class="seg" role="radiogroup" aria-label="Boot device">
+              <label><input type="radio" name="ownDrive" value="cdrom"> CD-ROM</label>
+              <label><input type="radio" name="ownDrive" value="fda"> Floppy</label>
+              <label><input type="radio" name="ownDrive" value="hda"> Hard disk</label>
+            </div>
+            <p class="muted small">Auto: .iso boots as a CD, images up to 2.88 MB as a floppy, anything else as a hard disk.</p>
+          </details>
+        </div>
+        <p class="msg" id="ownMsg" role="status" hidden></p>
+      </section>
+
+      <section class="card options" aria-labelledby="opt-title">
+        <h2 id="opt-title">Machine options</h2>
+        <div class="field">
+          <label for="optRam">Memory (RAM)</label>
+          <select id="optRam">
+            <option value="auto" selected>Auto (OS default, else 128 MB)</option>
+            <option value="32">32 MB</option>
+            <option value="64">64 MB</option>
+            <option value="128">128 MB</option>
+            <option value="256">256 MB</option>
+            <option value="512">512 MB</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optDisk">Add a blank hard disk to install onto</label>
+          <select id="optDisk">
+            <option value="0" selected>Off</option>
+            <option value="64">64 MB</option>
+            <option value="256">256 MB</option>
+            <option value="512">512 MB</option>
+            <option value="1024">1 GB</option>
+          </select>
+          <p class="muted small">Kept in memory only. Use &ldquo;Download virtual disk&rdquo; in the toolbar to save it.</p>
+        </div>
+        <div class="field">
+          <label for="optAcpi">ACPI</label>
+          <select id="optAcpi">
+            <option value="auto" selected>Auto (off for floppies)</option>
+            <option value="on">On</option>
+            <option value="off">Off</option>
+          </select>
+          <p class="muted small">Modern Linux needs ACPI. Turn it off if an old system hangs at boot.</p>
+        </div>
+        <div class="field static">
+          <span class="label">Video memory</span><span class="pill">8 MB</span>
+        </div>
+        <div class="cache-row">
+          <span class="muted small" id="cacheInfo">Checking downloaded images&hellip;</span>
+          <button class="btn ghost sm" id="clearCache" type="button">Clear downloaded OS images</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== Machine ===== -->
+  <section id="machine" class="machine" hidden aria-label="Emulator">
+    <div class="toolbar" id="toolbar" role="toolbar" aria-label="Emulator controls">
+      <button class="tb" id="tbPause" type="button" title="Pause or resume"><span class="ic">&#10074;&#10074;</span><span class="tl">Pause</span></button>
+      <button class="tb" id="tbCad" type="button" title="Send Ctrl+Alt+Del"><span class="ic">&#9099;</span><span class="tl">Ctrl+Alt+Del</span></button>
+      <button class="tb" id="tbFull" type="button" title="Fullscreen"><span class="ic">&#9974;</span><span class="tl">Fullscreen</span></button>
+      <button class="tb" id="tbMouse" type="button" title="Lock the mouse to the PC (Esc to release)"><span class="ic">&#9737;</span><span class="tl">Lock mouse</span></button>
+      <button class="tb" id="tbSave" type="button" title="Save the machine state to a file"><span class="ic">&#8681;</span><span class="tl">Save state</span></button>
+      <button class="tb" id="tbLoad" type="button" title="Load a saved machine state"><span class="ic">&#8679;</span><span class="tl">Load state</span></button>
+      <button class="tb" id="tbShot" type="button" title="Save a screenshot"><span class="ic">&#9635;</span><span class="tl">Screenshot</span></button>
+      <button class="tb" id="tbDisk" type="button" title="Download the virtual hard disk"><span class="ic">&#9921;</span><span class="tl">Download virtual disk</span></button>
+      <button class="tb danger" id="tbStop" type="button" title="Turn off and go back to the menu"><span class="ic">&#9167;</span><span class="tl">Eject / Stop</span></button>
+      <input type="file" id="statePick" hidden accept=".bin,application/octet-stream">
+    </div>
+    <div class="status" id="statusLine" role="status" aria-live="polite">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Loading</span>
+      <span class="sep">&middot;</span>
+      <span class="img-name" id="statusImage"></span>
+      <span class="spacer"></span>
+      <span class="focus-state" id="focusState"></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="screen-fit" id="screenFit">
+        <div id="screen_container"><div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas></canvas></div>
+      </div>
+      <div class="loader" id="loader">
+        <div class="loader-card">
+          <div class="loader-title" id="loaderTitle">Preparing&hellip;</div>
+          <div class="bar" id="loaderBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loaderFill"></span></div>
+          <div class="loader-sub muted" id="loaderSub"></div>
+          <div class="loader-actions" id="loaderActions"></div>
+        </div>
+      </div>
+      <button class="focus-hint" id="focusHint" type="button" hidden>Click the screen to type into the PC</button>
+    </div>
+
+    <p class="notice" id="focusNotice"><span class="long">While the PC has focus, your keyboard goes into the emulator. Click outside the screen to get it back, and click the screen again to type. Press Esc to release a locked mouse.</span><span class="short">Tap the screen to give it focus. Use &ldquo;Show keyboard&rdquo; to type.</span></p>
+
+    <div class="keys" id="keys" aria-label="On-screen keys">
+      <div class="keyrow" id="keyrow">
+        <button type="button" class="k" data-key="esc">Esc</button>
+        <button type="button" class="k" data-key="tab">Tab</button>
+        <button type="button" class="k" data-key="enter">Enter</button>
+        <button type="button" class="k" data-key="up" aria-label="Up">&uarr;</button>
+        <button type="button" class="k" data-key="down" aria-label="Down">&darr;</button>
+        <button type="button" class="k" data-key="left" aria-label="Left">&larr;</button>
+        <button type="button" class="k" data-key="right" aria-label="Right">&rarr;</button>
+        <button type="button" class="k" data-key="bksp" aria-label="Backspace">&#9003;</button>
+        <button type="button" class="k toggle" id="kF" aria-pressed="false">F1-F12</button>
+        <button type="button" class="k" data-key="cad">Ctrl+Alt+Del</button>
+        <button type="button" class="k accent" id="kShow">Show keyboard</button>
+      </div>
+      <div class="keyrow fkeys" id="fkeys" hidden></div>
+      <input type="text" id="softkb" class="softkb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type into the PC" enterkeyhint="enter">
+    </div>
+  </section>
+
+  <!-- ===== Info ===== -->
+  <section class="info" id="info">
+    <div class="section-head"><h2>What can run here?</h2></div>
+    <div class="info-grid">
+      <article class="card">
+        <h3>Works</h3>
+        <p>v86 emulates a 32-bit x86 PC. It runs DOS and FreeDOS, Windows 1.x to 98/ME and 2000 (only if you own the disc), 32-bit Linux, ReactOS, KolibriOS, BSD and similar systems.</p>
+      </article>
+      <article class="card">
+        <h3>Does not work</h3>
+        <p>It cannot run Windows 10 or 11, modern macOS, Android or iOS. For those, see the <a href="install.html">install guide</a>.</p>
+      </article>
+      <article class="card">
+        <h3>Speed</h3>
+        <p>Performance depends on your device. Booting can take anywhere from 10 seconds to several minutes, and phones are slower than laptops.</p>
+      </article>
+      <article class="card">
+        <h3>Privacy</h3>
+        <p>Your own files never leave your device. They are read locally by the emulator and never uploaded.</p>
+      </article>
+    </div>
+    <p class="more">Want classic Mac OS? Try <a href="https://infinitemac.org/" target="_blank" rel="noopener">Infinite Mac</a> (an external site). The emulator here is <a href="https://github.com/copy/v86" target="_blank" rel="noopener">v86 (source on GitHub)</a>.</p>
+  </section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <a class="wordmark small" href="./">ErrorOS</a>
+    <div>
+      <h3>Credits and licences</h3>
+      <ul class="credits" id="credits">
+        <li><a href="https://github.com/copy/v86" target="_blank" rel="noopener">v86</a> by Fabian Hemmer and contributors, BSD-2-Clause (<a href="vendor/v86/LICENSE">licence</a>)</li>
+        <li><a href="https://www.seabios.org/" target="_blank" rel="noopener">SeaBIOS</a> and its VGA BIOS, LGPL-3.0 (<a href="https://github.com/coreboot/seabios" target="_blank" rel="noopener">source</a>)</li>
+      </ul>
+      <p class="muted small">ErrorOS is not affiliated with Microsoft, Apple, Google or any OS vendor. The bundled operating systems are unmodified free software and belong to their projects.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="drop-overlay" id="dropOverlay" hidden><div class="drop-box">Drop to boot this file</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/v86/libv86.js"></script>
+<script src="run.js"></script>
+</body>
+</html>

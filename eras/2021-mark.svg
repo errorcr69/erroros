@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<!-- The ErrorOS mark (screen, dot, stand) drawn in the rounded era's blue gradient. -->
+<defs>
+  <linearGradient id="g" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#4cc2ff"/>
+    <stop offset=".55" stop-color="#1a86ef"/>
+    <stop offset="1" stop-color="#0058c9"/>
+  </linearGradient>
+</defs>
+<path fill="url(#g)" fill-rule="evenodd" d="M5.2 2.5h13.6A3.2 3.2 0 0 1 22 5.7v9.1a3.2 3.2 0 0 1-3.2 3.2H5.2A3.2 3.2 0 0 1 2 14.8V5.7a3.2 3.2 0 0 1 3.2-3.2zM12 6.9a3.35 3.35 0 1 0 0 6.7 3.35 3.35 0 0 0 0-6.7z"/>
+<rect x="7.6" y="19.6" width="8.8" height="2.2" rx="1.1" fill="url(#g)"/>
+</svg>

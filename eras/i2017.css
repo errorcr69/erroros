@@ -1,0 +1,486 @@
+/* ErrorOS era i2017 "Slab · Notch 2017": the 2017 edge-to-edge phone with the notch.
+   Screen 375 x 812, display corners 39, notch 210 x 30, 44 status bar, 60 icons on a 4 x 6 grid,
+   floating frosted dock, large-title navigation, card-stack app switcher, modular Control Centre.
+   All artwork is original ErrorOS art; only the look and the metrics follow the real thing. */
+
+.phonestage.i2017 {
+  --x17-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  --x17-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Inter Display", Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  --x17-blue: #007aff;
+  --x17-wall: #0b0a22 url("i2017-wall.svg") center / cover no-repeat;
+}
+.phonestage.i2017 .screen { --p-accent: #007aff; font-family: var(--x17-text); -webkit-font-smoothing: antialiased; --x17-hair: 1px; }
+@media (min-resolution: 2dppx) { .phonestage.i2017 .screen { --x17-hair: .5px; } }
+.phonestage.i2017 .ic i, .phonestage.i2017 .pn-ic, .phonestage.i2017 .x17-rc-ic { font-style: normal; }
+.phonestage.i2017 .ab-more, .phonestage.i2017 .ab-ic { display: none !important; }
+
+/* ---------- the device: polished steel band, black glass, 39 pt display corners ---------- */
+@media (min-width: 701px) and (min-height: 641px) {
+  .phonestage.i2017 .device {
+    width: 401px; height: 838px; max-height: none; aspect-ratio: auto; padding: 13px; border-radius: 52px;
+    background: linear-gradient(135deg, #a7aab1 0%, #4a4c52 14%, #2b2c30 40%, #3a3c41 62%, #6d7077 86%, #b9bcc3 100%);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.65), 0 2px 1px rgba(255,255,255,.08) inset, 0 40px 90px rgba(0,0,0,.6);
+  }
+  .phonestage.i2017 .screen { border-radius: 39px; box-shadow: 0 0 0 10px #050506, 0 0 0 10.6px #1b1c1f; }
+  .phonestage.i2017 .device::after { padding: 2.6px; }
+  .phonestage.i2017 .device::before { display: none; }
+  .phonestage.i2017 .side-btns { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .phonestage.i2017 .side-btns i { position: absolute; width: 3.5px; border-radius: 2px;
+    background: linear-gradient(90deg, #2a2b2f, #8e9198 45%, #44464c); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.5); }
+  .phonestage.i2017 .side-btns .sb-power { right: -3.4px; top: 196px; height: 98px; border-radius: 0 2px 2px 0; }
+  .phonestage.i2017 .side-btns .sb-action { left: -3.4px; top: 112px; height: 30px; border-radius: 2px 0 0 2px; }
+  .phonestage.i2017 .side-btns .sb-vol-up { left: -3.4px; top: 176px; height: 60px; border-radius: 2px 0 0 2px; }
+  .phonestage.i2017 .side-btns .sb-vol-down { left: -3.4px; top: 250px; height: 60px; border-radius: 2px 0 0 2px; }
+  .phonestage.i2017 .dev-shadow { margin-top: 400px; }
+}
+.phonestage.i2017 .punch, .phonestage.i2017 .cam-dot, .phonestage.i2017 .speaker { display: none !important; }
+
+/* ---------- the notch: 210 wide with flared shoulders, speaker grille and camera inside ---------- */
+.phonestage.i2017 .notch {
+  z-index: 89; top: 0; left: 50%; width: 196px; height: 30px; margin-left: -98px; pointer-events: none;
+  border-radius: 0 0 20px 20px;
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 196 30'%3E%3Crect x='74' y='5.5' width='48' height='5.6' rx='2.8' fill='%23141416' stroke='%23262629' stroke-width='.8'/%3E%3Ccircle cx='142.5' cy='8.6' r='4.6' fill='%23090b14' stroke='%231d2029' stroke-width='1'/%3E%3Ccircle cx='142.5' cy='8.6' r='2.1' fill='%23182035'/%3E%3Ccircle cx='141.6' cy='7.7' r='.7' fill='%235d6f98' opacity='.7'/%3E%3C/svg%3E") center top / 196px 30px no-repeat;
+}
+.phonestage.i2017 .notch::before, .phonestage.i2017 .notch::after { content: ""; position: absolute; top: 0; width: 7px; height: 7px; }
+.phonestage.i2017 .notch::before { left: -7px; background: radial-gradient(circle at 0 100%, transparent 6.4px, #000 7px); }
+.phonestage.i2017 .notch::after { right: -7px; background: radial-gradient(circle at 100% 100%, transparent 6.4px, #000 7px); }
+
+/* ---------- wallpaper ---------- */
+.phonestage.i2017 .p-wall { background: var(--x17-wall); }
+
+/* ---------- status bar: time in the left ear, signal + Wi-Fi + battery in the right ear ---------- */
+.phonestage.i2017 .p-status { display: block; height: 44px; padding: 0; color: #fff; font: 600 15px/18px var(--x17-text); letter-spacing: -.25px; transition: none; }
+.phonestage.i2017 .p-time { position: absolute; left: 0; top: 13px; width: 96px; text-align: center; }
+.phonestage.i2017 .p-left { position: absolute; left: 0; top: 13px; width: 96px; display: none; justify-content: center; }
+.phonestage.i2017 .p-carrier { display: block; font: 400 14px/18px var(--x17-text); letter-spacing: -.15px; }
+.phonestage.i2017 .p-notif-ic { display: none; }
+.phonestage.i2017 .p-ic { position: absolute; right: 14.5px; top: 16px; height: 12px; display: flex; align-items: center; gap: 4.5px; }
+.phonestage.i2017 .p-ic svg { display: block; fill: currentColor; }
+.phonestage.i2017 .p-sig svg { width: 17px; height: 11px; }
+.phonestage.i2017 .p-wifi svg { width: 15.4px; height: 11px; }
+.phonestage.i2017 .x17-plane { display: none; }
+.phonestage.i2017 .x17-plane svg { width: 13px; height: 13px; }
+.phonestage.i2017.plane .x17-plane { display: block; }
+.phonestage.i2017.plane .p-sig, .phonestage.i2017.wifi-off .p-wifi { display: none; }
+.phonestage.i2017 .batt-pct { display: none; }
+.phonestage.i2017 .batt { width: 22.5px; height: 11.5px; margin-right: 2.5px; border: 1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius: 3px; }
+.phonestage.i2017 .batt::after { right: -3.4px; top: 3.4px; width: 1.6px; height: 3.8px; border-radius: 0 1px 1px 0; background: currentColor; opacity: .4; }
+.phonestage.i2017 .batt i { inset: 1px; right: auto; width: calc(var(--lvl, 86%) - 2px); min-width: 2px; border-radius: 1.3px; }
+/* lock screen and the cover sheet show the carrier instead of the time */
+.phonestage.i2017.on-lock .p-left, .phonestage.i2017.shade-open .p-left { display: flex; }
+.phonestage.i2017.on-lock .p-time, .phonestage.i2017.shade-open .p-time { visibility: hidden; }
+.phonestage.i2017.on-app .p-status { color: #000; }
+.phonestage.i2017.shade-open .p-status { z-index: 76; color: #fff; }
+.phonestage.i2017.cc-open .p-status { visibility: hidden; }
+.phonestage.i2017.recents-open .p-status { color: #fff; }
+
+/* ---------- home indicator ---------- */
+.phonestage.i2017 .p-nav { height: 34px; padding: 0 0 8px; align-items: flex-end; justify-content: center; background: none; pointer-events: none; }
+.phonestage.i2017 .p-nav .pill { position: relative; display: block; width: 134px; height: 5px; padding: 0; border-radius: 3px; background: #fff; opacity: 1; pointer-events: auto; transition: opacity .25s; }
+.phonestage.i2017 .p-nav .pill::after { content: ""; position: absolute; inset: -16px -14px -8px; }
+.phonestage.i2017 .p-nav .pill:active { background: #fff; }
+.phonestage.i2017.on-app .p-nav .pill { background: #000; }
+.phonestage.i2017.on-home .p-nav .pill, .phonestage.i2017.recents-open .p-nav .pill, .phonestage.i2017.cc-open .p-nav .pill { opacity: 0; }
+.phonestage.i2017.shade-open .p-nav { z-index: 77; }
+.phonestage.i2017.shade-open .p-nav .pill { background: #fff; opacity: 1; }
+
+/* ---------- lock screen ---------- */
+.phonestage.i2017 .p-lock { display: block; padding: 0; background: var(--x17-wall); color: #fff; transition: transform .5s cubic-bezier(.25,.9,.3,1), visibility 0s; }
+/* once it has slid away the lock screen stops painting, so its blurred buttons cost nothing (and the desktop stage keeps its tiles) */
+.phonestage.i2017 .p-lock.gone { opacity: 1; transform: translateY(-100%); visibility: hidden; transition: transform .5s cubic-bezier(.25,.9,.3,1), visibility 0s linear .5s; }
+.phonestage.i2017 .p-lock-top, .phonestage.i2017 .x17-nc-lock { display: block; position: absolute; top: 41px; left: 50%; width: 15px; height: 21px; margin-left: -7.5px; color: #fff; }
+.phonestage.i2017 .x17-nc-lock { width: 21px; margin-left: -7.5px; }
+.phonestage.i2017 .p-lock-top svg, .phonestage.i2017 .x17-nc-lock svg { display: block; width: 100%; height: 100%; }
+.phonestage.i2017 .x17-nc-lock svg { width: 21px; height: 21px; overflow: visible; }
+.phonestage.i2017 .p-lock-time, .phonestage.i2017 .nc-time {
+  position: absolute; left: 0; right: 0; top: 70px; margin: 0; text-align: center; color: #fff;
+  font: 300 82px/86px var(--x17-display); letter-spacing: -1.6px; font-variant-numeric: proportional-nums;
+}
+.phonestage.i2017 .p-lock-date, .phonestage.i2017 .nc-date { position: absolute; left: 0; right: 0; top: 158px; margin: 0; text-align: center; color: #fff; opacity: 1; font: 400 20px/24px var(--x17-display); letter-spacing: .1px; }
+.phonestage.i2017 .p-lock-notifs { display: block; position: absolute; top: 212px; left: 8px; right: 8px; }
+.phonestage.i2017 .p-lock-bottom { display: contents; }
+.phonestage.i2017 .p-lock-act {
+  display: grid; place-items: center; position: absolute; bottom: 50px; width: 50px; height: 50px; margin: 0; padding: 0;
+  border-radius: 50%; color: #fff; background: rgba(40,40,46,.42); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  transition: transform .28s cubic-bezier(.3,1.5,.5,1), background-color .2s, color .2s; --x17-cut: rgba(40,40,46,.9);
+}
+.phonestage.i2017 .p-lock-act.la-left { left: 46px; }
+.phonestage.i2017 .p-lock-act.la-right { right: 46px; }
+.phonestage.i2017 .p-lock-act svg { width: 26px; height: 26px; fill: currentColor; stroke: none; }
+.phonestage.i2017 .p-lock-act:active { transform: scale(1.18); }
+.phonestage.i2017 .p-lock-act.on { background: #fff; color: #000; --x17-cut: #fff; }
+.phonestage.i2017 .p-lock-hint {
+  position: absolute; left: 0; right: 0; bottom: 25px; margin: 0; padding: 0; display: block; animation: none; opacity: 1;
+  font: 400 15px/18px var(--x17-text); letter-spacing: -.2px; color: rgba(255,255,255,.86); text-align: center;
+}
+.phonestage.i2017 .p-lock-hint span { pointer-events: none; }
+
+/* ---------- notification platters (lock screen and cover sheet) ---------- */
+.phonestage.i2017 .p-notif {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 0 8px;
+  width: 100%; margin: 0 0 8px; padding: 0 12px 11px 10px; border: 0; border-radius: 13px; text-align: left;
+  background: rgba(242,242,245,.72); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  color: #000; font: 400 15px/20px var(--x17-text); letter-spacing: -.24px; transition: transform .2s, background-color .2s;
+}
+.phonestage.i2017 .p-notif::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 36px; z-index: -1; background: rgba(255,255,255,.26); }
+.phonestage.i2017 .p-notif:active { transform: scale(.985); background: rgba(232,232,236,.8); }
+.phonestage.i2017 .pn-ic { grid-row: 1; grid-column: 1; width: 20px; height: 20px; margin: 8px 0; border-radius: 5px; overflow: hidden; }
+.phonestage.i2017 .pn-ic svg { display: block; width: 20px; height: 20px; }
+.phonestage.i2017 .pn-body { display: contents; }
+.phonestage.i2017 .pn-head { grid-row: 1; grid-column: 2; display: flex; justify-content: space-between; align-items: center; opacity: 1; font: 400 13px/16px var(--x17-text); letter-spacing: .1px; color: rgba(0,0,0,.52); }
+.phonestage.i2017 .pn-head small { font-size: inherit; }
+.phonestage.i2017 .pn-app { text-transform: uppercase; }
+.phonestage.i2017 .p-notif b { grid-column: 1 / -1; margin: 5px 0 0 2px; font-weight: 600; }
+.phonestage.i2017 .pn-text { grid-column: 1 / -1; margin-left: 2px; opacity: 1; }
+
+/* ---------- Notification Centre: the cover sheet slides down and looks like the lock screen ---------- */
+.phonestage.i2017 .p-nc { display: none; padding: 0; overflow: hidden; background: var(--x17-wall); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.phonestage.i2017 .p-nc.open { display: block; will-change: transform; animation: x17SheetDown .32s cubic-bezier(.22,.9,.3,1); }
+@keyframes x17SheetDown { from { transform: translateY(-100%); } }
+.phonestage.i2017 .p-nc .p-notifs { position: absolute; top: 210px; left: 8px; right: 8px; bottom: 120px; overflow-y: auto; scrollbar-width: none; }
+.phonestage.i2017 .p-nc .pn-title { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 10px 6px; opacity: 1; color: rgba(255,255,255,.75); font: 600 15px/20px var(--x17-text); letter-spacing: -.24px; }
+.phonestage.i2017 .p-nc .pn-title.x17-empty { justify-content: center; font: 400 17px/22px var(--x17-text); color: rgba(255,255,255,.7); }
+.phonestage.i2017 .p-nc .pn-title.x17-empty .x17-ncx { display: none; }
+.phonestage.i2017 .p-nc .p-lock-act { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; }
+.phonestage.i2017 .p-nc .p-lock-act svg { display: block; width: 26px; height: 26px; }
+.phonestage.i2017 .x17-ncx { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgba(255,255,255,.45); }
+.phonestage.i2017 .x17-ncx svg { display: block; width: 22px; height: 22px; }
+.phonestage.i2017 .x17-ncx:active { color: rgba(255,255,255,.75); }
+
+/* ---------- Control Centre: blurred backdrop, 18 pt modules on a 4-column grid ---------- */
+.phonestage.i2017 .p-cc { display: none; inset: -50px; padding: 0; overflow: hidden; color: #fff;
+  background: rgba(0,0,0,.3); backdrop-filter: blur(30px) saturate(1.6) brightness(.9); -webkit-backdrop-filter: blur(30px) saturate(1.6) brightness(.9); }
+.phonestage.i2017 .p-cc.open { display: block; animation: x17Veil .15s ease-out; }
+.phonestage.i2017 .p-cc.open .cc-grid, .phonestage.i2017 .p-cc.open .x17-ccbar { transform-origin: 100% 0; animation: x17CCIn .25s cubic-bezier(.2,.9,.3,1); }
+@keyframes x17Fade { from { opacity: 0; } }
+@keyframes x17Veil { from { opacity: .7; } }
+@keyframes x17CCIn { from { transform: translateY(-24px) scale(.9); } }
+.phonestage.i2017 .x17-ccbar { position: absolute; top: 84px; left: 72px; right: 70px; height: 18px; display: flex; align-items: center; justify-content: space-between; font: 600 14px/18px var(--x17-text); letter-spacing: -.2px; }
+.phonestage.i2017 .x17-ccbar span { display: flex; align-items: center; gap: 5px; }
+.phonestage.i2017 .x17-ccbar b { font-weight: 400; }
+.phonestage.i2017 .x17-ccbar .x17-pct { font-weight: 400; margin-right: 2px; }
+.phonestage.i2017 .x17-ccbar svg { display: block; fill: currentColor; }
+.phonestage.i2017 .x17-ccl svg:first-child { width: 17px; height: 11px; }
+.phonestage.i2017 .x17-ccl svg:last-child { width: 15.4px; height: 11px; }
+.phonestage.i2017 .x17-ccr > svg { width: 13px; height: 13px; display: none; }
+.phonestage.i2017.plane .x17-ccr > svg { display: block; }
+.phonestage.i2017 .x17-ccbar .batt { position: relative; display: block; }
+.phonestage.i2017 .x17-ccbar .batt i { position: absolute; display: block; background: currentColor; }
+
+.phonestage.i2017 .cc-grid { position: absolute; top: 138px; left: 50%; width: 298px; margin-left: -149px; display: grid; grid-template-columns: repeat(4, 64px); grid-template-rows: repeat(5, 64px); grid-auto-rows: 64px; gap: 14px; }
+.phonestage.i2017 .cc-mod { border-radius: 18px; background: rgba(28,28,32,.46); overflow: hidden; transition: transform .25s cubic-bezier(.3,1.4,.5,1), background-color .2s; }
+.phonestage.i2017 .t-ic svg { fill: currentColor; stroke: none; }
+.phonestage.i2017 .cc-conn { grid-column: 1 / 3; grid-row: 1 / 3; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; place-items: center; padding: 9px; }
+.phonestage.i2017 .cc-round { position: relative; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.2); color: #fff; transition: background-color .2s, transform .2s; }
+.phonestage.i2017 .cc-round:active { transform: scale(.94); }
+.phonestage.i2017 .cc-round .t-ic { display: grid; place-items: center; }
+.phonestage.i2017 .cc-round .t-ic svg { width: 26px; height: 26px; }
+.phonestage.i2017 .cc-round[data-k="wifi"] .t-ic svg { width: 22px; height: 16px; }
+.phonestage.i2017 .cc-round.on { background: var(--x17-blue); }
+.phonestage.i2017 .cc-round[data-k="plane"].on { background: #ff9500; }
+.phonestage.i2017 .cc-round[data-k="cell"].on { background: #4cd964; }
+
+.phonestage.i2017 .cc-media { grid-column: 3 / 5; grid-row: 1 / 3; position: relative; display: block; padding: 0; }
+.phonestage.i2017 .x17-airplay { position: absolute; top: 11px; right: 11px; width: 24px; height: 24px; color: #fff; opacity: .9; }
+.phonestage.i2017 .x17-airplay svg { width: 100%; height: 100%; display: block; }
+.phonestage.i2017 .cc-song { position: absolute; left: 10px; right: 10px; top: 50px; text-align: center; font: 600 15px/20px var(--x17-text); letter-spacing: -.24px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phonestage.i2017 .cc-ctrls { position: absolute; left: 14px; right: 14px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; }
+.phonestage.i2017 .cc-ctrls button { width: 34px; height: 34px; padding: 5px; color: #fff; border-radius: 50%; transition: background-color .15s; }
+.phonestage.i2017 .cc-ctrls button:active { background: rgba(255,255,255,.18); }
+.phonestage.i2017 .cc-ctrls button:not(.cc-play) { opacity: .5; }
+.phonestage.i2017 .cc-ctrls svg { display: block; }
+
+.phonestage.i2017 .cc-small { display: grid; }
+.phonestage.i2017 .cc-sq { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; color: #fff; transition: background-color .2s, color .2s; }
+.phonestage.i2017 .cc-sq .t-ic { display: grid; place-items: center; }
+.phonestage.i2017 .cc-sq .t-ic svg { width: 28px; height: 28px; }
+.phonestage.i2017 .cc-sq:active { background: rgba(255,255,255,.14); }
+.phonestage.i2017 .cc-sq.on { background: #fff; color: var(--x17-blue); }
+.phonestage.i2017 .cc-sq[data-k="rotlock"].on { color: #ff3b30; }
+.phonestage.i2017 .cc-sq[data-k="moon"].on { color: #5856d6; }
+.phonestage.i2017 .cc-rot { grid-column: 1; grid-row: 3; }
+.phonestage.i2017 .x17-dnd { grid-column: 2; grid-row: 3; }
+.phonestage.i2017 .cc-bright { grid-column: 3; grid-row: 3 / 5; }
+.phonestage.i2017 .cc-vol { grid-column: 4; grid-row: 3 / 5; }
+.phonestage.i2017 .x17-mirror { grid-column: 1 / 3; grid-row: 4; display: grid; }
+.phonestage.i2017 .cc-wide { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding: 0 14px; border-radius: inherit; color: #fff; text-align: left; font: 400 13px/16px var(--x17-text); letter-spacing: -.08px; }
+.phonestage.i2017 .cc-wide .t-ic svg { width: 24px; height: 24px; display: block; }
+.phonestage.i2017 .cc-wide:active { background: rgba(255,255,255,.14); }
+.phonestage.i2017 .cc-wide.on { background: #fff; color: #000; }
+.phonestage.i2017 .cc-slider { position: relative; display: block; padding: 0; }
+.phonestage.i2017 .cc-slider::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--v, 60%); background: #fff; pointer-events: none; }
+.phonestage.i2017 .cc-slider .t-ic { position: absolute; left: 50%; bottom: 17px; width: 26px; height: 26px; margin-left: -13px; z-index: 1; color: #8e8e93; transition: color .15s; }
+.phonestage.i2017 .cc-slider .t-ic svg { width: 26px; height: 26px; display: block; }
+.phonestage.i2017 .cc-slider.x17-low .t-ic { color: #fff; }
+.phonestage.i2017 .cc-slider input { z-index: 2; touch-action: none; }
+
+/* ---------- home screen ---------- */
+.phonestage.i2017 .p-home { padding: 0; display: flex; flex-direction: column; transform-origin: 50% 46%; transition: transform .46s cubic-bezier(.22,.9,.3,1), opacity .32s ease; }
+.phonestage.i2017.on-lock .p-home { visibility: hidden; }
+.phonestage.i2017.on-app .p-home, .phonestage.i2017.recents-open .p-home { transform: scale(1.14); opacity: 0; }
+.phonestage.i2017 .p-pages { flex: 1; min-height: 0; margin: 0; }
+.phonestage.i2017 .p-pages > .p-grid { padding: 70px 27px 0; display: grid; grid-template-columns: repeat(4, 60px); grid-template-rows: repeat(6, minmax(0, 1fr)); justify-content: space-between; align-content: stretch; align-items: start; gap: 0; }
+.phonestage.i2017 .p-app-ic { width: 60px; gap: 0; padding: 0; opacity: 1; transform: none; color: #fff; font: 400 12px/14px var(--x17-text); letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+.phonestage.i2017 .p-home.in .p-app-ic { animation: none; }
+.phonestage.i2017 .p-app-ic .ic { position: relative; width: 60px; height: 60px; border-radius: 13.5px; overflow: hidden; background: #d1d1d6; box-shadow: none; transform: none; transition: filter .12s; max-width: none; }
+.phonestage.i2017 .p-app-ic .ic svg { display: block; width: 100%; height: 100%; }
+.phonestage.i2017 .p-app-ic:active .ic { transform: none; filter: brightness(.72); }
+.phonestage.i2017 .p-app-ic .lbl { display: block; margin-top: 5px; max-width: 76px; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.28); letter-spacing: -.05px; }
+.phonestage.i2017 .p-app-ic:focus-visible { outline: none; }
+.phonestage.i2017 .p-app-ic:focus-visible .ic { outline: 2px solid #fff; outline-offset: 2px; }
+.phonestage.i2017 .p-dots { display: flex; justify-content: center; align-items: center; gap: 9px; height: 24px; padding: 0; flex: none; }
+.phonestage.i2017 .p-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.36); }
+.phonestage.i2017 .p-dots i.on { background: #fff; }
+.phonestage.i2017 .p-dock {
+  position: relative; flex: none; display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; align-items: center; gap: 0;
+  height: 96px; margin: 0 8px 8px; padding: 0 19px; border-radius: 31px; border: 0;
+  background: rgba(255,255,255,.27); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); box-shadow: none; animation: none;
+}
+.phonestage.i2017 .p-dock::before, .phonestage.i2017 .p-dock::after { content: none; display: none; }
+/* unlocking: the icons fly in from the edges, the dock rises */
+.phonestage.i2017 .p-home.in .p-pages { animation: x17Zoom .6s cubic-bezier(.16,.84,.28,1) both; }
+.phonestage.i2017 .p-home.in .p-dock { animation: x17Rise .55s cubic-bezier(.16,.84,.28,1) both; }
+@keyframes x17Zoom { from { opacity: 0; transform: scale(1.4); } 45% { opacity: 1; } }
+@keyframes x17Rise { from { opacity: 0; transform: translateY(46px) scale(1.06); } 50% { opacity: 1; } }
+
+/* ---------- apps: large-title navigation ---------- */
+.phonestage.i2017 .p-appview { background: #fff; color: #000; font-family: var(--x17-text); }
+.phonestage.i2017 .p-appview.opening { animation: x17Open .4s cubic-bezier(.2,.9,.25,1); }
+.phonestage.i2017 .p-appview.closing { animation: x17Close .3s cubic-bezier(.4,0,.3,1) forwards; }
+@keyframes x17Open { from { transform: scale(.16); border-radius: 60px; } to { border-radius: 39px; } }
+@keyframes x17Close { 80% { opacity: 1; } to { transform: scale(.16); opacity: 0; border-radius: 60px; } }
+.phonestage.i2017 .p-appbar {
+  position: relative; z-index: 2; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 44px 52px; align-items: center; justify-content: stretch;
+  height: auto; box-sizing: border-box; padding: 44px 0 0; gap: 0; color: #000; font: inherit;
+  background: rgba(248,248,248,.86); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border-bottom: .5px solid rgba(0,0,0,.3); box-shadow: none; transition: none;
+}
+.phonestage.i2017 .p-appbar .ab-back { display: none !important; }
+.phonestage.i2017 .p-appbar .ab-back.x17-keep { grid-row: 1; grid-column: 1; position: relative; z-index: 1; left: auto; bottom: auto; height: 44px; margin: 0; padding: 0 8px 0 8px !important; gap: 6px; background: none; font: 400 17px/22px var(--x17-text); letter-spacing: -.41px; }
+.phonestage.i2017 .p-appbar .ab-back:active { opacity: .3; background: none; }
+.phonestage.i2017 .p-appbar .chev { display: block; margin: 0; font-size: 0; line-height: 0; }
+.phonestage.i2017 .x17-chev { display: block; width: 13px; height: 21px; }
+.phonestage.i2017 .ab-back-txt { font-size: 17px; }
+.phonestage.i2017 .p-appbar .ab-title { grid-row: 2; grid-column: 1 / -1; align-self: start; margin-top: 3px; padding: 0 16px; text-align: left; font: 700 34px/41px var(--x17-display); letter-spacing: .25px; color: #000; }
+.phonestage.i2017 .x17-scrolled .p-appbar, .phonestage.i2017 .x17-small .p-appbar { grid-template-rows: 44px 0; }
+.phonestage.i2017 .x17-scrolled .p-appbar .ab-title, .phonestage.i2017 .x17-small .p-appbar .ab-title { grid-row: 1; grid-column: 1 / -1; align-self: center; margin: 0; padding: 0 88px; text-align: center; font: 600 17px/22px var(--x17-text); letter-spacing: -.41px; pointer-events: none; animation: x17Fade .2s; }
+.phonestage.i2017 .x17-has-search .p-appbar { grid-template-rows: 44px 52px 46px; }
+.phonestage.i2017 .x17-search { grid-row: 3; grid-column: 1 / -1; align-self: start; position: relative; display: block; height: 36px; margin: 0 16px; border-radius: 10px; background: rgba(142,142,147,.12); }
+.phonestage.i2017 .x17-search input { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 0; padding: 0 8px 0 30px; border: 0; outline: 0; background: none; color: #000; font: 400 17px/22px var(--x17-text); letter-spacing: -.41px; }
+.phonestage.i2017 .x17-search input::placeholder { color: #8e8e93; }
+.phonestage.i2017 .x17-search input::-webkit-search-decoration { -webkit-appearance: none; }
+.phonestage.i2017 .x17-mag { position: absolute; left: 9px; top: 11px; width: 14px; height: 14px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='5.8' cy='5.8' r='4.7' fill='none' stroke='%238e8e93' stroke-width='1.6'/%3E%3Cpath d='M9.3 9.3l3.6 3.6' stroke='%238e8e93' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.phonestage.i2017 .x17-scrolled.x17-has-search .p-appbar { grid-template-rows: 44px 0 0; }
+.phonestage.i2017 .x17-scrolled .x17-search { display: none; }
+.phonestage.i2017 .p-appbody { padding-bottom: 34px; background: #fff; -webkit-overflow-scrolling: touch; }
+
+/* shared controls inside apps */
+.phonestage.i2017 .p-appview .toolbar { gap: 4px; padding: 0 8px; min-height: 44px; background: rgba(248,248,248,.92); border-bottom: .5px solid rgba(0,0,0,.25); }
+.phonestage.i2017 .p-appview .btn { min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--x17-blue); font: 400 17px/22px var(--x17-text); letter-spacing: -.41px; filter: none; }
+.phonestage.i2017 .p-appview .btn:active { opacity: .3; filter: none; }
+.phonestage.i2017 .p-appview .field { min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: rgba(142,142,147,.14); color: #000; font: 400 17px/22px var(--x17-text); }
+.phonestage.i2017 .p-appview .muted { color: #8e8e93; }
+
+/* Settings: grouped table, 44 pt rows, inset separators, green switches, blue checkmark */
+.phonestage.i2017 .p-appview[data-app="settings"] .p-appbody { background: #efeff4; }
+.phonestage.i2017 .settings { display: block; padding: 0 0 36px; font: 400 17px/22px var(--x17-text); letter-spacing: -.41px; }
+.phonestage.i2017 .settings section { margin-top: 35px; }
+.phonestage.i2017 .settings h3 { margin: 0 0 7px; padding: 0 15px; color: #6d6d72; font: 400 13px/16px var(--x17-text); letter-spacing: -.08px; text-transform: uppercase; }
+.phonestage.i2017 .settings .era-row { display: block; background: #fff; border-top: .5px solid #c8c7cc; border-bottom: .5px solid #c8c7cc; }
+.phonestage.i2017 .settings .era-pick {
+  position: relative; display: grid; grid-template-columns: 29px 1fr auto 20px; align-items: center; column-gap: 15px;
+  width: 100%; height: 44px; padding: 0 15px; margin: 0; border: 0; border-radius: 0; background: #fff; color: #000; text-align: left; font: inherit;
+}
+.phonestage.i2017 .settings .era-pick:active { background: #d9d9d9; }
+.phonestage.i2017 .settings .era-pick:not(.on)::before { content: ""; grid-column: 4; grid-row: 1; justify-self: end; width: 8px; height: 13px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1.5 1.5l5 5-5 5' fill='none' stroke='%23c7c7cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.phonestage.i2017 .settings .era-pick .muted { margin-right: 6px; }
+.phonestage.i2017 .settings .era-pick + .era-pick::after { content: ""; position: absolute; left: 59px; right: 0; top: 0; height: var(--x17-hair); background: #c8c7cc; }
+.phonestage.i2017 .settings .era-pick.on::before { content: ""; grid-column: 4; grid-row: 1; width: 14px; height: 11px; justify-self: end;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 11'%3E%3Cpath d='M1.4 5.8l3.8 3.7L12.6 1.4' fill='none' stroke='%23007aff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.phonestage.i2017 .settings .era-pick .thumb { grid-column: 1; grid-row: 1; width: 29px; height: 29px; margin: 0; aspect-ratio: auto; border-radius: 6.5px; display: grid; place-items: center; }
+.phonestage.i2017 .settings .era-pick .thumb b { position: static; width: 13px; height: 9px; border-radius: 2px; border: 0; }
+.phonestage.i2017 .settings .era-pick .thumb.phone-thumb b { width: 9px; height: 17px; border: 1.5px solid #111; border-radius: 2.5px; }
+.phonestage.i2017 .settings .era-pick .thumb i { display: none; }
+.phonestage.i2017 .settings .era-pick strong { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400; }
+.phonestage.i2017 .settings .era-pick .muted { grid-column: 3; grid-row: 1; font-size: 17px; color: #8e8e93; }
+.phonestage.i2017 .settings .switch {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 15px; background: #fff; color: #000;
+}
+.phonestage.i2017 .settings .switch:first-of-type { border-top: .5px solid #c8c7cc; }
+.phonestage.i2017 .settings .switch:last-child { border-bottom: .5px solid #c8c7cc; }
+.phonestage.i2017 .settings .switch + .switch::before { content: ""; position: absolute; left: 15px; right: 0; top: 0; height: var(--x17-hair); background: #c8c7cc; }
+.phonestage.i2017 .settings input[type="checkbox"] {
+  order: 2; appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 16px;
+  background: #fff; box-shadow: inset 0 0 0 1.5px #e5e5ea; transition: background-color .25s, box-shadow .25s; cursor: pointer;
+}
+.phonestage.i2017 .settings input[type="checkbox"]::before { content: ""; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16), 0 0 0 .5px rgba(0,0,0,.04); transition: transform .3s cubic-bezier(.3,1.3,.5,1); }
+.phonestage.i2017 .settings input[type="checkbox"]:checked { background: #4cd964; box-shadow: inset 0 0 0 16px #4cd964; }
+.phonestage.i2017 .settings input[type="checkbox"]:checked::before { transform: translateX(20px); }
+.phonestage.i2017 .settings .switch .field { flex: 1; min-width: 0; height: 44px; padding: 0; background: none; border-radius: 0; text-align: right; color: #8e8e93; }
+.phonestage.i2017 .settings .gfx-select { appearance: none; -webkit-appearance: none; margin: 0; padding: 0 22px 0 0; border: 0; border-radius: 0; height: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13'%3E%3Cpath d='M1.5 1.5l5 5-5 5' fill='none' stroke='%23c7c7cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 8px 13px no-repeat; color: #8e8e93; font: 400 17px var(--x17-text); text-align: right; direction: rtl; }
+.phonestage.i2017 .settings section > .btn { display: block; width: 100%; height: 44px; padding: 0 15px; border-top: .5px solid #c8c7cc; border-bottom: .5px solid #c8c7cc; border-radius: 0; background: #fff; color: #ff3b30; text-align: center; }
+.phonestage.i2017 .settings section > .btn:active { opacity: 1; background: #d9d9d9; }
+
+/* Calculator: black, round 75 pt keys, light-grey function row, orange operators, no navigation bar */
+.phonestage.i2017 .p-appview[data-app="calc"] { background: #000; }
+.phonestage.i2017 .p-appview[data-app="calc"] .p-appbar { grid-template-rows: 0 0; padding-top: 44px; background: #000; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.phonestage.i2017 .p-appview[data-app="calc"] .p-appbar > * { display: none !important; }
+.phonestage.i2017 .p-appview[data-app="calc"] .p-appbody { background: #000; padding-bottom: 34px; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 16px 10px; gap: 0; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-screen { padding: 0 12px 8px; border: 0; background: none; color: #fff; font: 300 88px/1.05 var(--x17-display); letter-spacing: -2px; text-align: right; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys .btn { aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 999px; background: #333; color: #fff; font: 400 36px/1 var(--x17-display); letter-spacing: 0; transition: background-color .35s; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys .btn:active { opacity: 1; background: #737373; transition: none; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys .btn:nth-child(-n+3) { background: #a5a5a5; color: #000; font-size: 31px; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys .btn:nth-child(-n+3):active { background: #d9d9d9; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys .btn:is(:nth-child(4), :nth-child(8), :nth-child(12), :nth-child(16), .eq) { background: #ff9500; color: #fff; font-size: 40px; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys .btn:is(:nth-child(4), :nth-child(8), :nth-child(12), :nth-child(16), .eq):active { background: #fcc78d; }
+.phonestage.i2017 .p-appview[data-app="calc"] .calc-keys .btn:nth-child(17) { aspect-ratio: auto; text-align: left; padding-left: 29px; }
+.phonestage.i2017:has(.p-appview[data-app="calc"]:not(.closing):not(.x17-shot)).on-app .p-status { color: #fff; }
+.phonestage.i2017:has(.p-appview[data-app="calc"]:not(.closing):not(.x17-shot)).on-app .p-nav .pill { background: #fff; }
+
+/* Terminal: dark bar over a black console; Camera: all black, no bar title */
+.phonestage.i2017 .p-appview:is([data-app="terminal"], [data-app="camera"]) { background: #000; color: #fff; }
+.phonestage.i2017 .p-appview[data-app="terminal"] .p-appbar { background: rgba(22,22,24,.9); border-bottom-color: rgba(255,255,255,.16); }
+.phonestage.i2017 .p-appview:is([data-app="terminal"], [data-app="camera"]) .p-appbar .ab-title { color: #fff; }
+.phonestage.i2017 .p-appview[data-app="terminal"] .p-appbody { background: #0c0c0c; }
+.phonestage.i2017 .p-appview[data-app="terminal"] .term { padding: 10px 12px; font-family: ui-monospace, Menlo, "SF Mono", "DejaVu Sans Mono", monospace; font-size: 13px; }
+.phonestage.i2017 .p-appview[data-app="camera"] .p-appbar { grid-template-rows: 44px 0; background: #000; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.phonestage.i2017 .p-appview[data-app="camera"] .p-appbar .ab-title { display: none; }
+.phonestage.i2017 .p-appview[data-app="camera"] .p-appbar .ab-back { color: #fff !important; }
+.phonestage.i2017 .p-appview[data-app="camera"] .p-appbody { background: #000; }
+.phonestage.i2017 .p-appview[data-app="camera"] .cam-badge { top: 12px; background: rgba(0,0,0,.45); font: 600 11px/16px var(--x17-text); letter-spacing: .04em; text-transform: uppercase; }
+.phonestage.i2017 .p-appview[data-app="camera"] .cam-bar { padding: 18px 22px 22px; background: #000; }
+.phonestage.i2017 .p-appview[data-app="camera"] .cam-thumb { width: 44px; height: 44px; border: 0; border-radius: 4px; }
+.phonestage.i2017 .p-appview[data-app="camera"] .cam-shutter { width: 70px; height: 70px; border: 0; background: #fff; box-shadow: 0 0 0 4px #000 inset, 0 0 0 6px #fff; }
+.phonestage.i2017 .ap.ap-camera .btn.cam-toggle { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #ffd60a; font: 600 13px/18px var(--x17-text); letter-spacing: .02em; text-transform: uppercase; }
+.phonestage.i2017:has(.p-appview:is([data-app="terminal"], [data-app="camera"]):not(.closing):not(.x17-shot)).on-app .p-status { color: #fff; }
+.phonestage.i2017:has(.p-appview:is([data-app="terminal"], [data-app="camera"]):not(.closing):not(.x17-shot)).on-app .p-nav .pill { background: #fff; }
+
+/* Notes: yellow tint, paper-white page, bottom toolbar */
+.phonestage.i2017 .p-appview[data-app="notepad"] .ios-back { color: #e2a300 !important; }
+.phonestage.i2017 .p-appview[data-app="notepad"] .notepad .toolbar { order: 2; justify-content: space-between; padding: 0 8px; border-top: .5px solid rgba(0,0,0,.25); border-bottom: 0; }
+.phonestage.i2017 .p-appview[data-app="notepad"] .notepad .btn { color: #e2a300; }
+.phonestage.i2017 .p-appview[data-app="notepad"] .notepad textarea { padding: 14px 16px; font: 400 17px/23px var(--x17-text); letter-spacing: -.41px; background: #fff; color: #000; }
+
+/* Files: grouped location list and a grid of documents */
+.phonestage.i2017 .p-appview[data-app="files"] .p-appbody, .phonestage.i2017 .p-appview[data-app="computer"] .p-appbody { background: #efeff4; }
+.phonestage.i2017 .p-appview .explorer { display: block; height: auto; }
+.phonestage.i2017 .p-appview .explorer aside { display: block; margin: 22px 0 0; padding: 0; background: #fff; border: 0; border-top: .5px solid #c8c7cc; border-bottom: .5px solid #c8c7cc; }
+.phonestage.i2017 .p-appview .explorer aside button { position: relative; display: flex; align-items: center; gap: 15px; height: 44px; padding: 0 15px; border-radius: 0; color: #000; font: 400 17px/22px var(--x17-text); letter-spacing: -.41px; }
+.phonestage.i2017 .p-appview .explorer aside button + button::before { content: ""; position: absolute; left: 59px; right: 0; top: 0; height: var(--x17-hair); background: #c8c7cc; }
+.phonestage.i2017 .p-appview .explorer aside button:active { background: #d9d9d9; }
+.phonestage.i2017 .p-appview .explorer aside button.on { background: #fff; color: var(--x17-blue); }
+.phonestage.i2017 .p-appview .explorer .fx-ic { width: 29px; height: 29px; display: grid; place-items: center; }
+.phonestage.i2017 .p-appview .explorer .fx-ic svg { width: 26px; height: 26px; }
+.phonestage.i2017 .p-appview .explorer .fx-bar { min-height: 0; margin: 26px 0 0; padding: 0 15px 6px; background: none; border: 0; color: #6d6d72; font: 400 13px/16px var(--x17-text); text-transform: uppercase; letter-spacing: -.08px; }
+.phonestage.i2017 .p-appview .explorer .fx-up { display: none; }
+.phonestage.i2017 .p-appview .explorer .files { grid-template-columns: repeat(3, 1fr); gap: 18px 10px; padding: 14px 15px 20px; background: #fff; border-top: .5px solid #c8c7cc; border-bottom: .5px solid #c8c7cc; }
+.phonestage.i2017 .p-appview .explorer .file { padding: 4px; border: 0; border-radius: 10px; color: #000; font: 400 13px/16px var(--x17-text); }
+.phonestage.i2017 .p-appview .explorer .file svg { width: 64px; height: 64px; }
+.phonestage.i2017 .p-appview .explorer .file:hover { background: none; }
+.phonestage.i2017 .p-appview .explorer .file.sel { background: rgba(0,122,255,.12); }
+.phonestage.i2017 .p-appview .explorer .fx-empty { color: #8e8e93; text-align: center; font-size: 15px; }
+
+/* Mines: flat tiles */
+.phonestage.i2017 .p-appview .mines-grid { border: 0; gap: 2px; }
+.phonestage.i2017 .p-appview .cell { border: 0; border-radius: 5px; background: #c7c7cc; color: #000; }
+.phonestage.i2017 .p-appview .cell.open { border: 0; background: #f2f2f7; }
+.phonestage.i2017 .p-appview .cell.boom { background: #ff3b30; }
+.phonestage.i2017 .p-appview .about h2 { font: 700 28px/34px var(--x17-display); }
+
+/* ---------- app switcher: cards stacked side by side, newest on the right ---------- */
+.phonestage.i2017 .p-recents {
+  --cw: min(64cqw, 29.2cqh);
+  flex-direction: row-reverse; justify-content: flex-start; align-items: center; gap: 0;
+  padding: 0 calc((100cqw - var(--cw)) / 2); scroll-snap-type: none; scrollbar-width: none;
+  background: rgba(0,0,0,.16); animation: none;
+}
+.phonestage.i2017 .p-recents::-webkit-scrollbar { display: none; }
+/* the blur is painted on the wallpaper itself, so it also works inside the 3D device on the desktop stage */
+.phonestage.i2017 .p-wall { transition: filter .2s ease-out, transform .2s ease-out; }
+.phonestage.i2017.recents-open .p-wall { filter: blur(20px) saturate(1.3) brightness(.7); transform: scale(1.1); }
+.phonestage.i2017.recents-open .p-appview:not(.x17-shot) { visibility: hidden; }
+.phonestage.i2017 .rcard {
+  position: relative; flex: 0 0 var(--cw); width: var(--cw); height: auto; aspect-ratio: 375 / 812; margin-top: 26px;
+  overflow: visible; border: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; color: #fff; scroll-snap-align: none;
+  z-index: calc(40 - var(--x17i, 0)); animation: x17Card .3s cubic-bezier(.2,.86,.26,1) backwards; animation-delay: calc(var(--x17i, 0) * 20ms);
+}
+.phonestage.i2017 .rcard + .rcard { margin-right: calc(var(--cw) * -.5); }
+@keyframes x17Card { from { transform: translateX(calc(14% + var(--x17i, 0) * 8%)) scale(1.16); } }
+.phonestage.i2017 .rcard > header { position: absolute; left: 2px; top: -41px; display: flex; align-items: center; gap: 8px; padding: 0; background: none; color: #fff; font: 400 14px/18px var(--x17-text); letter-spacing: -.15px; white-space: nowrap; }
+.phonestage.i2017 .x17-rc-ic { display: block; width: 29px; height: 29px; border-radius: 6.5px; overflow: hidden; }
+.phonestage.i2017 .x17-rc-ic svg { display: block; width: 100%; height: 100%; }
+.phonestage.i2017 .rcard .snap { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: calc(var(--cw) * .104); background: #fff; color: #000; box-shadow: -6px 0 26px rgba(0,0,0,.34), 0 0 0 .5px rgba(0,0,0,.2); }
+.phonestage.i2017 .rcard .snap > * { pointer-events: none; }
+.phonestage.i2017 .x17-shot { position: absolute; inset: auto; left: 0; top: 0; right: auto; bottom: auto; width: 100cqw; height: 100cqh; z-index: auto; transform: scale(var(--k, .62)); transform-origin: 0 0; animation: none !important; visibility: visible !important; }
+.phonestage.i2017 .x17-ghost { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4.6%; padding: 0 7% 0; background: #fff; }
+.phonestage.i2017 .x17-ghost .x17-ghost-bar { display: block; height: 22%; margin: 0 -7.5%; background: #f8f8f8; border-bottom: .5px solid rgba(0,0,0,.2); }
+.phonestage.i2017 .x17-ghost b { margin-top: -15%; font: 700 21px/1.2 var(--x17-display); }
+.phonestage.i2017 .x17-ghost .x17-ghost-row { display: block; height: 2.6%; border-radius: 4px; background: #ececf0; }
+.phonestage.i2017 .x17-ghost .x17-ghost-row:nth-child(odd) { width: 70%; }
+.phonestage.i2017 .p-recents .empty { width: 100%; color: rgba(255,255,255,.8); font: 400 17px var(--x17-text); }
+.phonestage.i2017 .rc-clear { display: none; }
+.phonestage.i2017 .x17-shot .x17-shot-status { position: absolute; left: 0; right: 0; top: 0; z-index: 5; visibility: visible !important; }
+.phonestage.i2017 .x17-shot .x17-shot-status .p-time { visibility: visible !important; }
+.phonestage.i2017 .x17-shot .x17-shot-status .p-left { display: none !important; }
+/* hold a card: red minus badges at each card's top-left corner; tap one or swipe a card up to close it */
+.phonestage.i2017 .x17-minus { position: absolute; z-index: 3; top: -8px; left: -8px; width: 22px; height: 22px; border-radius: 50%; background: #ff3b30;
+  box-shadow: 0 1px 3px rgba(0,0,0,.35); transform: scale(0); opacity: 0; transition: transform .22s cubic-bezier(.3,1.5,.5,1), opacity .15s; pointer-events: none; }
+.phonestage.i2017 .x17-minus::after { content: ""; position: absolute; left: 6px; top: 10px; width: 10px; height: 2px; border-radius: 1px; background: #fff; }
+.phonestage.i2017 .p-recents.x17-edit .x17-minus { transform: none; opacity: 1; pointer-events: auto; }
+.phonestage.i2017 .p-recents.x17-edit .x17-minus::before { content: ""; position: absolute; inset: -10px; }
+
+/* ---------- misc ---------- */
+.phonestage.i2017 .toast { bottom: 96px; padding: 10px 16px; border-radius: 14px; background: rgba(30,30,32,.84); font: 400 15px/20px var(--x17-text); letter-spacing: -.24px; }
+
+/* ---------- boot: a white mark on black, nothing else ---------- */
+body.phone-i2017 .boot { background: #000; gap: 0; }
+body.phone-i2017 .boot-logo {
+  width: 78px; height: 78px; border-radius: 0; animation: x17Boot .6s ease-out both;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='5' y='8' width='38' height='26' rx='5' fill='none' stroke='%23fff' stroke-width='3.6'/%3E%3Ccircle cx='24' cy='21' r='5.2' fill='%23fff'/%3E%3Crect x='16.5' y='38.5' width='15' height='3.6' rx='1.8' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.phone-i2017 .boot-bar { display: none; }
+body.phone-i2017 .boot-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@keyframes x17Boot { from { opacity: 0; } }
+
+/* ---------- full screen on a real phone ---------- */
+@media (max-width: 700px), (max-height: 640px) {
+  .phonestage.i2017 .side-btns { display: none; }
+  .phonestage.i2017 .screen { box-shadow: none; }
+}
+
+/* ---------- Smooth graphics: no live blur, so glass gets a richer tint ---------- */
+html.perf-lite .phonestage.i2017 .p-dock { background: rgba(150,146,178,.5); }
+html.perf-lite .phonestage.i2017 .p-notif, html.perf-lite .phonestage.i2017 .p-nc .p-notif { background: rgba(246,246,248,.95); }
+html.perf-lite .phonestage.i2017 .cc-slider { background: rgba(70,70,78,.8); }
+html.perf-lite .phonestage.i2017.recents-open .p-wall { filter: brightness(.55); transform: none; }
+html.perf-lite .phonestage.i2017 .p-lock-act { background: rgba(36,36,44,.72); }
+html.perf-lite .phonestage.i2017 .p-cc { background: rgba(16,16,22,.92); }
+html.perf-lite .phonestage.i2017 .cc-mod { background: rgba(70,70,78,.62); }
+html.perf-lite .phonestage.i2017 .p-recents { background: rgba(6,6,16,.82); }
+html.perf-lite .phonestage.i2017 .p-appbar { background: rgba(248,248,248,.99); }
+html.perf-lite .phonestage.i2017 .p-appview:is([data-app="calc"], [data-app="camera"]) .p-appbar { background: #000; }
+html.perf-lite .phonestage.i2017 .p-appview[data-app="terminal"] .p-appbar { background: #161618; }
+html.perf-lite .phonestage.i2017 .p-home.in .p-pages, html.perf-lite .phonestage.i2017 .p-home.in .p-dock { animation-duration: .35s; }
+
+/* ---------- reduced motion: no staggered cards ---------- */
+body.no-motion .phonestage.i2017 .rcard { animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .phonestage.i2017 .rcard { animation-delay: 0s; } }
+
+/* The cover sheet carries its own copy of the wallpaper, so its platters and buttons need no live backdrop blur:
+   a denser frosted tint reads the same and keeps the 3D desktop stage from dropping tiles while the sheet slides. */
+.phonestage.i2017 .p-nc .p-notif { background: rgba(244,244,247,.8); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.phonestage.i2017 .p-nc .p-notif::before { background: rgba(255,255,255,.35); }
+.phonestage.i2017 .p-nc .p-lock-act { background: rgba(40,40,46,.58); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Control Centre blurs what is under it with a plain filter on those layers rather than a live backdrop blur:
+   it looks the same, and it paints reliably inside the 3D device on the desktop stage. */
+.phonestage.i2017 .p-cc { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0,0,0,.22); }
+.phonestage.i2017.cc-open :is(.p-wall, .p-home, .p-lock, .p-appview:not(.x17-shot)) { filter: blur(26px) saturate(1.6) brightness(.85); }
+.phonestage.i2017.cc-open .p-wall { transform: scale(1.1); }
+html.perf-lite .phonestage.i2017.cc-open :is(.p-wall, .p-home, .p-lock, .p-appview) { filter: none; }
+

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+  <!-- ErrorOS original: dark navy field with glowing blue-cyan light trails (2011 phone era) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#01040b"/>
+      <stop offset=".45" stop-color="#04122a"/>
+      <stop offset=".8" stop-color="#062046"/>
+      <stop offset="1" stop-color="#020814"/>
+    </linearGradient>
+    <radialGradient id="haze" cx=".55" cy=".62" r=".6">
+      <stop offset="0" stop-color="#1b6fae" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#0b3a6e" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haze2" cx=".2" cy=".25" r=".45">
+      <stop offset="0" stop-color="#0e4f86" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beamA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#33b5e5" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#5fd0ff" stop-opacity=".9"/>
+      <stop offset=".7" stop-color="#bff0ff"/>
+      <stop offset="1" stop-color="#33b5e5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1e88e5" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#2fa8ff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#1e88e5" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <rect width="400" height="720" fill="url(#bg)"/>
+  <rect width="400" height="720" fill="url(#haze)"/>
+  <rect width="400" height="720" fill="url(#haze2)"/>
+  <!-- wide soft glows under the trails -->
+  <g filter="url(#glow)" fill="none" stroke-linecap="round">
+    <path d="M-40 520C60 430 170 470 250 410S380 280 450 300" stroke="#1d8fd8" stroke-width="16" opacity=".45"/>
+    <path d="M-40 600C80 560 180 600 280 520S400 430 460 450" stroke="#0f6fc0" stroke-width="12" opacity=".4"/>
+    <path d="M-30 300C80 260 140 330 240 300S360 190 440 170" stroke="#1a7fca" stroke-width="10" opacity=".3"/>
+  </g>
+  <!-- the light trails -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M-40 520C60 430 170 470 250 410S380 280 450 300" stroke="url(#beamA)" stroke-width="2.4"/>
+    <path d="M-40 532C60 446 172 484 252 424S382 296 450 314" stroke="url(#beamB)" stroke-width="1.2" opacity=".8"/>
+    <path d="M-40 600C80 560 180 600 280 520S400 430 460 450" stroke="url(#beamA)" stroke-width="1.8" opacity=".85"/>
+    <path d="M-40 612C80 576 184 614 284 536S402 446 460 466" stroke="url(#beamB)" stroke-width="1" opacity=".6"/>
+    <path d="M-30 300C80 260 140 330 240 300S360 190 440 170" stroke="url(#beamB)" stroke-width="1.6" opacity=".75"/>
+    <path d="M-30 650C100 640 220 690 440 600" stroke="url(#beamB)" stroke-width="1" opacity=".5"/>
+    <path d="M-20 150C120 130 220 200 430 90" stroke="url(#beamB)" stroke-width=".9" opacity=".35"/>
+  </g>
+  <g filter="url(#soft)" fill="none" stroke-linecap="round">
+    <path d="M60 455C120 440 190 455 250 410" stroke="#dff7ff" stroke-width="1.6" opacity=".7"/>
+    <path d="M150 585C200 590 240 560 280 520" stroke="#dff7ff" stroke-width="1.2" opacity=".5"/>
+  </g>
+</svg>

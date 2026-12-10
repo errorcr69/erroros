@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<title>Install a real OS on your PC · ErrorOS</title>
+<meta name="description" content="An ErrorOS guide: pick an operating system, try it in a virtual machine, make a bootable USB, dual boot safely and verify your download.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="install.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="wordmark" href="./">Error<span>OS</span></a>
+    <nav aria-label="Page sections">
+      <a class="opt" href="#choose">Choose an OS</a>
+      <a href="#paths">Install</a>
+      <a class="opt" href="#faq">FAQ</a>
+      <a href="run.html">Run in browser</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><i></i>ErrorOS guide</span>
+      <h1><span class="brand">Error<span class="grad">OS</span></span>Install a real OS <span class="grad">on your PC</span></h1>
+      <p class="lede">ErrorOS is a desktop that lives in your browser. When you are ready for the real thing, this guide shows you how to pick an operating system, try it safely in a virtual machine, make a bootable USB stick and install it without losing your files.</p>
+      <div class="cta">
+        <a class="btn primary" href="#choose">Choose an OS</a>
+        <a class="btn" href="run.html">Run in your browser instead</a>
+        <a class="btn" href="./">Back to ErrorOS</a>
+      </div>
+      <div class="hero-meta">
+        <span><b>12</b> operating systems</span>
+        <span><b>4</b> install paths</span>
+        <span>Official download links only</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="warning" aria-labelledby="warn-h">
+    <div class="wrap">
+      <div class="warning" role="note">
+        <div class="ico" aria-hidden="true">!</div>
+        <div>
+          <h2 id="warn-h">Back up first. Installing an OS can erase your disk.</h2>
+          <ul>
+            <li>Copy your documents, photos and anything else you care about to an external drive or cloud storage <b>before</b> you start, and check that the copy opens.</li>
+            <li>Choosing the wrong disk or the "erase disk" option in an installer deletes everything on it. There is no undo.</li>
+            <li>Making a bootable USB wipes the USB stick, too.</li>
+            <li>If you only want to try an OS, use a <a href="#paths" data-open-tab="vm">virtual machine</a>: it cannot touch your real disk.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="choose" aria-labelledby="choose-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">01</span>
+        <h2 id="choose-h">Choose your OS</h2>
+        <p>Every "Official download" button goes to the maker's own page. Download from there only, never from mirrors you do not trust.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter operating systems">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="free" aria-pressed="false">Free</button>
+        <button type="button" data-filter="linux" aria-pressed="false">Linux</button>
+        <button type="button" data-filter="old" aria-pressed="false">Old or low-end PCs</button>
+      </div>
+      <div class="grid" id="os-grid">
+
+        <article class="card" data-tags="">
+          <div class="card-top"><div class="mono" style="--c1:#2563eb;--c2:#38bdf8" aria-hidden="true">W11</div><div><h3>Windows 11</h3><span class="tag">Microsoft · desktop</span></div></div>
+          <p>The current Windows. Best choice for PC games and Windows-only apps. Has stricter hardware rules than Windows 10.</p>
+          <dl class="req"><dt>CPU</dt><dd>1 GHz, 2+ cores, 64-bit, on Microsoft's supported list</dd><dt>RAM</dt><dd>4 GB</dd><dt>Disk</dt><dd>64 GB</dd><dt>Other</dt><dd>UEFI, Secure Boot, TPM 2.0</dd></dl>
+          <div class="licence"><span class="pill paid">Paid</span><span>Needs a licence key to activate. The installer is free to download.</span></div>
+          <a class="btn" href="https://www.microsoft.com/software-download/windows11" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="">
+          <div class="card-top"><div class="mono" style="--c1:#1d4ed8;--c2:#60a5fa" aria-hidden="true">W10</div><div><h3>Windows 10</h3><span class="tag">Microsoft · desktop</span></div></div>
+          <p>Runs on older PCs that cannot meet Windows 11's rules. Mainstream support ended in October 2025, so expect fewer security updates.</p>
+          <dl class="req"><dt>CPU</dt><dd>1 GHz</dd><dt>RAM</dt><dd>2 GB (64-bit)</dd><dt>Disk</dt><dd>32 GB</dd></dl>
+          <div class="licence"><span class="pill paid">Paid</span><span>Needs a licence key to activate. The installer is free to download.</span></div>
+          <a class="btn" href="https://www.microsoft.com/software-download/windows10" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free linux">
+          <div class="card-top"><div class="mono" style="--c1:#ea580c;--c2:#f97316" aria-hidden="true">Ub</div><div><h3>Ubuntu</h3><span class="tag">Linux · beginner friendly</span></div></div>
+          <p>The most popular desktop Linux. Polished, huge community, long-term support (LTS) releases get five years of updates.</p>
+          <dl class="req"><dt>CPU</dt><dd>2 GHz dual-core, 64-bit</dd><dt>RAM</dt><dd>4 GB</dd><dt>Disk</dt><dd>25 GB</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source.</span></div>
+          <a class="btn" href="https://ubuntu.com/download/desktop" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free linux old">
+          <div class="card-top"><div class="mono" style="--c1:#16a34a;--c2:#86efac" aria-hidden="true">Mi</div><div><h3>Linux Mint</h3><span class="tag">Linux · feels like Windows</span></div></div>
+          <p>A calm, familiar desktop with a Start-style menu. A great first Linux for people coming from Windows. The Xfce edition suits older PCs.</p>
+          <dl class="req"><dt>CPU</dt><dd>64-bit</dd><dt>RAM</dt><dd>2 GB (4 GB recommended)</dd><dt>Disk</dt><dd>20 GB</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source.</span></div>
+          <a class="btn" href="https://linuxmint.com/download.php" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free linux">
+          <div class="card-top"><div class="mono" style="--c1:#1e40af;--c2:#3b82f6" aria-hidden="true">Fe</div><div><h3>Fedora Workstation</h3><span class="tag">Linux · up to date</span></div></div>
+          <p>A clean GNOME desktop with recent software, released about every six months. Popular with developers.</p>
+          <dl class="req"><dt>CPU</dt><dd>2 GHz, 64-bit</dd><dt>RAM</dt><dd>2 GB (4 GB recommended)</dd><dt>Disk</dt><dd>15 GB (20 GB recommended)</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source.</span></div>
+          <a class="btn" href="https://fedoraproject.org/workstation/download" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free linux old">
+          <div class="card-top"><div class="mono" style="--c1:#be123c;--c2:#fb7185" aria-hidden="true">De</div><div><h3>Debian</h3><span class="tag">Linux · rock solid</span></div></div>
+          <p>The stable base that Ubuntu and Mint build on. Very reliable, and you can choose a light desktop for old machines.</p>
+          <dl class="req"><dt>CPU</dt><dd>64-bit (other CPUs supported too)</dd><dt>RAM</dt><dd>1 GB (2 GB recommended)</dd><dt>Disk</dt><dd>10 GB</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source.</span></div>
+          <a class="btn" href="https://www.debian.org/distrib/" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free old">
+          <div class="card-top"><div class="mono" style="--c1:#0369a1;--c2:#22d3ee" aria-hidden="true">Re</div><div><h3>ReactOS</h3><span class="tag">Open source · Windows-like</span></div></div>
+          <p>An open-source OS that aims to run Windows apps and drivers. Still alpha software: fun to try in a virtual machine, not for daily use.</p>
+          <dl class="req"><dt>CPU</dt><dd>x86 Pentium or newer</dd><dt>RAM</dt><dd>256 MB (512 MB recommended)</dd><dt>Disk</dt><dd>1 GB</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source (alpha quality).</span></div>
+          <a class="btn" href="https://reactos.org/download/" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free old">
+          <div class="card-top"><div class="mono" style="--c1:#4b5563;--c2:#9ca3af" aria-hidden="true">FD</div><div><h3>FreeDOS</h3><span class="tag">DOS · retro</span></div></div>
+          <p>A free DOS-compatible OS. Runs classic DOS games and tools, and is handy for firmware updates on old hardware.</p>
+          <dl class="req"><dt>CPU</dt><dd>Any x86 PC</dd><dt>RAM</dt><dd>2 MB+ (32 MB is plenty)</dd><dt>Disk</dt><dd>40 MB-plus</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source.</span></div>
+          <a class="btn" href="https://www.freedos.org/download/" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free old">
+          <div class="card-top"><div class="mono" style="--c1:#7c3aed;--c2:#c084fc" aria-hidden="true">Ko</div><div><h3>KolibriOS</h3><span class="tag">Tiny · assembly</span></div></div>
+          <p>A whole graphical OS written in assembly that fits on a floppy disk and boots in seconds. A curiosity worth seeing.</p>
+          <dl class="req"><dt>CPU</dt><dd>i586 or newer</dd><dt>RAM</dt><dd>12 MB</dd><dt>Disk</dt><dd>Boots from a 1.44 MB floppy image, CD or USB</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source.</span></div>
+          <a class="btn" href="https://kolibrios.org/en/download" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free">
+          <div class="card-top"><div class="mono" style="--c1:#0f766e;--c2:#5eead4" aria-hidden="true">Bl</div><div><h3>Android x86 / Bliss OS</h3><span class="tag">Android on a PC</span></div></div>
+          <p>Bliss OS brings Android to ordinary PCs and tablets, continuing the work of the Android-x86 project. App support varies by device.</p>
+          <dl class="req"><dt>CPU</dt><dd>64-bit Intel or AMD</dd><dt>RAM</dt><dd>4 GB recommended</dd><dt>Disk</dt><dd>16 GB-plus</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free and open source. Google apps are optional builds.</span></div>
+          <a class="btn" href="https://blissos.org/" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="free old">
+          <div class="card-top"><div class="mono" style="--c1:#ca8a04;--c2:#22c55e" aria-hidden="true">CF</div><div><h3>ChromeOS Flex</h3><span class="tag">Google · cloud-first</span></div></div>
+          <p>Turns an older PC or Mac into a fast, simple Chromebook-like machine. Check Google's certified models list before you install.</p>
+          <dl class="req"><dt>CPU</dt><dd>Intel or AMD x86-64</dd><dt>RAM</dt><dd>4 GB</dd><dt>Disk</dt><dd>16 GB</dd></dl>
+          <div class="licence"><span class="pill free">Free</span><span>Free for personal use. Erases the whole disk; no dual boot.</span></div>
+          <a class="btn" href="https://chromeenterprise.google/os/chromeosflex/" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+        <article class="card" data-tags="">
+          <div class="card-top"><div class="mono" style="--c1:#525252;--c2:#d4d4d4" aria-hidden="true">Ma</div><div><h3>macOS</h3><span class="tag">Apple · Mac only</span></div></div>
+          <p>Apple's desktop OS. Apple's page explains how to get or reinstall the versions your Mac supports.</p>
+          <dl class="req"><dt>Hardware</dt><dd>A Mac that supports that macOS version</dd><dt>Disk</dt><dd>About 35 GB free to upgrade</dd></dl>
+          <div class="licence"><span class="pill hw">Apple only</span><span>Free with a Mac, but macOS is only licensed to run on Apple hardware. Installing it on a regular PC breaks its licence.</span></div>
+          <a class="btn" href="https://support.apple.com/en-us/102662" target="_blank" rel="noopener">Official download</a>
+        </article>
+
+      </div>
+      <p class="note">Requirements are the makers' published minimums, rounded. More RAM and an SSD make every OS feel faster. Windows needs a licence key to activate.</p>
+    </div>
+  </section>
+
+  <section id="paths" aria-labelledby="paths-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">02</span>
+        <h2 id="paths-h">Step by step</h2>
+        <p>Start with a virtual machine if you are unsure. Move to a USB install when you know you like the OS.</p>
+      </div>
+
+      <div class="tabs">
+        <div class="tablist" role="tablist" aria-label="Install paths">
+          <button type="button" role="tab" id="tab-vm" aria-controls="p-vm" aria-selected="true"><span>A</span>Virtual machine</button>
+          <button type="button" role="tab" id="tab-usb" aria-controls="p-usb" aria-selected="false" tabindex="-1"><span>B</span>Bootable USB</button>
+          <button type="button" role="tab" id="tab-dual" aria-controls="p-dual" aria-selected="false" tabindex="-1"><span>C</span>Dual boot</button>
+          <button type="button" role="tab" id="tab-hash" aria-controls="p-hash" aria-selected="false" tabindex="-1"><span>D</span>Verify download</button>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p-vm" aria-labelledby="tab-vm" tabindex="0">
+          <h3>A. Try it safely in a virtual machine</h3>
+          <p>A virtual machine (VM) is a pretend computer inside a window. The guest OS gets its own virtual disk file, so your real disk and files stay untouched. Delete the VM and it is gone.</p>
+          <div class="tools">
+            <a class="tool" href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener"><b>VirtualBox</b><small>Windows, Linux, Intel Mac · free</small></a>
+            <a class="tool" href="https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion" target="_blank" rel="noopener"><b>VMware Workstation / Fusion</b><small>Windows, Linux, Mac · free for personal use</small></a>
+            <a class="tool" href="https://mac.getutm.app/" target="_blank" rel="noopener"><b>UTM</b><small>Mac, including Apple silicon · free</small></a>
+            <a class="tool" href="https://www.qemu.org/download/" target="_blank" rel="noopener"><b>QEMU</b><small>All platforms · free, command line</small></a>
+          </div>
+          <h4>Steps (VirtualBox shown; the others are very similar)</h4>
+          <ol class="steps">
+            <li><b>Download the OS ISO</b> from its official page above and <a href="#paths" data-open-tab="hash">verify the checksum</a>.</li>
+            <li><b>Install the VM app</b> and open it. On Windows, if it complains about virtualisation, turn on <i>Intel VT-x</i> or <i>AMD-V / SVM</i> in your firmware (BIOS/UEFI) settings.</li>
+            <li><b>Create the VM:</b> click <kbd>New</kbd>, give it a name, and pick the type and version that match your OS (for example <i>Linux / Ubuntu (64-bit)</i>).</li>
+            <li><b>Attach the ISO:</b> in the <i>ISO Image</i> field choose the file you downloaded. If the app offers "unattended" or "easy" install, you can untick it to see the normal installer.</li>
+            <li><b>Set RAM and CPUs:</b>
+              <ul><li>Linux, ChromeOS Flex, Bliss OS: 4 GB RAM, 2 CPUs.</li><li>Windows 10/11: 4 to 8 GB RAM, 2 or more CPUs. Windows 11 also needs EFI, Secure Boot and a TPM 2.0, which VirtualBox 7 and newer can provide.</li><li>FreeDOS, KolibriOS, ReactOS: 256 MB to 1 GB is fine.</li><li>Never give a VM more than half of your real RAM.</li></ul></li>
+            <li><b>Create the virtual disk:</b> choose a dynamically allocated disk of 25 GB for Linux or 64 GB for Windows 11. It only grows as it is used.</li>
+            <li><b>Start the VM.</b> It boots from the ISO. Choose <i>Install</i> and follow the installer. Inside a VM it is safe to pick "erase disk": it only erases the virtual disk.</li>
+            <li><b>Finish up:</b> when it asks to reboot, remove the ISO (<kbd>Devices</kbd> &gt; <kbd>Optical Drives</kbd>) so it boots from the virtual disk, then install <i>Guest Additions</i> / <i>VMware Tools</i> for better graphics and copy-paste.</li>
+          </ol>
+          <p class="note">QEMU one-liner for Linux users: <code>qemu-img create -f qcow2 disk.qcow2 25G</code> then <code>qemu-system-x86_64 -enable-kvm -m 4G -smp 2 -cdrom os.iso -hda disk.qcow2 -boot d</code></p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p-usb" aria-labelledby="tab-usb" tabindex="0" hidden>
+          <h3>B. Make a bootable USB</h3>
+          <p>You need a USB stick of 8 GB or more (16 GB for Windows). <b>Everything on the stick will be erased.</b></p>
+          <div class="tools">
+            <a class="tool" href="https://rufus.ie/" target="_blank" rel="noopener"><b>Rufus</b><small>Windows · best for Windows ISOs</small></a>
+            <a class="tool" href="https://etcher.balena.io/" target="_blank" rel="noopener"><b>balenaEtcher</b><small>Windows, Mac, Linux · simplest</small></a>
+            <a class="tool" href="https://www.ventoy.net/" target="_blank" rel="noopener"><b>Ventoy</b><small>Windows, Linux · many ISOs on one stick</small></a>
+          </div>
+          <h4>Write the USB</h4>
+          <ol class="steps">
+            <li><b>Download and verify</b> the ISO (see tab D).</li>
+            <li><b>Plug in the USB stick</b> and unplug any other USB drives, so you cannot pick the wrong one.</li>
+            <li><b>Rufus:</b> pick the stick under <i>Device</i>, click <kbd>SELECT</kbd> and choose the ISO. Keep <i>GPT</i> / <i>UEFI</i> for PCs from about 2012 onward. Click <kbd>START</kbd> and accept the warnings.
+              <ul><li><b>balenaEtcher:</b> <kbd>Flash from file</kbd> &gt; <kbd>Select target</kbd> &gt; <kbd>Flash!</kbd></li><li><b>Ventoy:</b> install Ventoy to the stick once, then just copy ISO files onto it like normal files.</li></ul></li>
+            <li><b>Wait</b> until it says the write is complete, then eject the stick safely.</li>
+          </ol>
+          <h4>Boot from it</h4>
+          <ol class="steps">
+            <li><b>Shut the PC down fully</b> with the USB plugged in. (On Windows, hold <kbd>Shift</kbd> while clicking <i>Shut down</i> to skip Fast Startup.)</li>
+            <li><b>Power on and tap the boot menu key</b> straight away, about twice a second, until a menu appears. Common keys are <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>F10</kbd>, <kbd>Esc</kbd>, and <kbd>F2</kbd>/<kbd>Del</kbd> to enter setup. See the table below.</li>
+            <li><b>Pick the USB entry</b> (often labelled <i>UEFI: &lt;stick name&gt;</i>).</li>
+            <li><b>Try or install.</b> Most Linux ISOs let you "Try" first without changing anything.</li>
+          </ol>
+          <div class="tbl-wrap">
+            <table>
+              <caption style="position:absolute;left:-9999px">Boot menu keys by PC maker</caption>
+              <thead><tr><th>Maker</th><th>Boot menu</th><th>Setup (BIOS/UEFI)</th></tr></thead>
+              <tbody>
+                <tr><td>Dell</td><td><kbd>F12</kbd></td><td><kbd>F2</kbd></td></tr>
+                <tr><td>HP</td><td><kbd>F9</kbd> or <kbd>Esc</kbd></td><td><kbd>F10</kbd></td></tr>
+                <tr><td>Lenovo</td><td><kbd>F12</kbd> or the Novo button</td><td><kbd>F1</kbd>/<kbd>F2</kbd></td></tr>
+                <tr><td>ASUS</td><td><kbd>F8</kbd> or <kbd>Esc</kbd></td><td><kbd>F2</kbd>/<kbd>Del</kbd></td></tr>
+                <tr><td>Acer</td><td><kbd>F12</kbd></td><td><kbd>F2</kbd></td></tr>
+                <tr><td>MSI</td><td><kbd>F11</kbd></td><td><kbd>Del</kbd></td></tr>
+                <tr><td>Gigabyte</td><td><kbd>F12</kbd></td><td><kbd>Del</kbd></td></tr>
+                <tr><td>Mac (Intel)</td><td>Hold <kbd>Option</kbd> (<kbd>&#x2325;</kbd>) at power-on</td><td>-</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note warn">If the stick does not appear, enter setup and make sure USB boot is enabled. Some Linux versions also need <i>Secure Boot</i> turned off; Ubuntu, Mint, Fedora and Debian normally work with it on. On Apple silicon Macs the Option key method does not apply.</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p-dual" aria-labelledby="tab-dual" tabindex="0" hidden>
+          <h3>C. Install alongside your current OS (dual boot)</h3>
+          <p>Dual boot keeps your current OS and adds a second one. At power-on you choose which to start. It is the step where people most often lose data, so go slowly.</p>
+          <ol class="steps">
+            <li><b>Back up everything.</b> A full backup to an external drive. Not optional.</li>
+            <li><b>Turn off BitLocker / device encryption</b> or write down its recovery key (Settings &gt; Privacy &amp; security &gt; Device encryption), or Windows may ask for it after the change.</li>
+            <li><b>Shrink your current partition from inside Windows:</b> press <kbd>Win</kbd>+<kbd>X</kbd> &gt; <i>Disk Management</i>, right-click <i>C:</i> &gt; <i>Shrink Volume</i>, and free at least 30 GB (60 GB-plus for Windows). Leave it as <i>Unallocated</i>. On a Mac use <i>Disk Utility</i>; on Linux use <i>GParted</i> from a live USB.</li>
+            <li><b>Boot the installer USB</b> (tab B).</li>
+            <li><b>Pick the safe option.</b> Choose <i>Install alongside Windows</i> (Ubuntu, Mint) or <i>Custom</i> / <i>Something else</i> and install only into the unallocated space.
+              <ul><li><b>Never</b> pick "Erase disk and install" unless you really want to wipe everything.</li><li>Check the disk size shown by the installer matches the free space you made, not your whole drive.</li></ul></li>
+            <li><b>Install Windows first, Linux second.</b> Windows' installer ignores other OSes; Linux adds a boot menu (GRUB) that lists both.</li>
+            <li><b>Reboot</b> and pick the OS from the menu. If Windows boots straight away, open the boot menu key or change the boot order in setup.</li>
+          </ol>
+          <p class="note warn">Not sure which disk is which? Stop. Unplug external drives, and compare sizes in Disk Management before you click Install.</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="p-hash" aria-labelledby="tab-hash" tabindex="0" hidden>
+          <h3>D. Verify the download with a checksum</h3>
+          <p>The official download page lists a SHA-256 checksum, a long code like <code>a3f1...9c</code>. If your file produces the same code, it downloaded correctly and was not tampered with.</p>
+          <div class="cols">
+            <div class="cmd">
+              <h4>Windows (Command Prompt or PowerShell)</h4>
+              <pre><code>certutil -hashfile file.iso SHA256</code></pre>
+              <p style="margin:0;color:var(--muted);font-size:.9rem">PowerShell also has <code>Get-FileHash file.iso</code>.</p>
+            </div>
+            <div class="cmd">
+              <h4>Mac / Linux (Terminal)</h4>
+              <pre><code>shasum -a 256 file.iso
+sha256sum file.iso</code></pre>
+              <p style="margin:0;color:var(--muted);font-size:.9rem">Use <code>shasum</code> on a Mac, <code>sha256sum</code> on Linux.</p>
+            </div>
+          </div>
+          <ol class="steps">
+            <li><b>Open a terminal in your Downloads folder</b> (or type <code>cd</code> and drag the folder in).</li>
+            <li><b>Run the command</b> with your real file name, for example <code>ubuntu-24.04-desktop-amd64.iso</code>.</li>
+            <li><b>Compare</b> the result with the checksum on the official page. Upper or lower case does not matter; every character must match.</li>
+            <li><b>Different?</b> Delete the file and download it again from the official page.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="num">03</span>
+        <h2 id="faq-h">FAQ</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Is this free?</summary>
+          <div><p>This guide and ErrorOS are free. Linux distributions, ReactOS, FreeDOS, KolibriOS, Bliss OS and ChromeOS Flex are free to download and use. Windows is free to download, but you need a paid licence key to activate it. macOS comes free with a Mac and is only licensed for Apple hardware. VirtualBox, UTM, QEMU, Rufus, balenaEtcher and Ventoy are free; VMware Workstation is free for personal use.</p></div>
+        </details>
+        <details>
+          <summary>Can I run Windows 11 in the browser?</summary>
+          <div><p>No. Browser emulators run an entire PC in JavaScript or WebAssembly with no hardware virtualisation, so they are many times slower than a real CPU. They emulate 32-bit x86, while Windows 11 needs a 64-bit CPU, UEFI with Secure Boot, TPM 2.0, 4 GB RAM and a 64 GB disk, and you would also need your own licence. Even if it booted, it would be unusably slow.</p>
+          <p>What does work: small 32-bit systems such as FreeDOS, KolibriOS and other classic OSes. Try them on <a href="run.html">Run in your browser</a>. For Windows 11, use a virtual machine (tab A).</p></div>
+        </details>
+        <details>
+          <summary>Is it safe?</summary>
+          <div><p>A virtual machine is very safe: it cannot touch your real files. A bootable USB in "Try" mode is safe too. Installing onto your real disk is safe if you back up first, download only from official pages, verify the checksum, and read each installer screen carefully, especially the one that chooses the disk.</p></div>
+        </details>
+        <details>
+          <summary>What about my phone?</summary>
+          <div><p>This guide is for PCs and Macs. Phones lock their bootloaders and need model-specific builds, so replacing a phone OS is a different, riskier process that can void warranties or brick the device. On a phone you can still enjoy ErrorOS in your browser, and <a href="run.html">run small classic OSes</a> there.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="wordmark" href="./">Error<span>OS</span></a>
+    <div class="links">
+      <a href="./">Home</a>
+      <a href="run.html">Run in your browser</a>
+      <a href="#choose">Choose an OS</a>
+      <a href="#paths">Install guide</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <p class="disclaimer">ErrorOS is not affiliated with Microsoft, Apple, Google or any OS vendor. Product names are trademarks of their owners and are used here only to identify them. Always download from the official pages linked above.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Tabs
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(t,focus){
+    tabs.forEach(function(x){
+      var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden=!on;
+    });
+    if(focus)t.focus();
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){select(t)});
+    t.addEventListener('keydown',function(e){
+      var n=null;
+      if(e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];
+      else if(e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];
+      else if(e.key==='Home')n=tabs[0];else if(e.key==='End')n=tabs[tabs.length-1];
+      if(n){e.preventDefault();select(n,true);}
+    });
+  });
+  [].forEach.call(document.querySelectorAll('[data-open-tab]'),function(a){
+    a.addEventListener('click',function(){
+      var t=document.getElementById('tab-'+a.getAttribute('data-open-tab'));if(t)select(t);
+    });
+  });
+  // Filters
+  var btns=[].slice.call(document.querySelectorAll('[data-filter]'));
+  var cards=[].slice.call(document.querySelectorAll('#os-grid .card'));
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var f=b.getAttribute('data-filter');
+      btns.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      cards.forEach(function(c){
+        var tags=(c.getAttribute('data-tags')||'').split(/\s+/);
+        c.hidden=!(f==='all'||tags.indexOf(f)>=0);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

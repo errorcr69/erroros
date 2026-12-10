@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 210" width="460" height="210">
+<defs>
+<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7bff"/><stop offset=".5" stop-color="#0a2fb8"/><stop offset="1" stop-color="#041a70"/></linearGradient>
+</defs>
+<!-- ErrorOS's own splash: the mark sits in the middle, the name runs under it in plain type, and the version
+     number lives in a bevelled grey key cap. Original layout and art. -->
+<g transform="translate(176 6)">
+<rect x="5" y="5" width="108" height="80" rx="14" fill="#000" opacity=".3"/>
+<rect x="0" y="0" width="108" height="80" rx="14" fill="url(#scr)" stroke="#000" stroke-width="6"/>
+<path d="M12 12h48q-20 8-32 27-6 10-16 16z" fill="#fff" opacity=".18"/>
+<circle cx="54" cy="40" r="15" fill="#fff" stroke="#000" stroke-width="4"/>
+<circle cx="49" cy="35" r="5" fill="#8fd0ff"/>
+<rect x="44" y="83" width="20" height="11" fill="#000"/>
+<rect x="28" y="92" width="52" height="10" rx="3" fill="#000"/>
+</g>
+<text x="40" y="170" font-family="Verdana, Tahoma, Arial, Liberation Sans, sans-serif" font-size="46" font-weight="700" fill="#fff" stroke="#000080" stroke-width="2" paint-order="stroke" textLength="258" lengthAdjust="spacingAndGlyphs">ErrorOS</text>
+<g transform="translate(318 128)">
+<rect width="104" height="54" fill="#c0c0c0"/>
+<path d="M0 54V0h104" fill="none" stroke="#fff" stroke-width="4"/>
+<path d="M0 54h104V0" fill="none" stroke="#000" stroke-width="4"/>
+<path d="M4 50h96V4" fill="none" stroke="#808080" stroke-width="3"/>
+<text x="52" y="43" text-anchor="middle" font-family="Courier New, Liberation Mono, monospace" font-size="42" font-weight="700" fill="#000080">95</text>
+</g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bg" cx="56%" cy="46%" r="78%">
+      <stop offset="0" stop-color="#2a86d8"/>
+      <stop offset=".22" stop-color="#1663b8"/>
+      <stop offset=".5" stop-color="#0a3c8a"/>
+      <stop offset=".78" stop-color="#05225a"/>
+      <stop offset="1" stop-color="#020c2a"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#e8f8ff" stop-opacity=".95"/>
+      <stop offset=".18" stop-color="#9fe0ff" stop-opacity=".6"/>
+      <stop offset=".5" stop-color="#3aa0f0" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#1a6ad0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="r1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5fd0ff" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#7fdcff" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#d8f6ff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#5fb8ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="r2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ff0d8" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#58e6e0" stop-opacity=".45"/>
+      <stop offset=".75" stop-color="#b8fff4" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#2fb4e6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="r3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="b40" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+    <filter id="b18" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="b6" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="b1" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <rect width="1920" height="1200" fill="url(#bg)"/>
+  <!-- broad soft ribbons -->
+  <g filter="url(#b40)">
+    <path d="M-120 980C300 860 620 560 980 560S1600 700 2040 360" fill="none" stroke="url(#r1)" stroke-width="170" opacity=".55"/>
+    <path d="M-80 760C360 760 640 640 960 600S1540 420 2000 520" fill="none" stroke="url(#r2)" stroke-width="120" opacity=".45"/>
+  </g>
+  <!-- the central glow where the ribbons meet -->
+  <ellipse cx="1060" cy="575" rx="620" ry="330" fill="url(#glow)" opacity=".85"/>
+  <!-- mid ribbons -->
+  <g filter="url(#b18)">
+    <path d="M-60 1040C380 900 700 640 1040 590S1640 560 1980 300" fill="none" stroke="url(#r1)" stroke-width="56" opacity=".7"/>
+    <path d="M40 620C420 700 760 640 1060 580S1600 520 1960 640" fill="none" stroke="url(#r2)" stroke-width="44" opacity=".6"/>
+    <path d="M200 1200C520 980 820 700 1080 590" fill="none" stroke="url(#r2)" stroke-width="70" opacity=".35"/>
+  </g>
+  <!-- fine bright streaks -->
+  <g filter="url(#b6)" opacity=".8">
+    <path d="M100 980C460 860 760 630 1050 590S1620 520 1900 330" fill="none" stroke="url(#r3)" stroke-width="10"/>
+    <path d="M160 680C480 720 780 640 1060 586S1560 560 1860 640" fill="none" stroke="url(#r3)" stroke-width="7" opacity=".7"/>
+  </g>
+  <g filter="url(#b1)">
+    <path d="M220 940C540 840 800 630 1052 588S1600 520 1860 352" fill="none" stroke="url(#r3)" stroke-width="2.4"/>
+    <path d="M260 700C540 728 800 640 1060 586S1520 566 1820 642" fill="none" stroke="url(#r3)" stroke-width="1.6" opacity=".8"/>
+    <path d="M380 1160C620 980 860 720 1062 590" fill="none" stroke="url(#r3)" stroke-width="1.6" opacity=".6"/>
+  </g>
+  <!-- hot core -->
+  <ellipse cx="1058" cy="588" rx="150" ry="46" fill="#fff" opacity=".55" filter="url(#b18)"/>
+  <ellipse cx="1058" cy="588" rx="46" ry="12" fill="#fff" opacity=".9" filter="url(#b6)"/>
+  <!-- specks of light -->
+  <g fill="#e6f8ff" filter="url(#b1)">
+    <circle cx="1310" cy="520" r="2.6" opacity=".8"/><circle cx="1470" cy="470" r="2" opacity=".6"/>
+    <circle cx="820" cy="650" r="2.2" opacity=".7"/><circle cx="690" cy="720" r="1.6" opacity=".5"/>
+    <circle cx="1620" cy="430" r="1.6" opacity=".5"/><circle cx="1190" cy="640" r="1.8" opacity=".6"/>
+  </g>
+</svg>

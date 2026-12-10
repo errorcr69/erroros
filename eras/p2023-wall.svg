@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">
+<!-- ErrorOS original artwork: "Pastel bloom" (soft petals and waves in lilac, peach and blue) -->
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2=".25" y2="1">
+<stop offset="0" stop-color="#f7f1ff"/><stop offset=".38" stop-color="#efe5ff"/><stop offset=".7" stop-color="#f3e2f4"/><stop offset="1" stop-color="#ffe4d6"/>
+</linearGradient>
+<linearGradient id="pl" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#a990ec"/><stop offset=".5" stop-color="#cdbbff"/><stop offset="1" stop-color="#f3edff"/>
+</linearGradient>
+<linearGradient id="pp" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#ffb995"/><stop offset=".6" stop-color="#ffd3bd"/><stop offset="1" stop-color="#fff0e6"/>
+</linearGradient>
+<linearGradient id="pb" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#9ebcf6"/><stop offset=".6" stop-color="#c6d9ff"/><stop offset="1" stop-color="#eef3ff"/>
+</linearGradient>
+<linearGradient id="w1" x1="0" y1="0" x2="1" y2=".4">
+<stop offset="0" stop-color="#c8dbff"/><stop offset="1" stop-color="#e3d6ff"/>
+</linearGradient>
+<linearGradient id="w2" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffd6c2"/><stop offset="1" stop-color="#ffc9d8"/>
+</linearGradient>
+<radialGradient id="core" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#fff6ee"/><stop offset=".55" stop-color="#ffd9bf"/><stop offset="1" stop-color="#f6b79c"/>
+</radialGradient>
+<radialGradient id="gb"><stop offset="0" stop-color="#cfe0ff"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gp"><stop offset="0" stop-color="#ffd3bf"/><stop offset="1" stop-color="#ffd3bf" stop-opacity="0"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#d6c4ff"/><stop offset="1" stop-color="#d6c4ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gs"><stop offset=".55" stop-color="#4a2f96" stop-opacity=".16"/><stop offset="1" stop-color="#4a2f96" stop-opacity="0"/></radialGradient>
+<path id="pet" d="M0 0C-52-38-64-128-30-174-14-194 14-194 30-174 64-128 52-38 0 0Z"/>
+<path id="pet2" d="M0 0C-34-26-40-82-18-110-8-122 8-122 18-110 40-82 34-26 0 0Z"/>
+</defs>
+<rect width="400" height="860" fill="url(#sky)"/>
+<circle cx="380" cy="330" r="150" fill="url(#gb)" opacity=".8"/>
+<circle cx="30" cy="520" r="170" fill="url(#gp)" opacity=".7"/>
+<circle cx="250" cy="830" r="200" fill="url(#gl)" opacity=".8"/>
+<!-- flowing waves -->
+<path d="M-20 600C60 560 120 600 190 590S330 520 420 540V900H-20Z" fill="url(#w1)" opacity=".75"/>
+<path d="M-20 690C70 650 150 700 230 680S360 630 420 650V900H-20Z" fill="url(#w2)" opacity=".7"/>
+<path d="M-20 780C80 740 170 790 260 770S370 740 420 750V900H-20Z" fill="#e6dbff" opacity=".85"/>
+<path d="M-20 602C60 562 120 602 190 592S330 522 420 542" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+<path d="M-20 692C70 652 150 702 230 682S360 632 420 652" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>
+<!-- big lilac bloom -->
+<g transform="translate(388 652)">
+<circle r="200" cy="14" fill="url(#gs)"/>
+<g fill="url(#pl)" opacity=".78"><use xlink:href="#pet" transform="rotate(0)"/><use xlink:href="#pet" transform="rotate(60)"/><use xlink:href="#pet" transform="rotate(120)"/><use xlink:href="#pet" transform="rotate(180)"/><use xlink:href="#pet" transform="rotate(240)"/><use xlink:href="#pet" transform="rotate(300)"/></g>
+<g fill="url(#pl)" opacity=".72"><use xlink:href="#pet" transform="rotate(30) scale(.74)"/><use xlink:href="#pet" transform="rotate(90) scale(.74)"/><use xlink:href="#pet" transform="rotate(150) scale(.74)"/><use xlink:href="#pet" transform="rotate(210) scale(.74)"/><use xlink:href="#pet" transform="rotate(270) scale(.74)"/><use xlink:href="#pet" transform="rotate(330) scale(.74)"/></g>
+<g stroke="#fff" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M0 -40V-150" transform="rotate(0)"/><path d="M0 -40V-150" transform="rotate(60)"/><path d="M0 -40V-150" transform="rotate(120)"/><path d="M0 -40V-150" transform="rotate(180)"/><path d="M0 -40V-150" transform="rotate(240)"/><path d="M0 -40V-150" transform="rotate(300)"/></g>
+<circle r="30" fill="url(#core)"/>
+<g fill="#fff7f0" opacity=".9"><circle cx="-9" cy="-7" r="2.6"/><circle cx="8" cy="-11" r="2.2"/><circle cx="11" cy="6" r="2.5"/><circle cx="-7" cy="10" r="2"/><circle cx="1" cy="0" r="2.4"/></g>
+</g>
+<!-- small peach bloom -->
+<g transform="translate(58 400) rotate(12)">
+<g fill="url(#pp)">
+<use xlink:href="#pet2"/><use xlink:href="#pet2" transform="rotate(60)"/><use xlink:href="#pet2" transform="rotate(120)"/><use xlink:href="#pet2" transform="rotate(180)"/><use xlink:href="#pet2" transform="rotate(240)"/><use xlink:href="#pet2" transform="rotate(300)"/>
+</g>
+<circle r="18" fill="#fff4ec"/><circle r="9" fill="#ffc3a3"/>
+</g>
+<!-- tiny blue bloom -->
+<g transform="translate(206 424) rotate(-8) scale(.5)">
+<g fill="url(#pb)">
+<use xlink:href="#pet2"/><use xlink:href="#pet2" transform="rotate(72)"/><use xlink:href="#pet2" transform="rotate(144)"/><use xlink:href="#pet2" transform="rotate(216)"/><use xlink:href="#pet2" transform="rotate(288)"/>
+</g>
+<circle r="16" fill="#f4f7ff"/>
+</g>
+</svg>

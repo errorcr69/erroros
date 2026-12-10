@@ -1,0 +1,897 @@
+/* ErrorOS era 2007 "Glass 2009": the glass desktop of 2009.
+   Superbar, glowing orb, two-pane Start menu, glass window frames, Peek. */
+
+body.era-2007 {
+  --font: "Segoe UI", "Segoe UI Variable", Tahoma, "Noto Sans", "DejaVu Sans", sans-serif;
+  --text: #000;
+  --accent: #3399ff;
+  --win-bg: #fff;
+  --win-border: 1px solid rgba(0,0,0,.7);
+  --win-radius: 7px 7px 5px 5px;
+  --title-bg: transparent;
+  --title-inactive: transparent;
+  --title-text: #000;
+  --title-h: 28px;
+  --task-h: 40px;
+  --task-bg: transparent;
+  --task-text: #fff;
+  --task-blur: 0px;
+  --btn-bg: linear-gradient(#f2f2f2 0%, #ebebeb 49%, #dddddd 50%, #cfcfcf 100%);
+  --btn-border: 1px solid #707070;
+  --btn-radius: 3px;
+  --menu-bg: #f0f0f0;
+  --menu-radius: 0;
+  /* the glass colour (default sky tint) */
+  --glass: rgba(98, 150, 205, .52);
+  --glass-in: rgba(170, 195, 222, .42);
+  font-size: 12px;
+}
+
+/* ===================== wallpaper ===================== */
+body.era-2007 .wallpaper { background: #0a3c8a url(2007-wall.svg) center / cover no-repeat; }
+body.era-2007 .blob { display: none; }
+body.era-2007 .wallpaper::after { opacity: .04; }
+
+/* ===================== boot ===================== */
+body.era-2007 .boot { background: #000; gap: 0; align-content: center; padding-bottom: 4vh; }
+body.era-2007 .boot-logo { position: relative; width: 120px; height: 120px; border-radius: 0; margin-bottom: 46px; background: none; animation: none; }
+/* the mark, glowing */
+body.era-2007 .boot-logo::after {
+  content: ""; position: absolute; inset: 0; background: url(2007-mark.svg) center / 100% no-repeat;
+  filter: drop-shadow(0 0 18px rgba(120,210,255,.55)); animation: w7BootMark 1.25s ease-out both;
+}
+/* three soft cyan/white lights drift in along a triangle and become the mark */
+body.era-2007 .boot-logo::before {
+  content: ""; position: absolute; inset: -70px;
+  background:
+    radial-gradient(closest-side, #fff, rgba(150,225,255,1) 28%, rgba(90,190,255,.35) 62%, transparent) no-repeat,
+    radial-gradient(closest-side, #fff, rgba(200,240,255,1) 30%, rgba(140,210,255,.3) 62%, transparent) no-repeat,
+    radial-gradient(closest-side, #fff, rgba(110,200,255,1) 26%, rgba(60,160,240,.35) 62%, transparent) no-repeat;
+  background-size: 54px 54px;
+  animation: w7BootLights 1.05s cubic-bezier(.45,0,.25,1) both;
+}
+@keyframes w7BootLights {
+  0%   { opacity: 0; background-position: 50% 0, 0 78%, 100% 78%; transform: rotate(-120deg) scale(1.2); }
+  20%  { opacity: 1; }
+  78%  { opacity: 1; background-position: 50% 50%, 50% 50%, 50% 50%; transform: rotate(0) scale(.7); }
+  100% { opacity: 0; background-position: 50% 50%, 50% 50%, 50% 50%; transform: rotate(20deg) scale(.5); }
+}
+@keyframes w7BootMark { 0%, 50% { opacity: 0; transform: scale(.8); filter: drop-shadow(0 0 30px rgba(190,240,255,1)) brightness(2.2); } 100% { opacity: 1; transform: none; } }
+body.era-2007 .boot-bar { display: none; }
+body.era-2007 .boot-text { font: 300 0/1 var(--font); color: transparent; animation: fadeIn .6s .5s both; }
+body.era-2007 .boot-text::after { content: "Starting ErrorOS"; font-size: 19px; color: #e8e8e8; letter-spacing: .2px; }
+body.era-2007 .boot::after { content: "\00a9  ErrorOS"; position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: 11px var(--font); color: #6d6d6d; }
+
+/* ===================== desktop icons ===================== */
+body.era-2007 .icons { top: 3px; left: 3px; gap: 1px; grid-template-rows: repeat(auto-fill, 78px); grid-auto-columns: 76px; bottom: calc(var(--task-h) + 4px); }
+body.era-2007 .d-icon { gap: 2px; padding: 3px 2px 4px; border-radius: 3px; font-size: 12px; line-height: 15px; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 1px #000; justify-content: flex-start; }
+body.era-2007 .d-icon .di-ic svg { width: 48px; height: 48px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+body.era-2007 .d-icon:hover svg { transform: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+body.era-2007 .d-icon:hover { background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.08)); border-color: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+body.era-2007 .d-icon.selected, body.era-2007 .d-icon:focus-visible { background: linear-gradient(rgba(180,215,255,.45), rgba(120,175,240,.38)); border-color: rgba(200,230,255,.85); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); outline: none; }
+
+/* ===================== superbar ===================== */
+body.era-2007 .taskbar {
+  height: 40px; padding: 0; gap: 0; overflow: visible;
+  background:
+    linear-gradient(rgba(255,255,255,.17), rgba(255,255,255,.06) 48%, rgba(0,0,0,.06) 52%, rgba(0,0,0,.14)),
+    rgba(18, 38, 60, .58);
+  border-top: 1px solid rgba(0,0,0,.75);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 2px 6px rgba(255,255,255,.06);
+  backdrop-filter: blur(9px) saturate(1.4); -webkit-backdrop-filter: blur(9px) saturate(1.4);
+}
+html.perf-lite body.era-2007 .taskbar { background: linear-gradient(#3e5672, #1d3048 50%, #142538); }
+
+/* the orb */
+body.era-2007 .start-btn { position: relative; z-index: 2; flex: none; width: 54px; height: 40px; padding: 0; margin: 0 2px 0 0; display: block; background: none; border: 0; }
+body.era-2007 .start-btn .start-label { display: none; }
+body.era-2007 .start-logo {
+  position: absolute; left: 7px; top: -4px; width: 42px; height: 42px; border-radius: 50%;
+  background:
+    url(2007-mark.svg) 50% 52% / 26px no-repeat,
+    radial-gradient(62% 40% at 50% 22%, rgba(255,255,255,.62), rgba(255,255,255,.12) 70%, transparent 72%),
+    radial-gradient(70% 45% at 50% 100%, rgba(80,200,255,.75), rgba(40,140,230,.25) 60%, transparent 75%),
+    radial-gradient(circle at 50% 45%, #2a6db6 0%, #123f78 50%, #06193a 85%, #020a1c 100%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.65), inset 0 0 0 1px rgba(150,200,255,.35), 0 1px 4px rgba(0,0,0,.6), 0 0 10px rgba(80,170,255,.35);
+  transition: box-shadow .25s, filter .25s;
+}
+body.era-2007 .start-logo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(circle at 50% 70%, rgba(130,230,255,.75), rgba(60,170,255,.35) 45%, transparent 72%); }
+body.era-2007 .start-btn:hover .start-logo, body.era-2007 .start-btn:focus-visible .start-logo { box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(170,225,255,.55), 0 1px 4px rgba(0,0,0,.6), 0 0 16px rgba(110,210,255,.85); }
+body.era-2007 .start-btn:hover .start-logo::after, body.era-2007 .start-btn:focus-visible .start-logo::after { opacity: 1; }
+body.era-2007 .start-btn[aria-expanded="true"] .start-logo { filter: brightness(1.1) saturate(1.2); }
+body.era-2007 .start-btn[aria-expanded="true"] .start-logo::after { opacity: .8; }
+body.era-2007 .start-btn:focus-visible { outline: none; }
+
+/* pinned buttons (large icons) */
+body.era-2007 .dock-pins { display: flex; height: 100%; align-items: center; gap: 0; flex: none; }
+body.era-2007 .tasks { flex: 1; gap: 0; height: 100%; align-items: center; overflow: hidden; }
+body.era-2007 .pin, body.era-2007 .task {
+  --hc: #5aa0ff; --hx: 50%;
+  position: relative; flex: none; width: 60px; height: 38px; margin: 0 1px 0 0; padding: 0; transform: none;
+  display: grid; place-items: center; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #fff; overflow: visible;
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+body.era-2007 .pin .pin-ic { width: auto; height: auto; }
+body.era-2007 .pin svg, body.era-2007 .task svg { width: 31px; height: 31px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); transition: none; }
+body.era-2007 .pin:active svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)) brightness(.85); }
+body.era-2007 .task span { display: none; }
+body.era-2007.merge .task.pinned-app { display: none; }
+body.era-2007 .pin.running::after { display: none; }
+/* running: glass frame */
+body.era-2007 .pin.running, body.era-2007 .task {
+  border-color: rgba(0,0,0,.55);
+  background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.07) 45%, rgba(255,255,255,0) 50%, rgba(255,255,255,.06));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), inset 0 1px 0 rgba(255,255,255,.4);
+}
+/* several windows: stacked frame edge on the right */
+body.era-2007 .pin.multi::before { content: ""; position: absolute; top: 1px; bottom: 1px; right: -4px; width: 5px; border: 1px solid rgba(0,0,0,.5); border-left: 0; border-radius: 0 3px 3px 0; background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.04)); box-shadow: inset -1px 0 0 rgba(255,255,255,.25); }
+body.era-2007 .pin.multi { margin-right: 6px; }
+/* active (foreground) window */
+body.era-2007 .pin.running.active, body.era-2007 .task.active {
+  background: linear-gradient(rgba(255,255,255,.36), rgba(255,255,255,.16) 45%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.2));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -6px 10px rgba(255,255,255,.12);
+}
+/* hot-track glow in the icon's colour, following the pointer */
+body.era-2007 .pin:hover, body.era-2007 .task:hover {
+  border-color: rgba(0,0,0,.6);
+  background:
+    radial-gradient(48px 34px at var(--hx) 100%, color-mix(in srgb, var(--hc) 85%, #fff 15%), transparent 75%),
+    linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.12) 45%, rgba(255,255,255,.04) 50%, rgba(255,255,255,.14));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.6), 0 0 6px color-mix(in srgb, var(--hc) 50%, transparent);
+}
+body.era-2007 .pin:active, body.era-2007 .task:active { background: radial-gradient(48px 34px at var(--hx) 100%, color-mix(in srgb, var(--hc) 70%, #000 10%), transparent 75%), rgba(0,0,0,.12); }
+/* tooltip for pins (a small light box above the bar) */
+body.era-2007 .pin-label { bottom: calc(100% + 9px); padding: 2px 7px 3px; border: 1px solid #767676; border-radius: 2px; background: linear-gradient(#fff, #e4e5f0); color: #575757; font-size: 12px; box-shadow: 1px 2px 3px rgba(0,0,0,.25); transition: opacity .1s; }
+body.era-2007 .pin:not(.running):hover .pin-label { opacity: 1; transition-delay: .5s; }
+
+/* notification area */
+body.era-2007 .tray { flex: none; height: 100%; gap: 0; padding: 0 0 0 4px; font-size: 12px; }
+body.era-2007 .tray-lang, body.era-2007 .tray-era, body.era-2007 .tray-bell { display: none; }
+body.era-2007 .tray-chev, body.era-2007 .tray-misc { display: flex; }
+body.era-2007 .tray-chev { width: 20px; height: 30px; border-radius: 3px; border: 1px solid transparent; place-items: center; justify-content: center; align-items: center; }
+body.era-2007 .tray-chev svg { display: none; }
+body.era-2007 .tray-chev::before { content: ""; border: 4px solid transparent; border-bottom: 5px solid #fff; border-top: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
+body.era-2007 .tray-misc { align-items: center; height: 100%; }
+body.era-2007 .tray-misc .ti, body.era-2007 .tray-icons {
+  width: 24px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 3px; display: grid; place-items: center; cursor: default;
+}
+body.era-2007 .tray-misc .ti-flag { order: -1; }
+body.era-2007 .tray-icons { gap: 0; }
+body.era-2007 .tray-icons .ti-wifi, body.era-2007 .tray-icons .ti-batt { display: none; }
+body.era-2007 .tray .ti svg { display: none; }
+body.era-2007 .tray .ti::before { content: ""; width: 16px; height: 16px; background: center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+body.era-2007 .tray .ti-flag::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 15V1.5' stroke='%23e8e8e8' stroke-width='1.4'/%3E%3Cpath d='M4.2 2.2c3-1.4 5.5 1.4 9.3.2v7c-3.8 1.2-6.3-1.6-9.3-.2z' fill='%23fff'/%3E%3Cpath d='M4.2 2.2c3-1.4 5.5 1.4 9.3.2v3.4c-3.8 1.2-6.3-1.6-9.3-.2z' fill='%23f3f3f3'/%3E%3C/svg%3E"); }
+body.era-2007 .tray .ti-net::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='%23fff'%3E%3Crect x='1' y='12' width='2' height='3'/%3E%3Crect x='4' y='10' width='2' height='5'/%3E%3Crect x='7' y='7.5' width='2' height='7.5'/%3E%3Crect x='10' y='4.5' width='2' height='10.5'/%3E%3Crect x='13' y='1.5' width='2' height='13.5'/%3E%3C/g%3E%3C/svg%3E"); }
+body.wifi-off.era-2007 .tray .ti-net::before, body.plane-on.era-2007 .tray .ti-net::before { opacity: .45; }
+body.era-2007 .tray .ti-vol::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5h3l4-3.5v12l-4-3.5h-3z' fill='%23fff'/%3E%3Cpath d='M10.5 5.2a3.6 3.6 0 0 1 0 5.6M12.3 3.4a6.2 6.2 0 0 1 0 9.2' stroke='%23fff' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); }
+body.muted.era-2007 .tray .ti-vol::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5h3l4-3.5v12l-4-3.5h-3z' fill='%23fff'/%3E%3Ccircle cx='12.3' cy='11.3' r='3.4' fill='%23e03a1e' stroke='%23fff' stroke-width='.8'/%3E%3Cpath d='M10.9 9.9l2.8 2.8M13.7 9.9l-2.8 2.8' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E"); }
+body.era-2007 .clock { height: 38px; min-width: 70px; padding: 0 7px; margin-left: 2px; border: 1px solid transparent; border-radius: 3px; align-items: center; justify-content: center; line-height: 15px; font-size: 12px; color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.6); }
+body.era-2007 .clk-d { display: block; }
+body.era-2007 .tray-chev:hover, body.era-2007 .tray-misc .ti:hover, body.era-2007 .tray-icons:hover, body.era-2007 .clock:hover,
+body.era-2007 .tray-icons.on-open, body.era-2007 .clock.on-open, body.era-2007 .tray-misc .ti.on-open, body.era-2007 .tray-chev.menu-open {
+  border-color: rgba(0,0,0,.45);
+  background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.1) 48%, rgba(255,255,255,.03) 52%, rgba(255,255,255,.12));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+/* Show desktop: thin glass slab at the right edge */
+body.era-2007 .show-desk {
+  display: block; flex: none; width: 15px; height: 100%; margin-left: 6px; border-radius: 0;
+  border-left: 1px solid rgba(0,0,0,.55); box-shadow: inset 1px 0 0 rgba(255,255,255,.3);
+  background: linear-gradient(90deg, rgba(255,255,255,.1), rgba(255,255,255,.04));
+}
+body.era-2007 .show-desk:hover { background: linear-gradient(90deg, rgba(255,255,255,.4), rgba(255,255,255,.18)); box-shadow: inset 1px 0 0 rgba(255,255,255,.55), inset 0 0 6px rgba(255,255,255,.4); }
+body.era-2007 .show-desk:active { background: rgba(255,255,255,.12); }
+
+/* Peek: every window turns into a glass outline */
+body.era-2007.w7-peek .window:not(.w7-keep) {
+  background: rgba(255,255,255,.03) !important; border-color: rgba(255,255,255,.6) !important;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.35), 0 0 12px rgba(255,255,255,.25) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transition: background .25s, box-shadow .25s;
+}
+body.era-2007.w7-peek .window:not(.w7-keep) > * { opacity: 0; transition: opacity .25s; }
+body.era-2007.w7-peek .window.w7-keep { z-index: 899 !important; }
+body.era-2007.w7-peek .icons { position: relative; z-index: 1; }
+
+/* taskbar thumbnails */
+.w7-thumbs { position: fixed; z-index: 1200; display: flex; gap: 6px; padding: 8px; border: 1px solid rgba(0,0,0,.7); border-radius: 6px;
+  background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.06) 40%), rgba(30,55,85,.62);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 3px 12px rgba(0,0,0,.5);
+  backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); animation: fadeIn .15s; font: 12px var(--font); }
+html.perf-lite .w7-thumbs { background: #28405c; }
+.w7-thumb { position: relative; width: 196px; padding: 4px 6px 8px; border: 1px solid transparent; border-radius: 3px; background: none; color: #fff; text-align: left; }
+.w7-thumb:hover { border-color: rgba(0,0,0,.4); background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.w7-thumb header { display: flex; align-items: center; gap: 5px; height: 20px; padding-right: 18px; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.w7-thumb header svg { width: 16px; height: 16px; flex: none; }
+.w7-thumb header span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.w7-thumb .w7-tx { position: absolute; right: 4px; top: 4px; width: 18px; height: 16px; border: 1px solid rgba(0,0,0,.6); border-radius: 3px; opacity: 0;
+  background: linear-gradient(#e9a99a, #d1654e 48%, #c4371e 50%, #d8724f); color: #fff; font: bold 10px/14px var(--font); text-align: center; }
+.w7-thumb:hover .w7-tx { opacity: 1; }
+.w7-thumb .w7-tv { position: relative; height: 112px; margin-top: 4px; overflow: hidden; display: grid; place-items: center; }
+.w7-thumb .w7-tv .window { position: absolute !important; left: 0 !important; top: 0 !important; transform-origin: 0 0; animation: none !important; pointer-events: none; box-shadow: none; }
+
+/* ===================== windows ===================== */
+body.era-2007 .window {
+  padding: 0 8px 8px; border: 1px solid rgba(0,0,0,.72); border-radius: 7px 7px 5px 5px; filter: none;
+  background:
+    linear-gradient(118deg, transparent 18%, rgba(255,255,255,.13) 24%, transparent 31%, transparent 52%, rgba(255,255,255,.1) 58%, transparent 63%, transparent 74%, rgba(255,255,255,.09) 79%, transparent 85%),
+    linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.08) 30px, rgba(255,255,255,.02)),
+    var(--glass);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.65), 0 6px 26px 2px rgba(0,0,0,.55);
+  backdrop-filter: blur(7px) saturate(1.5); -webkit-backdrop-filter: blur(7px) saturate(1.5);
+  animation: w7Open .2s cubic-bezier(.2,.7,.3,1);
+}
+body.era-2007 .window:not(.active) {
+  background:
+    linear-gradient(118deg, transparent 18%, rgba(255,255,255,.12) 24%, transparent 31%, transparent 52%, rgba(255,255,255,.1) 58%, transparent 63%),
+    linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.12) 30px, rgba(255,255,255,.08)),
+    var(--glass-in);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 3px 14px rgba(0,0,0,.42);
+}
+html.perf-lite body.era-2007 .window { background: linear-gradient(#a9c6e6, #7ba6d3 30px, #82acd8) !important; }
+html.perf-lite body.era-2007 .window:not(.active) { background: linear-gradient(#d3e0ee, #bccfe3 30px, #c4d5e7) !important; }
+@keyframes w7Open { from { opacity: 0; transform: scale(.9); } }
+body.era-2007 .window.closing { animation: w7Close .18s ease-in forwards; }
+@keyframes w7Close { to { opacity: 0; transform: perspective(900px) rotateX(-8deg) scale(.9); } }
+body.era-2007 .window.dragging { transition: none; }
+
+body.era-2007 .titlebar { position: relative; height: var(--title-h); padding: 0 120px 0 1px; gap: 5px; backdrop-filter: none; -webkit-backdrop-filter: none; text-shadow: none; background: transparent; }
+body.era-2007 .titlebar > svg { width: 16px; height: 16px; margin-top: 2px; }
+body.era-2007 .titlebar .title { flex: 0 1 auto; position: relative; padding: 1px 10px 2px; margin-left: -8px; margin-top: 2px; font-size: 12px; color: #000;
+  background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,.7) 55%, rgba(255,255,255,0)); }
+body.era-2007 .window:not(.active) .titlebar .title { color: #2b2b2b; }
+
+/* caption buttons: one glass group hanging from the top edge */
+body.era-2007 .wbtns { position: absolute; top: -1px; right: -2px; height: 20px; gap: 0; align-items: stretch; border: 1px solid rgba(0,0,0,.62); border-top: 0; border-radius: 0 0 5px 5px; box-shadow: 0 1px 0 rgba(255,255,255,.4), 1px 0 0 rgba(255,255,255,.3), -1px 0 0 rgba(255,255,255,.3); overflow: hidden; }
+body.era-2007 .wbtn { position: relative; width: 26px; height: 19px; margin: 0; padding: 0; border: 0; border-radius: 0; color: #fff;
+  background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.28) 45%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.3));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+body.era-2007 .wbtn + .wbtn { border-left: 1px solid rgba(0,0,0,.5); }
+body.era-2007 .wbtn[data-act="max"] { width: 27px; }
+body.era-2007 .wbtn.close { width: 45px; border-radius: 0; color: #fff;
+  background: linear-gradient(#e8a493 0%, #d9806a 44%, #c4371e 50%, #c4452a 75%, #e08a61 100%); box-shadow: inset 0 0 0 1px rgba(255,210,195,.45); }
+body.era-2007 .window:not(.active) .wbtn.close { background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.28) 45%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.3)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+body.era-2007 .wbtn:hover { background: linear-gradient(#cbe8fb, #8fc6f0 45%, #2f86d2 50%, #36b2f0 85%, #7fe0ff); box-shadow: inset 0 0 0 1px rgba(210,240,255,.6), inset 0 -4px 8px rgba(120,230,255,.6); }
+body.era-2007 .wbtn.close:hover, body.era-2007 .window:not(.active) .wbtn.close:hover { background: linear-gradient(#fbb4a0, #ec7b5e 44%, #d4260b 50%, #e2391b 75%, #ffa07a); box-shadow: inset 0 0 0 1px rgba(255,220,205,.6), inset 0 -4px 8px rgba(255,170,90,.75); }
+body.era-2007 .wbtn:active { background: linear-gradient(#8eb5d8, #4f8bc2 45%, #11518f 50%, #1d78b4 85%, #4bb4e0); }
+body.era-2007 .wbtn.close:active { background: linear-gradient(#cf8a78, #b8513a 44%, #9a1a05 50%, #b0300f 75%, #d27554); }
+/* white glyphs with a dark rim */
+body.era-2007 .wbtn i { width: 10px; height: 9px; filter: drop-shadow(0 0 .6px rgba(0,0,0,.95)) drop-shadow(0 0 .6px rgba(0,0,0,.7)); }
+body.era-2007 .wbtn[data-act="min"] i::before { top: auto; bottom: 1px; left: 1px; right: 1px; height: 3px; border: 0; background: #fff; }
+body.era-2007 .wbtn[data-act="max"] i { width: 10px; height: 8px; border: 1px solid #fff; border-top-width: 3px; }
+body.era-2007 .window.maximized .wbtn[data-act="max"] i { width: 7px; height: 6px; margin: 3px 0 0 -2px; border-top-width: 2px; box-shadow: none; }
+body.era-2007 .window.maximized .wbtn[data-act="max"] i::after { content: ""; position: absolute; left: 2px; top: -6px; width: 7px; height: 6px; border: 1px solid #fff; border-top-width: 2px; border-left: 0; border-bottom: 0; }
+body.era-2007 .wbtn.close i { width: 11px; height: 10px; }
+body.era-2007 .wbtn.close i::before, body.era-2007 .wbtn.close i::after { left: 4px; top: -1px; bottom: -1px; border-left: 2.6px solid #fff; }
+
+/* client area inside the frame */
+body.era-2007 .w7-client { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid rgba(0,0,0,.55); box-shadow: 0 0 0 1px rgba(255,255,255,.4); }
+body.era-2007 .window .body { background: #fff; color: #000; font-size: 12px; }
+body.era-2007 .resize { right: -8px; bottom: -8px; width: 18px; height: 18px; }
+
+/* maximised: the side frame goes off screen, buttons sit flush */
+body.era-2007 .window.maximized { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+body.era-2007 .window.maximized .titlebar { height: 22px; padding-left: 4px; }
+body.era-2007 .window.maximized .wbtns { top: 0; right: 2px; }
+body.era-2007 .window.maximized .w7-client { border-left: 0; border-right: 0; border-bottom: 0; box-shadow: none; }
+body.era-2007 .window.snapped { border-radius: 0; }
+
+/* snap preview: a glass slab */
+body.era-2007 .snap-preview { border-radius: 6px; border: 1px solid rgba(255,255,255,.55); background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.1)), rgba(120,170,220,.25); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 12px rgba(255,255,255,.3); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+/* classic menu bar (Notepad) */
+body.era-2007 .window[data-app="notepad"] .w-menu { display: flex; }
+body.era-2007 .window[data-app="notepad"] .notepad > .toolbar { display: none; }
+body.era-2007 .w-menu { gap: 0; padding: 1px 2px; font-size: 12px; background: linear-gradient(#fbfcfd, #e8eef7); border-bottom: 1px solid #b6bccc; color: #000; }
+body.era-2007 .w-menu-item { padding: 2px 7px 3px; border: 1px solid transparent; border-radius: 3px; }
+body.era-2007 .w-menu-item:hover { background: linear-gradient(#fafcfe, #e7f1fc); border-color: #b4d0ee; }
+body.era-2007 .w-menu-item.menu-open { background: linear-gradient(#e3ebf6, #d6e2f1); border-color: #98a8bd; box-shadow: inset 1px 1px 1px rgba(0,0,0,.08); }
+body.era-2007 .w-status { display: none; }
+
+/* ===================== controls inside windows ===================== */
+body.era-2007 .window .btn, body.era-2007 .w7-volpop .btn {
+  min-height: 23px; padding: 2px 12px; border: 1px solid #707070; border-radius: 3px; color: #000; font-size: 12px;
+  background: linear-gradient(#f2f2f2 0%, #ebebeb 49%, #dddddd 50%, #cfcfcf 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75);
+}
+body.era-2007 .window .btn:hover { filter: none; border-color: #3c7fb1; background: linear-gradient(#eaf6fd 0%, #d9f0fc 49%, #bee6fd 50%, #a7d9f5 100%); }
+body.era-2007 .window .btn:active { filter: none; border-color: #2c628b; background: linear-gradient(#e5f4fc 0%, #c4e5f6 49%, #98d1ef 50%, #68b3db 100%); box-shadow: inset 1px 1px 1px rgba(0,0,0,.2); }
+body.era-2007 .window .field { min-height: 23px; padding: 2px 5px; border: 1px solid; border-color: #abadb3 #dbdfe6 #e3e9ef #e2e3ea; border-radius: 2px; font-size: 12px; }
+body.era-2007 .window .field:hover { border-color: #5794bf #b7d5ea #c7e2f1 #c5daed; }
+body.era-2007 .window .field:focus { outline: none; border-color: #3d7bad #a4c9e3 #b7d9ed #b5cfe7; }
+/* command bar look for app toolbars */
+body.era-2007 .window .toolbar { gap: 2px; padding: 3px 6px; min-height: 33px; border-bottom: 1px solid #a0afc3; background: linear-gradient(#f5f9fd, #e9f0f8 50%, #dce6f4 51%, #e0eaf6); }
+body.era-2007 .window .toolbar .btn { border-color: transparent; background: transparent; box-shadow: none; padding: 2px 8px; }
+body.era-2007 .window .toolbar .btn:hover { border-color: #b2c8e1; background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.55) 50%, rgba(255,255,255,.3) 51%, rgba(255,255,255,.75)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8); }
+body.era-2007 .window .toolbar .btn:active { border-color: #8aa4c4; background: linear-gradient(#dfe8f3, #c9d8ea); }
+
+/* Notepad */
+body.era-2007 .notepad textarea { padding: 2px 4px; font: 13px/1.3 "Lucida Console", Consolas, "DejaVu Sans Mono", monospace; }
+
+/* Calculator */
+body.era-2007 .window[data-app="calc"] .body { background: linear-gradient(#dfe9f5, #eef3fa); }
+body.era-2007 .calc { padding: 10px; gap: 10px; }
+body.era-2007 .calc-screen { padding: 6px 8px 4px; border: 1px solid #8e9cad; border-radius: 3px; font: 24px var(--font); background: linear-gradient(#e9f1fb, #fbfdff 40%, #fff); box-shadow: inset 0 1px 2px rgba(0,0,0,.12); }
+body.era-2007 .calc-keys { gap: 5px; }
+body.era-2007 .calc-keys .btn { font-size: 15px; border-color: #8398b2; background: linear-gradient(#f7f9fc, #e9eef5 49%, #dde5ef 50%, #e8eef6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.85); }
+body.era-2007 .calc-keys .btn:hover { border-color: #d69f39; background: linear-gradient(#fff8e2, #fde9b6 49%, #fbd57c 50%, #fde29f); }
+body.era-2007 .calc-keys .btn:active { border-color: #a77423; background: linear-gradient(#f5d792, #eebc58 50%, #e5a837 51%, #f2c76b); }
+body.era-2007 .calc-keys .eq { color: #000; }
+
+/* Minesweeper: glossy blue tiles */
+body.era-2007 .mines-grid { border: 1px solid #6b7f9c; border-radius: 3px; padding: 2px; gap: 1px; background: #c9d6e8; }
+body.era-2007 .cell { width: 28px; height: 28px; border: 1px solid rgba(20,50,110,.55); border-radius: 3px;
+  background: linear-gradient(#87b4f5, #4d82de 48%, #2f62c7 52%, #4a85e3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); color: #000; }
+body.era-2007 .cell:hover:not(.open) { background: linear-gradient(#a9d0ff, #6da3f1 48%, #4c80dc 52%, #6aa5f2); }
+body.era-2007 .cell.open { border: 1px solid #b4c3d8; background: linear-gradient(#eef3fa, #dce6f3); box-shadow: none; }
+body.era-2007 .cell.boom { background: radial-gradient(#ffd4a0, #e64b1e); }
+
+/* Explorer */
+body.era-2007 .window[data-app="files"] .titlebar, body.era-2007 .window[data-app="trash"] .titlebar { height: 22px; }
+body.era-2007 .window[data-app="files"] .titlebar > svg, body.era-2007 .window[data-app="files"] .titlebar .title,
+body.era-2007 .window[data-app="trash"] .titlebar > svg, body.era-2007 .window[data-app="trash"] .titlebar .title { visibility: hidden; }
+body.era-2007 .w7-addr { flex: none; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 0 4px; }
+body.era-2007 .w7-navbtns { display: flex; align-items: center; height: 28px; padding: 0 2px; }
+body.era-2007 .w7-round { position: relative; width: 27px; height: 27px; padding: 0; border: 1px solid rgba(20,50,90,.75); border-radius: 50%; color: #fff;
+  background: radial-gradient(circle at 50% 30%, #c6e6ff, #4f9ce8 55%, #1a5fb4 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 1px 1px rgba(255,255,255,.4); }
+body.era-2007 .w7-round + .w7-round { margin-left: -1px; }
+body.era-2007 .w7-round::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 9px; margin: -4.5px 0 0 -5px;
+  background: #fff; clip-path: polygon(0 50%, 50% 0, 50% 30%, 100% 30%, 100% 70%, 50% 70%, 50% 100%); filter: drop-shadow(0 0 1px #000); }
+body.era-2007 .w7-round.fwd::before { transform: scaleX(-1); }
+body.era-2007 .w7-round:hover:not(:disabled) { background: radial-gradient(circle at 50% 30%, #e0f5ff, #66c0ff 55%, #1f7ee0 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 0 6px rgba(120,210,255,.9); }
+body.era-2007 .w7-round:disabled { background: radial-gradient(circle at 50% 30%, #f4f7fa, #c5d0dc 60%, #9aa9ba); border-color: rgba(40,60,90,.45); cursor: default; }
+body.era-2007 .w7-round:disabled::before { opacity: .65; }
+body.era-2007 .w7-recent { width: 13px; height: 27px; border: 0; background: none; padding: 0; position: relative; }
+body.era-2007 .w7-recent::before { content: ""; position: absolute; left: 3px; top: 12px; border: 3.5px solid transparent; border-top: 4px solid #1e2c3d; border-bottom: 0; }
+body.era-2007 .w7-crumbs { flex: 1; min-width: 0; height: 24px; display: flex; align-items: center; padding: 0 0 0 2px; border: 1px solid rgba(0,0,0,.55); border-radius: 2px;
+  background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.82)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 1px 0 rgba(255,255,255,.35); font-size: 12px; color: #000; }
+body.era-2007 .w7-crumbs svg { width: 16px; height: 16px; flex: none; margin: 0 2px; }
+body.era-2007 .w7-crumb, body.era-2007 .w7-sep { height: 22px; padding: 0 5px; border: 1px solid transparent; border-radius: 2px; background: none; white-space: nowrap; color: #000; }
+body.era-2007 .w7-sep { width: 15px; padding: 0; position: relative; }
+body.era-2007 .w7-sep::before { content: ""; position: absolute; left: 5px; top: 7px; border: 3.5px solid transparent; border-left: 4px solid #1e1e1e; border-right: 0; }
+body.era-2007 .w7-crumb:hover, body.era-2007 .w7-sep:hover { border-color: #8fb2d8; background: linear-gradient(#f0f7fd, #d9ebfb); }
+body.era-2007 .w7-crumbs .w7-grow { flex: 1; }
+body.era-2007 .w7-drop, body.era-2007 .w7-refresh { flex: none; width: 22px; height: 22px; border: 0; border-left: 1px solid #c5d2e0; background: none; position: relative; padding: 0; }
+body.era-2007 .w7-drop::before { content: ""; position: absolute; left: 7px; top: 9px; border: 3.5px solid transparent; border-top: 4px solid #1e1e1e; border-bottom: 0; }
+body.era-2007 .w7-refresh::before { content: ""; position: absolute; left: 5px; top: 5px; width: 9px; height: 9px; border: 2px solid #2e7d32; border-right-color: transparent; border-radius: 50%; }
+body.era-2007 .w7-refresh::after { content: ""; position: absolute; left: 13px; top: 4px; border: 3px solid transparent; border-top: 4px solid #2e7d32; transform: rotate(20deg); }
+body.era-2007 .w7-drop:hover, body.era-2007 .w7-refresh:hover { background: linear-gradient(#eaf6fd, #bee6fd); }
+body.era-2007 .w7-search { flex: none; width: 205px; height: 24px; padding: 0 24px 0 6px; border: 1px solid rgba(0,0,0,.55); border-radius: 2px; font: italic 12px var(--font); color: #000;
+  background: rgba(255,255,255,.88) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='9.5' cy='6.5' r='4' fill='none' stroke='%23444' stroke-width='1.5'/%3E%3Cpath d='M6.6 9.4L2 14' stroke='%23444' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 5px center / 14px no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 1px 0 rgba(255,255,255,.35); }
+body.era-2007 .w7-search:focus { outline: none; font-style: normal; background-color: #fff; }
+body.era-2007 .w7-search::placeholder { color: #6d6d6d; }
+body.era-2007 .window[data-app="files"] .body, body.era-2007 .window[data-app="trash"] .body { display: flex; flex-direction: column; overflow: hidden; }
+body.era-2007 .w7-cmd { flex: none; display: flex; align-items: center; gap: 1px; height: 33px; padding: 0 4px; border-bottom: 1px solid #a0afc3;
+  background: linear-gradient(#f5f9fd, #e8f0f8 49%, #dbe6f3 50%, #dfe9f6); font-size: 12px; color: #1e395b; }
+body.era-2007 .w7-cmd button { height: 25px; padding: 0 8px; border: 1px solid transparent; border-radius: 3px; background: none; color: #1e395b; white-space: nowrap; }
+body.era-2007 .w7-cmd button:hover, body.era-2007 .w7-cmd button.menu-open { border-color: #b2c8e1; background: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,.6) 49%, rgba(255,255,255,.35) 50%, rgba(255,255,255,.75)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75); }
+body.era-2007 .w7-cmd .dd::after { content: ""; display: inline-block; margin-left: 6px; vertical-align: 2px; border: 3px solid transparent; border-top: 3.5px solid #1e395b; border-bottom: 0; }
+body.era-2007 .w7-cmd .w7-grow { flex: 1; }
+body.era-2007 .w7-cmd .ico { width: 30px; padding: 0; display: grid; place-items: center; }
+body.era-2007 .w7-cmd .ico svg { width: 16px; height: 16px; }
+body.era-2007 .w7-cmd .help { width: 25px; }
+body.era-2007 .w7-cmd .help::before { content: "?"; display: grid; place-items: center; width: 15px; height: 15px; margin: auto; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #6fb5ff, #1d63c6); color: #fff; font: bold 11px/1 var(--font); }
+body.era-2007 .explorer { flex: 1; min-height: 0; grid-template-columns: 180px 1fr; }
+body.era-2007 .explorer > aside { display: none; }
+body.era-2007 .w7-navpane { grid-row: 1; grid-column: 1; overflow: auto; padding: 6px 0; border-right: 1px solid #d6e5f5; background: #fff; font-size: 12px; }
+body.era-2007 .w7-navpane button { display: flex; align-items: center; gap: 6px; width: calc(100% - 4px); height: 22px; margin-left: 2px; padding: 0 4px 0 22px; border: 1px solid transparent; border-radius: 3px; background: none; color: #000; text-align: left; white-space: nowrap; }
+body.era-2007 .w7-navpane button.grp { padding-left: 8px; margin-top: 8px; }
+body.era-2007 .w7-navpane button.grp:first-child { margin-top: 0; }
+body.era-2007 .w7-navpane button svg { width: 16px; height: 16px; flex: none; }
+body.era-2007 .w7-navpane button.grp::before { content: ""; width: 0; height: 0; margin-right: -2px; border: 3.5px solid transparent; border-top: 4.5px solid #595959; border-bottom: 0; transform: translateY(1px); }
+body.era-2007 .w7-navpane button:hover { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
+body.era-2007 .w7-navpane button.on { border-color: #84acdd; background: linear-gradient(#dcebfc, #c1dbfc); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+body.era-2007 .fx-main { background: #fff; }
+body.era-2007 .fx-main > .fx-bar { display: none; }
+body.era-2007 .w7-libhead { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 14px 8px; border-bottom: 1px solid #e3eaf4; background: linear-gradient(#f9fbfe, #f0f5fb); }
+body.era-2007 .w7-libhead b { display: block; font-size: 15px; font-weight: 400; color: #1e395b; }
+body.era-2007 .w7-libhead small { font-size: 12px; color: #5a5a5a; }
+body.era-2007 .w7-libhead small a { color: #0066cc; text-decoration: none; cursor: pointer; }
+body.era-2007 .w7-libhead span { font-size: 12px; color: #5a5a5a; white-space: nowrap; padding-top: 4px; }
+body.era-2007 .w7-libhead span u { text-decoration: none; color: #0066cc; }
+body.era-2007 .files { grid-template-columns: repeat(auto-fill, 84px); gap: 2px; padding: 6px 10px; }
+body.era-2007 .file { gap: 2px; padding: 4px 2px; border-radius: 3px; font-size: 12px; color: #000; }
+body.era-2007 .file svg { width: 48px; height: 48px; }
+body.era-2007 .file:hover { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
+body.era-2007 .file.sel, body.era-2007 .file.sel:hover { border-color: #84acdd; background: linear-gradient(#dcebfc, #c1dbfc); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+body.era-2007 .file.w7-hide { display: none; }
+body.era-2007 .w7-details { flex: none; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-top: 1px solid #c5d5e8; background: linear-gradient(#f2f6fb, #e0e9f5); color: #1e395b; font-size: 12px; }
+body.era-2007 .w7-details svg { width: 32px; height: 32px; }
+
+/* Settings (control panel feel) */
+body.era-2007 .settings { padding: 16px 20px; gap: 16px; background: linear-gradient(90deg, #f6faff, #fff 30%); }
+body.era-2007 .settings h3 { font-size: 15px; font-weight: 400; color: #1e395b; padding-bottom: 4px; border-bottom: 1px solid #dde6f2; }
+body.era-2007 .era-pick { border: 1px solid transparent; border-radius: 3px; background: none; }
+body.era-2007 .era-pick:hover { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
+body.era-2007 .era-pick.on { border-color: #84acdd; background: linear-gradient(#dcebfc, #c1dbfc); }
+body.era-2007 .term { background: #000; color: #c0c0c0; font: 13px/1.25 "Lucida Console", Consolas, monospace; }
+body.era-2007 .about h2 { font-weight: 300; color: #1e395b; }
+
+/* ===================== menus ===================== */
+body.era-2007 .menu-list {
+  min-width: 180px; padding: 2px; gap: 0; border: 1px solid #979797; border-radius: 0; color: #000; font: 12px/1.2 var(--font);
+  background: linear-gradient(90deg, #f1f1f1 0 26px, #e2e3e3 26px 27px, #fff 27px 28px, #f0f0f0 28px);
+  box-shadow: 2px 2px 3px rgba(0,0,0,.35); animation: w7MenuIn .12s ease-out;
+}
+@keyframes w7MenuIn { from { opacity: 0; } }
+body.era-2007 .menu-item { min-height: 22px; gap: 0; padding: 0 20px 0 2px; border: 1px solid transparent; border-radius: 3px; }
+body.era-2007 .menu-item .mi-ic { width: 22px; height: 20px; margin-right: 10px; }
+body.era-2007 .menu-item .mi-ic svg { width: 16px; height: 16px; }
+body.era-2007 .menu-item:hover:not(:disabled), body.era-2007 .menu-item.open {
+  color: #000; border-color: #aecff7; background: linear-gradient(#f2f7fe, #dcebfd); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75);
+}
+body.era-2007 .menu-item:disabled { opacity: 1; color: #6d6d6d; }
+body.era-2007 .menu-item:disabled:hover { border-color: #d9d9d9; background: linear-gradient(#f9f9f9, #ececec); }
+body.era-2007 .mi-key { opacity: 1; margin-left: 30px; font-size: 12px; }
+body.era-2007 .mi-arrow { margin: 0 -12px 0 18px; }
+body.era-2007 .mi-arrow svg { display: none; }
+body.era-2007 .mi-arrow::before { content: ""; border: 4px solid transparent; border-left: 4px solid #000; border-right: 0; }
+body.era-2007 .menu-item.checked .mi-ic::before { content: ""; width: 4px; height: 8px; margin-top: -3px; border: solid #000; border-width: 0 2px 2px 0; transform: rotate(40deg); }
+body.era-2007 .menu-sep { height: 2px; margin: 3px 1px 3px 30px; background: linear-gradient(#e0e0e0 0 1px, #fff 1px 2px); }
+body.era-2007 .menu-list.tray-pop { min-width: 160px; }
+
+/* ===================== Start menu ===================== */
+body.era-2007 .start-menu {
+  left: 0; bottom: 40px; width: 400px; height: auto; max-height: calc(100% - 40px); padding: 0; overflow: visible; color: #fff;
+  display: grid; grid-template-columns: 254px 1fr; grid-template-rows: 1fr auto 44px; grid-template-areas: "list places" "allp places" "srch foot";
+  border: 1px solid rgba(0,0,0,.8); border-bottom: 0; border-radius: 7px 7px 0 0;
+  background:
+    linear-gradient(118deg, transparent 30%, rgba(255,255,255,.1) 40%, transparent 52%),
+    linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.05) 120px, rgba(255,255,255,0)),
+    rgba(28, 54, 86, .72);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 2px 0 12px rgba(0,0,0,.5);
+  backdrop-filter: blur(10px) saturate(1.5); -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  animation: w7Fade .12s ease-out;
+}
+html.perf-lite body.era-2007 .start-menu { background: linear-gradient(#3d5d82, #24405f 40%, #1d3654) !important; }
+@keyframes w7Fade { from { opacity: 0; } }
+/* the white left pane */
+body.era-2007 .start-menu::before { content: ""; grid-area: 1 / 1 / 3 / 2; margin: 7px 0 0 7px; border: 1px solid rgba(0,0,0,.55); border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.45); }
+/* right pane: a darker band */
+body.era-2007 .start-menu::after { content: ""; grid-area: 1 / 2 / 4 / 3; margin: 7px 6px 0 6px; border-radius: 4px 4px 0 0; background: linear-gradient(90deg, rgba(0,0,0,.15), rgba(0,0,0,.05) 30%, rgba(0,0,0,0)); pointer-events: none; }
+body.era-2007 .sm-main { display: contents; }
+body.era-2007 .sm-pinned-sec, body.era-2007 .sm-rec-sec, body.era-2007 .sm-tiles, body.era-2007 .sm-rail, body.era-2007 .sm-side { display: none; }
+body.era-2007 .sm-freq-sec { display: block; grid-area: list; z-index: 1; margin: 8px 1px 0 8px; padding: 4px 3px 2px; min-height: 360px; color: #000; }
+body.era-2007 .start-menu[data-view="all"] .sm-freq-sec, body.era-2007 .start-menu[data-view="search"] .sm-freq-sec { display: none; }
+body.era-2007 .sm-all-sec { display: none; }
+body.era-2007 .start-menu[data-view="all"] .sm-all-sec, body.era-2007 .start-menu[data-view="search"] .sm-all-sec { display: flex; grid-area: list; z-index: 1; margin: 8px 1px 0 8px; padding: 4px 3px 2px; min-height: 360px; max-height: 360px; color: #000; }
+body.era-2007 .start-menu[data-view="search"] .sm-all-sec { grid-area: 1 / 1 / 3 / 2; max-height: none; }
+body.era-2007 .start-menu[data-view="search"] .sm-allprog { display: none; }
+body.era-2007 .sm-freq { display: flex; flex-direction: column; gap: 0; }
+body.era-2007 .sm-freq .sm-app { position: relative; height: 40px; gap: 8px; padding: 0 6px 0 3px; border: 1px solid transparent; border-radius: 3px; color: #000; font-size: 12px; text-align: left; }
+body.era-2007 .sm-freq .sm-app .sm-ic svg { width: 32px; height: 32px; }
+body.era-2007 .sm-app .sm-name b { font-weight: 400; }
+body.era-2007 .sm-freq .sm-app.w7-has-jl { padding-right: 26px; }
+body.era-2007 .w7-jl { position: absolute; right: 0; top: 0; bottom: 0; width: 22px; border-left: 1px solid transparent; }
+body.era-2007 .w7-jl::before { content: ""; position: absolute; left: 8px; top: 15px; border: 4px solid transparent; border-left: 4px solid #000; border-right: 0; }
+body.era-2007 .sm-freq .sm-app:hover .w7-jl { border-left-color: #a8c4e6; }
+body.era-2007 .sm-freq .sm-app:hover .w7-jl:hover { background: linear-gradient(#e7f1fd, #c9dffa); border-radius: 0 3px 3px 0; }
+body.era-2007 .sm-app:hover, body.era-2007 .sm-app:focus-visible, body.era-2007 .sm-app.w7-hot {
+  outline: none; border-color: #7da2ce !important; background: linear-gradient(#dcebfc, #c1dbfc) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+}
+/* all programs tree */
+body.era-2007 .sm-apps { flex: 1; display: flex; flex-direction: column; gap: 0; padding: 0; overflow-y: auto; overflow-x: hidden; }
+body.era-2007 .sm-apps .sm-letter { display: none; }
+body.era-2007 .sm-apps .sm-app { flex: none; height: 22px; gap: 5px; padding: 0 4px; border: 1px solid transparent; border-radius: 3px; color: #000; font-size: 12px; }
+body.era-2007 .sm-apps .sm-app .sm-ic svg { width: 16px; height: 16px; }
+body.era-2007 .sm-apps .sm-app.w7-in-folder { display: none; }
+body.era-2007 .sm-apps .sm-app.w7-in-folder.w7-shown { display: flex; padding-left: 21px; }
+body.era-2007 .sm-apps .w7-folder { flex: none; display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 4px; border: 1px solid transparent; border-radius: 3px; background: none; color: #000; text-align: left; font-size: 12px; }
+body.era-2007 .sm-apps .w7-folder svg { width: 16px; height: 16px; }
+body.era-2007 .sm-apps .w7-folder:hover { border-color: #7da2ce; background: linear-gradient(#dcebfc, #c1dbfc); }
+body.era-2007 .sm-apps .w7-folder.open { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
+body.era-2007 .sm-apps .sm-empty { color: #6d6d6d; font-size: 12px; }
+body.era-2007 .w7-shead { flex: none; padding: 3px 4px 2px; margin-bottom: 2px; color: #1e395b; font-size: 12px; font-weight: 600; border-bottom: 1px solid #d5dfe5; }
+body.era-2007 .sm-all-sec .sm-head { display: none; }
+/* All Programs / Back */
+body.era-2007 .sm-allprog { grid-area: allp; z-index: 1; position: relative; display: flex; align-items: center; gap: 8px; height: 29px; margin: 0 3px 6px 11px; padding: 0 8px 0 12px; border: 1px solid transparent; border-radius: 3px; background: none; color: #000; font-size: 12px; text-align: left; }
+body.era-2007 .sm-allprog::before { content: ""; position: absolute; left: -2px; right: -2px; top: -4px; height: 1px; background: linear-gradient(90deg, rgba(210,220,230,0), #d5dfe5 20%, #d5dfe5 80%, rgba(210,220,230,0)); }
+body.era-2007 .sm-allprog .sm-arrow { order: -1; width: 8px; display: grid; place-items: center; }
+body.era-2007 .sm-allprog .sm-arrow svg { display: none; }
+body.era-2007 .sm-allprog .sm-arrow::before { content: ""; border: 4px solid transparent; border-left: 5px solid #1d5a0b; border-right: 0; }
+body.era-2007 .start-menu[data-view="all"] .sm-allprog .sm-arrow::before { border-left: 0; border-right: 5px solid #1d5a0b; }
+body.era-2007 .sm-allprog:hover { border-color: #7da2ce; background: linear-gradient(#dcebfc, #c1dbfc); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+/* the search box on the glass strip */
+body.era-2007 .sm-search { grid-area: srch; z-index: 1; align-self: center; width: auto; height: 24px; margin: 0 6px 0 16px; padding: 0 26px 0 6px; border: 1px solid rgba(0,0,0,.5); border-radius: 2px; color: #000; font: 12px var(--font);
+  background: rgba(255,255,255,.96) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='9.5' cy='6.5' r='4' fill='none' stroke='%23555' stroke-width='1.5'/%3E%3Cpath d='M6.6 9.4L2 14' stroke='%23555' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 6px center / 14px no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 1px 0 rgba(255,255,255,.3); }
+body.era-2007 .sm-search::placeholder { color: #707070; font-style: italic; }
+body.era-2007 .sm-search:focus { outline: none; }
+body.era-2007 .sm-search::-webkit-search-cancel-button { display: none; }
+/* user picture, overlapping the top edge */
+body.era-2007 .sm-user { display: block; grid-area: places; z-index: 2; justify-self: center; align-self: start; position: relative; width: 66px; height: 66px; margin-top: -24px; margin-left: -4px; padding: 7px; border: 1px solid rgba(0,0,0,.6); border-radius: 5px;
+  background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.3) 45%, rgba(220,235,250,.2) 55%, rgba(255,255,255,.5)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 1px 4px rgba(0,0,0,.4);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+body.era-2007 .sm-user .sm-username { display: none; }
+body.era-2007 .sm-avatar { display: block; width: 50px; height: 50px; border-radius: 2px; overflow: hidden; background: url(2007-user.svg) center / cover; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+body.era-2007 .sm-avatar svg { display: none; }
+body.era-2007 .sm-avatar.w7-place { background: linear-gradient(#fdfeff, #dbe7f4); display: grid; place-items: center; }
+body.era-2007 .sm-avatar.w7-place svg { display: block; width: 40px; height: 40px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+/* places: text links on the glass */
+body.era-2007 .sm-places { display: flex; grid-area: places; z-index: 1; flex-direction: column; padding: 52px 10px 4px 8px; min-width: 0; }
+body.era-2007 .sm-place { display: flex; align-items: center; height: 31px; margin: 0; padding: 0 10px; border: 1px solid transparent; border-radius: 3px; background: none; color: #fff; font-size: 12px; text-align: left; text-shadow: 0 0 6px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.5); white-space: nowrap; }
+body.era-2007 .sm-place .sm-ic { display: none; }
+body.era-2007 .sm-place .sm-name { flex: 1; }
+body.era-2007 .sm-place .sm-arrow svg { display: none; }
+body.era-2007 .sm-place .sm-arrow::before { content: ""; display: block; border: 4px solid transparent; border-left: 4px solid #fff; border-right: 0; }
+body.era-2007 .sm-place:hover, body.era-2007 .sm-place.open, body.era-2007 .sm-place:focus-visible {
+  outline: none; border-color: rgba(0,0,0,.55); background: linear-gradient(rgba(255,255,255,.34), rgba(255,255,255,.12) 48%, rgba(255,255,255,.04) 52%, rgba(255,255,255,.2));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 0 6px rgba(160,210,255,.3);
+}
+body.era-2007 .sm-places .sm-sep { height: 2px; margin: 4px 4px; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.35) 20%, rgba(0,0,0,.35) 80%, rgba(0,0,0,0)); box-shadow: 0 1px 0 rgba(255,255,255,.15); }
+/* Shut down + arrow */
+body.era-2007 .sm-foot { grid-area: foot; z-index: 1; display: flex; align-items: center; justify-content: flex-start; gap: 0; padding: 0 0 0 17px; border: 0; }
+body.era-2007 .sm-foot-btn { height: 24px; padding: 0 12px; border: 1px solid rgba(0,0,0,.65); border-radius: 3px 0 0 3px; color: #fff; font-size: 12px; text-shadow: 0 0 5px rgba(0,0,0,.6);
+  background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.12) 48%, rgba(255,255,255,.03) 52%, rgba(255,255,255,.16)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+body.era-2007 .sm-foot-btn .sm-ic, body.era-2007 .sm-foot-btn .sm-pw { display: none; }
+body.era-2007 .sm-foot-btn[data-act="powermenu"] { width: 22px; padding: 0; margin-left: -1px; border-radius: 0 3px 3px 0; justify-content: center; }
+body.era-2007 .sm-foot-btn[data-act="powermenu"] svg { display: none; }
+body.era-2007 .sm-foot-btn[data-act="powermenu"]::before { content: ""; border: 4px solid transparent; border-left: 4px solid #fff; border-right: 0; filter: drop-shadow(0 0 1px #000); }
+body.era-2007 .sm-foot-btn:hover, body.era-2007 .sm-foot-btn.menu-open { background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.25) 48%, rgba(80,170,255,.25) 52%, rgba(120,210,255,.55)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 0 6px rgba(120,200,255,.6); }
+body.era-2007 .sm-foot-btn:active { background: linear-gradient(rgba(0,0,0,.1), rgba(60,140,220,.35)); }
+body.era-2007 .sm-foot-btn { white-space: nowrap; }
+body.era-2007 .sm-era { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; padding: 0; border-radius: 3px; justify-content: center; opacity: .45; background: none; border-color: transparent; box-shadow: none; }
+body.era-2007 .sm-era .sm-ic svg { width: 14px; height: 14px; }
+body.era-2007 .sm-era .sm-ic { display: grid; }
+body.era-2007 .sm-era .sm-name { display: none; }
+body.era-2007 .sm-era:hover { opacity: 1; }
+body.era-2007 .menu-list.power-menu { min-width: 140px; }
+
+/* ===================== volume popup / network list ===================== */
+body.era-2007 .qs-panel {
+  right: 60px; bottom: 50px; width: auto; padding: 0; overflow: hidden; color: #000; border-radius: 6px;
+  border: 1px solid rgba(0,0,0,.7); background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.1)), var(--glass);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 4px 18px rgba(0,0,0,.5);
+  backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4);
+}
+html.perf-lite body.era-2007 .qs-panel, html.perf-lite body.era-2007 .cal-panel { background: #9dbbdb !important; }
+body.era-2007 .flyout.in { animation: w7Fly .18s ease-out; }
+@keyframes w7Fly { from { opacity: 0; transform: translateY(6px); } }
+body.era-2007 .qs-panel > :not(.w7-vol):not(.w7-net) { display: none; }
+body.era-2007 .qs-panel .w7-vol, body.era-2007 .qs-panel .w7-net { margin: 5px; border: 1px solid rgba(0,0,0,.4); border-radius: 3px; background: linear-gradient(#fff, #f3f6fa); }
+body.era-2007 .qs-panel[data-mode="net"] .w7-vol, body.era-2007 .qs-panel:not([data-mode="net"]) .w7-net { display: none; }
+body.era-2007 .w7-vol { width: 74px; display: flex; flex-direction: column; align-items: center; }
+body.era-2007 .w7-vol .w7-dev { width: 40px; height: 40px; margin: 10px 0 6px; padding: 3px; border: 1px solid transparent; border-radius: 3px; background: none; }
+body.era-2007 .w7-vol .w7-dev:hover { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
+body.era-2007 .w7-vol .w7-dev svg { width: 32px; height: 32px; }
+body.era-2007 .w7-vol .qs-vol { display: flex; margin: 0; padding: 4px 0; height: 160px; }
+body.era-2007 .w7-vol .qs-vol .qs-ic { display: none; }
+body.era-2007 .w7-vol .qs-vol input { writing-mode: vertical-lr; direction: rtl; width: 30px; height: 150px; margin: 0; -webkit-appearance: none; appearance: none; background:
+  repeating-linear-gradient(#9aa7b6 0 1px, transparent 1px 15px) 3px 5px / 5px 141px no-repeat,
+  repeating-linear-gradient(#9aa7b6 0 1px, transparent 1px 15px) 22px 5px / 5px 141px no-repeat; cursor: default; }
+body.era-2007 .w7-vol .qs-vol input::-webkit-slider-runnable-track { width: 4px; border: 1px solid #8f9fb2; border-radius: 2px; background: linear-gradient(90deg, #e7eaee, #fff); }
+body.era-2007 .w7-vol .qs-vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 11px; margin-left: -10px; border: 1px solid #707070; border-radius: 2px; background: linear-gradient(90deg, #f3f3f3, #dcdcdc 50%, #cfcfcf); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+body.era-2007 .w7-vol .qs-vol input:hover::-webkit-slider-thumb { border-color: #3c7fb1; background: linear-gradient(90deg, #eaf6fd, #bee6fd 50%, #a7d9f5); }
+body.era-2007 .w7-vol .qs-vol input::-moz-range-thumb { width: 22px; height: 11px; border: 1px solid #707070; border-radius: 2px; background: linear-gradient(90deg, #f3f3f3, #cfcfcf); }
+body.era-2007 .w7-vol .qs-vol input::-moz-range-track { width: 4px; border: 1px solid #8f9fb2; background: #fff; }
+body.era-2007 .w7-mute { width: 30px; height: 26px; margin: 6px 0 8px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5h3l4-3.5v12l-4-3.5h-3z' fill='%23546d8a'/%3E%3Cpath d='M10.5 5.2a3.6 3.6 0 0 1 0 5.6M12.3 3.4a6.2 6.2 0 0 1 0 9.2' stroke='%23546d8a' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+body.muted.era-2007 .w7-mute { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5h3l4-3.5v12l-4-3.5h-3z' fill='%23546d8a'/%3E%3Ccircle cx='12.3' cy='11.3' r='3.4' fill='%23e03a1e'/%3E%3Cpath d='M10.9 9.9l2.8 2.8M13.7 9.9l-2.8 2.8' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E"); }
+body.era-2007 .w7-mute:hover { border-color: #b8d6fb; background-color: #eaf3fd; }
+body.era-2007 .w7-mixer { align-self: stretch; padding: 6px 0 7px; border: 0; border-top: 1px solid #dbe4ee; background: linear-gradient(#f1f5fb, #e2eaf4); color: #0066cc; font-size: 12px; }
+body.era-2007 .w7-mixer:hover, body.era-2007 .w7-link:hover { text-decoration: underline; color: #3399ff; }
+body.era-2007 .w7-net { width: 260px; font-size: 12px; }
+body.era-2007 .w7-net h4 { margin: 0; padding: 8px 10px 4px; font-size: 12px; font-weight: 400; color: #1e395b; }
+body.era-2007 .w7-net .w7-nrow { display: flex; align-items: center; gap: 8px; width: calc(100% - 8px); margin: 0 4px; padding: 5px 8px; border: 1px solid transparent; border-radius: 3px; background: none; color: #000; text-align: left; }
+body.era-2007 .w7-net .w7-nrow:hover { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
+body.era-2007 .w7-net .w7-nrow.cur { margin-bottom: 4px; }
+body.era-2007 .w7-net .w7-nrow svg { width: 22px; height: 22px; flex: none; }
+body.era-2007 .w7-net .w7-nrow span { flex: 1; }
+body.era-2007 .w7-net .w7-nrow small { display: block; color: #6d6d6d; }
+body.era-2007 .w7-net .w7-bars { display: flex; align-items: flex-end; gap: 1px; height: 14px; }
+body.era-2007 .w7-net .w7-bars i { width: 3px; background: #3d7a1a; }
+body.era-2007 .w7-net .w7-bars i.off { background: #c8ced6; }
+body.era-2007 .w7-net hr { border: 0; height: 1px; margin: 4px 10px; background: #e0e6ee; }
+body.era-2007 .w7-net .w7-link { display: block; width: 100%; margin-top: 6px; padding: 7px 10px; border: 0; border-top: 1px solid #dbe4ee; background: linear-gradient(#f1f5fb, #e2eaf4); color: #0066cc; text-align: center; font-size: 12px; }
+
+/* ===================== clock flyout ===================== */
+body.era-2007 .cal-panel {
+  right: 8px; bottom: 50px; width: 386px; padding: 0; overflow: hidden; color: #000; border-radius: 6px;
+  border: 1px solid rgba(0,0,0,.7); background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.1)), var(--glass);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 4px 18px rgba(0,0,0,.5);
+  backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4);
+}
+body.era-2007 .cal-notifs, body.era-2007 .cal-widgets { display: none; }
+body.era-2007 .cal-card { display: grid; grid-template-columns: 196px 1fr; grid-template-areas: "long long" "head clock" "grid clock" "grid dig" "link link"; margin: 5px; border: 1px solid rgba(0,0,0,.4); border-radius: 3px; background: linear-gradient(#fff, #fff 70%, #f4f7fb); }
+body.era-2007 .cal-time { display: contents; }
+body.era-2007 .cal-long { grid-area: long; justify-self: center; margin: 10px 0 8px; padding: 0; font-size: 12px; font-weight: 400; color: #0066cc; }
+body.era-2007 .cal-long:hover { text-decoration: underline; color: #3399ff; }
+body.era-2007 .cal-big { grid-area: dig; display: block; align-self: start; justify-self: center; margin-top: 6px; font-size: 12px; font-weight: 400; color: #000; }
+body.era-2007 .cal-head { grid-area: head; position: relative; justify-content: center; height: 24px; margin: 0 8px 0 12px; border-bottom: 1px solid #dde4ec; }
+body.era-2007 .cal-month { font-size: 12px; font-weight: 400; color: #1e395b; }
+body.era-2007 .cal-nav { position: absolute; inset: 0; display: flex; justify-content: space-between; pointer-events: none; }
+body.era-2007 .cal-nav button { width: 20px; height: 22px; padding: 0; pointer-events: auto; border-radius: 2px; display: grid; place-items: center; }
+body.era-2007 .cal-nav button svg { display: none; }
+body.era-2007 .cal-nav button::before { content: ""; border: 4.5px solid transparent; border-right: 5px solid #4c607a; border-left: 0; }
+body.era-2007 .cal-nav button + button::before { border-right: 0; border-left: 5px solid #4c607a; }
+body.era-2007 .cal-nav button:hover::before { border-right-color: #3399ff; }
+body.era-2007 .cal-nav button + button:hover::before { border-left-color: #3399ff; }
+body.era-2007 .cal-grid { grid-area: grid; gap: 0; margin: 2px 8px 10px 12px; font-size: 12px; }
+body.era-2007 .cal-wd { padding: 2px 0 3px; font-weight: 400; opacity: 1; color: #000; }
+body.era-2007 .cal-d { aspect-ratio: auto; height: 20px; border: 1px solid transparent; border-radius: 0; color: #000; }
+body.era-2007 .cal-d.other { opacity: 1; color: #a0a0a0; }
+body.era-2007 .cal-d:hover:not(.today) { border-color: #bbe2f7; background: #e5f4fd; }
+body.era-2007 .cal-d.today { color: #000; border-color: #3399ff; background: linear-gradient(#e5f2fd, #cde7fb); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+body.era-2007 .cal-analog { grid-area: clock; display: grid; place-items: center; padding-top: 4px; }
+body.era-2007 .cal-analog svg { width: 132px; height: 132px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+body.era-2007 .cal-analog .face { fill: url(#w7face); stroke: #5d6c7e; stroke-width: 3; }
+body.era-2007 .cal-analog .ticks line { stroke: #2b3746; stroke-width: 2.2; }
+body.era-2007 .cal-analog .hh { stroke: #1d2733; stroke-width: 4.2; }
+body.era-2007 .cal-analog .mh { stroke: #1d2733; stroke-width: 3; }
+body.era-2007 .cal-analog .sh { stroke: #c8341a; stroke-width: 1.2; }
+body.era-2007 .cal-analog .pin { fill: #1d2733; }
+body.era-2007 .cal-link { grid-area: link; display: block; padding: 8px 0 9px; border: 0; border-top: 1px solid #dbe4ee; background: linear-gradient(#f1f5fb, #e2eaf4); color: #0066cc; font-size: 12px; }
+body.era-2007 .cal-link:hover { text-decoration: underline; color: #3399ff; }
+
+/* ===================== shutdown screen ===================== */
+body.era-2007 .shutdown {
+  gap: 0; color: #fff; font: 300 24px/1.3 var(--font);
+  background:
+    radial-gradient(60% 40% at 30% 30%, rgba(120,210,235,.28), transparent 70%),
+    linear-gradient(160deg, transparent 40%, rgba(255,255,255,.06) 48%, transparent 56%),
+    linear-gradient(155deg, transparent 55%, rgba(255,255,255,.05) 62%, transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #2a80b4 0%, #155f97 45%, #0a3f72 100%);
+  box-shadow: inset 0 0 0 100vmax rgba(0,0,0,0);
+  animation: w7Off 1s 3.2s ease-in forwards;
+}
+body.era-2007 .shutdown::before { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -110px; border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(255,255,255,0), rgba(160,225,255,.2) 30%, rgba(200,240,255,1) 90%, rgba(255,255,255,0) 91%);
+  -webkit-mask: radial-gradient(closest-side, transparent 58%, #000 62%); mask: radial-gradient(closest-side, transparent 58%, #000 62%);
+  animation: spin .9s linear infinite, w7Gone .4s 3.2s forwards; }
+body.era-2007 .shutdown::after { content: "Shutting down..."; position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -72px; font-size: 24px; text-shadow: 0 1px 4px rgba(0,0,0,.4); animation: w7Gone .4s 3.2s forwards; }
+body.era-2007 .shutdown p { margin: 0 0 14px; font-size: 15px; color: #c8c8c8; opacity: 0; }
+body.era-2007 .shutdown button { opacity: 0; padding: 4px 18px; border: 1px solid #707070; border-radius: 3px; color: #000; font: 12px var(--font);
+  background: linear-gradient(#f2f2f2 0%, #ebebeb 49%, #dddddd 50%, #cfcfcf 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75); animation: w7In .6s 4.2s forwards; pointer-events: none; }
+body.era-2007 .shutdown p { animation: w7In .6s 4.2s forwards; }
+body.era-2007 .shutdown button:hover { border-color: #3c7fb1; background: linear-gradient(#eaf6fd 0%, #d9f0fc 49%, #bee6fd 50%, #a7d9f5 100%); }
+@keyframes w7Off { to { box-shadow: inset 0 0 0 100vmax #000; } }
+@keyframes w7Gone { to { opacity: 0; visibility: hidden; } }
+@keyframes w7In { to { opacity: 1; pointer-events: auto; } }
+body.era-2007 .sleep-screen { background: #000; }
+
+/* ===================== small screens ===================== */
+@media (max-width: 700px) {
+  body.era-2007 .window { padding: 0 0 0; border-radius: 0 !important; border: 0; box-shadow: none; }
+  body.era-2007 .window .w7-client { border-left: 0; border-right: 0; border-bottom: 0; box-shadow: none; }
+  body.era-2007 .titlebar { padding-left: 6px; }
+  body.era-2007 .wbtns { top: 0; right: 2px; }
+  body.era-2007 .pin, body.era-2007 .task { width: 44px; }
+  body.era-2007 .pin svg, body.era-2007 .task svg { width: 28px; height: 28px; }
+  body.era-2007 .tray-chev, body.era-2007 .tray-misc .ti-flag { display: none; }
+  body.era-2007 .clock { min-width: 0; padding: 0 4px; }
+  body.era-2007 .start-menu { width: 100vw; grid-template-columns: minmax(0, 1fr) 132px; max-height: calc(100% - 40px); }
+  body.era-2007 .sm-freq-sec, body.era-2007 .start-menu[data-view] .sm-all-sec { min-height: 0; }
+  body.era-2007 .start-menu[data-view="all"] .sm-all-sec { max-height: 50vh; }
+  body.era-2007 .sm-place { padding: 0 6px; }
+  body.era-2007 .cal-panel { right: 4px; left: 4px; width: auto; }
+  body.era-2007 .cal-card { grid-template-columns: 1fr 120px; }
+  body.era-2007 .cal-analog svg { width: 104px; height: 104px; }
+  body.era-2007 .qs-panel { right: 40px; }
+  body.era-2007 .explorer { grid-template-columns: 1fr; }
+  body.era-2007 .w7-navpane { display: none; }
+  body.era-2007 .w7-search { width: 110px; }
+  body.era-2007 .w7-cmd .ico, body.era-2007 .w7-cmd .help { display: none; }
+}
+@media (max-height: 560px) {
+  body.era-2007 .sm-freq-sec, body.era-2007 .start-menu[data-view] .sm-all-sec { min-height: 0; max-height: calc(100vh - 150px); overflow: auto; }
+}
+/* explorer views */
+body.era-2007 .files.w7-medium { grid-template-columns: repeat(auto-fill, 74px); }
+body.era-2007 .files.w7-medium .file svg { width: 32px; height: 32px; }
+body.era-2007 .files.w7-small, body.era-2007 .files.w7-list { grid-template-columns: repeat(auto-fill, 200px); gap: 0 6px; }
+body.era-2007 .files.w7-small .file, body.era-2007 .files.w7-list .file { flex-direction: row; gap: 4px; padding: 1px 3px; text-align: left; }
+body.era-2007 .files.w7-small .file svg, body.era-2007 .files.w7-list .file svg { width: 16px; height: 16px; flex: none; }
+body.era-2007 .w7-crumbs { overflow: hidden; }
+body.era-2007 .w7-crumbs > * { flex: none; }
+body.era-2007 .w7-crumbs > .w7-grow { flex: 1; }
+@media (max-width: 700px) { body.era-2007 .sm-place { font-size: 11.5px; padding: 0 4px; } }
+
+/* =====================================================================
+   review fixes
+   ===================================================================== */
+/* no click sparks: the real desktop had no click effect */
+body.era-2007 #sparks, body.era-2007 .sparks { display: none !important; }
+
+/* glossy icons get a soft lift */
+body.era-2007 .pin svg[data-w7], body.era-2007 .sm-ic svg[data-w7], body.era-2007 .task svg[data-w7] { filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)) saturate(1.1); }
+body.era-2007 .start-menu .sm-ic svg:not([data-w7]) { filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)) saturate(1.15); }
+
+/* Recycle Bin: glass bin, Aero selection */
+body.era-2007 .d-icon { border: 1px solid transparent; }
+body.era-2007 .d-icon:hover { background: linear-gradient(rgba(220,235,252,.22), rgba(193,219,252,.22)); border-color: rgba(132,172,221,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+body.era-2007 .d-icon.selected, body.era-2007 .d-icon:focus-visible { background: linear-gradient(rgba(220,235,252,.45), rgba(193,219,252,.45)); border-color: rgba(132,172,221,.9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); border-radius: 3px; }
+
+/* the orb: bigger than the bar and breaking out of its top edge */
+body.era-2007 .start-logo { left: 5px; top: -7px; width: 46px; height: 46px; background-size: 28px, auto, auto, auto; }
+body.era-2007 .start-btn:hover .start-logo, body.era-2007 .start-btn:focus-visible .start-logo { filter: brightness(1.12); box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(170,235,255,.7), 0 1px 4px rgba(0,0,0,.6), 0 0 8px rgba(120,220,255,.95), 0 0 18px rgba(90,200,255,.6); }
+
+/* always combine: one button per program, stacked edge when it has several windows */
+body.era-2007 .task.w7-dup { display: none !important; }
+body.era-2007 .task.w7-multi { margin-right: 6px; }
+body.era-2007 .task.w7-multi::before, body.era-2007 .pin.multi::before { content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; right: -5px; width: 6px; border: 1px solid rgba(0,0,0,.6); border-left: 0; border-radius: 0 3px 3px 0; background: linear-gradient(rgba(255,255,255,.34), rgba(255,255,255,.14) 50%, rgba(255,255,255,.08) 51%, rgba(255,255,255,.2)); box-shadow: inset -1px 0 0 rgba(255,255,255,.45); }
+body.era-2007 .task.w7-gact {
+  background: linear-gradient(rgba(255,255,255,.36), rgba(255,255,255,.16) 45%, rgba(255,255,255,.08) 50%, rgba(255,255,255,.2));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -6px 10px rgba(255,255,255,.12);
+}
+
+/* thumbnails: clear smoky glass */
+.w7-thumbs { border-color: rgba(0,0,0,.6); background: linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.08)), rgba(40,70,110,.35);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 2px 10px rgba(0,0,0,.4); backdrop-filter: blur(6px) saturate(1.6); -webkit-backdrop-filter: blur(6px) saturate(1.6); }
+.w7-thumb:hover { border-color: rgba(0,0,0,.45); border-radius: 4px; background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.12)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 6px rgba(255,255,255,.25); }
+.w7-thumb .w7-tx { width: 16px; height: 14px; font-size: 9px; line-height: 12px; }
+
+/* tray overflow: a small glass box of hidden icons */
+body.era-2007 .menu-list.w7-overflow { min-width: 0; width: auto; display: grid; grid-template-columns: repeat(3, 26px); gap: 4px; padding: 8px 8px 4px; border: 1px solid rgba(0,0,0,.6); border-radius: 4px; color: #000;
+  background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.3)), rgba(185,210,236,.75); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 3px 10px rgba(0,0,0,.45);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+html.perf-lite body.era-2007 .menu-list.w7-overflow { background: #d3e1f0; }
+body.era-2007 .w7-overflow .menu-item { width: 26px; height: 24px; min-height: 0; padding: 0; justify-content: center; }
+body.era-2007 .w7-overflow .menu-item .mi-ic { margin: 0; width: 16px; height: 16px; }
+body.era-2007 .w7-overflow .menu-item .mi-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body.era-2007 .w7-overflow .menu-item:last-child { grid-column: 1 / -1; width: auto; height: 20px; margin-top: 4px; border-top: 1px solid rgba(255,255,255,.5); border-radius: 0; }
+body.era-2007 .w7-overflow .menu-item:last-child .mi-ic { display: none; }
+body.era-2007 .w7-overflow .menu-item:last-child .mi-label { position: static; width: auto; height: auto; clip: auto; color: #1e5fa8; }
+body.era-2007 .w7-overflow .menu-item:last-child:hover { background: none; border-color: transparent; box-shadow: none; }
+body.era-2007 .w7-overflow .menu-item:last-child:hover .mi-label { text-decoration: underline; }
+
+/* jump list from the taskbar */
+body.era-2007 .menu-list.w7-jump { min-width: 250px; }
+
+/* windows: maximise/minimise animate like the compositor */
+body.era-2007 .window.maximized.geo { transition: left .2s cubic-bezier(.2,.7,.3,1), top .2s cubic-bezier(.2,.7,.3,1), width .2s cubic-bezier(.2,.7,.3,1), height .2s cubic-bezier(.2,.7,.3,1); }
+body.era-2007 .window.w7-opened { animation: none; }
+body.era-2007 .window.closing, body.era-2007 .window.w7-opened.closing { animation: w7Close .18s ease-in forwards; }
+body.era-2007 .window.minimizing, body.era-2007 .window.w7-opened.minimizing { animation: w7Min .22s cubic-bezier(.3,0,.6,1) forwards; pointer-events: none; }
+body.era-2007 .window.restoring, body.era-2007 .window.w7-opened.restoring { animation: w7Min .22s cubic-bezier(.3,0,.6,1) reverse; }
+@keyframes w7Min { to { opacity: 0; transform: translate(var(--mx, 0), var(--my, 300px)) scale(.15); } }
+/* dragged window stays above the thin glass snap preview */
+body.era-2007 .window.dragging { z-index: 890 !important; }
+body.era-2007 .snap-preview { backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 6px; border: 1px solid rgba(255,255,255,.6);
+  background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.12)), rgba(110,160,215,.3); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), 0 0 10px rgba(255,255,255,.25); }
+
+/* fixed-size windows (Calculator) */
+body.era-2007 .window.w7-fixed .resize { display: none; }
+body.era-2007 .window.w7-fixed .wbtn[data-act="max"] { pointer-events: none; }
+body.era-2007 .window.w7-fixed .wbtn[data-act="max"] i { opacity: .4; }
+
+/* ===================== Calculator (Standard) ===================== */
+body.era-2007 .window[data-app="calc"] .w-menu { display: flex; }
+body.era-2007 .window[data-app="calc"] .body { background: linear-gradient(#dfe9f5, #d3e0ee); overflow: hidden; }
+body.era-2007 .w7-calc { display: flex; flex-direction: column; gap: 10px; padding: 10px 11px 11px; height: 100%; box-sizing: border-box; }
+body.era-2007 .w7-cscreen { position: relative; flex: none; height: 52px; padding: 2px 6px; border: 1px solid #8e9fb5; border-radius: 3px; background: linear-gradient(#eef4fb, #fff 60%); box-shadow: inset 0 1px 1px rgba(0,0,0,.08); text-align: right; color: #000; overflow: hidden; }
+body.era-2007 .w7-ch { height: 15px; font-size: 11px; color: #555; white-space: nowrap; overflow: hidden; }
+body.era-2007 .w7-cm { position: absolute; left: 6px; bottom: 6px; font-size: 11px; color: #333; }
+body.era-2007 .w7-cv { font: 22px/30px "Segoe UI", var(--font); white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.era-2007 .w7-cv.small { font-size: 15px; }
+body.era-2007 .w7-ckeys { display: grid; grid-template-columns: repeat(5, 34px); grid-auto-rows: 27px; gap: 5px; justify-content: center; }
+body.era-2007 .w7-ck { padding: 0; border: 1px solid #8ea4c1; border-radius: 3px; color: #000; font: 12px var(--font);
+  background: linear-gradient(#f3f7fc, #e2eaf4 50%, #d4e0ee 51%, #dde7f3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75); }
+body.era-2007 .w7-ck.mem { font-size: 11px; }
+body.era-2007 .w7-ck:hover { border-color: #d69f39; background: linear-gradient(#fff8e2, #fde9b6 49%, #fbd57c 50%, #fde29f); }
+body.era-2007 .w7-ck:active { border-color: #a77423; background: linear-gradient(#f5d792, #eebc58 50%, #e5a837 51%, #f2c76b); box-shadow: inset 1px 1px 2px rgba(0,0,0,.2); }
+body.era-2007 .w7-ck.eq { grid-row: span 2; }
+body.era-2007 .w7-ck.zero { grid-column: span 2; }
+
+/* ===================== Paint ribbon ===================== */
+body.era-2007 .window[data-app="paint"] .paint { background: #cbd5e4; }
+body.era-2007 .window[data-app="paint"] .paint > .toolbar { display: block; height: auto; min-height: 0; padding: 0; gap: 0; background: linear-gradient(#fdfeff, #e3ebf6 85%, #d6e1ef); border-bottom: 1px solid #a5b9d4; }
+body.era-2007 .w7-rhead { display: flex; align-items: flex-end; gap: 2px; height: 24px; padding: 0 4px; background: linear-gradient(#dfe9f5, #d1def0); border-bottom: 1px solid #9fb4d0; }
+body.era-2007 .w7-rapp { display: flex; align-items: center; gap: 3px; height: 21px; padding: 0 6px 0 8px; border: 1px solid #1d4f8c; border-bottom: 0; border-radius: 3px 3px 0 0; color: #fff; font-size: 9px;
+  background: linear-gradient(#5f9be3, #2e6fc6 50%, #1b58ac 51%, #2b70c8); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+body.era-2007 .w7-rapp i { width: 14px; height: 10px; border: 1px solid #fff; border-radius: 1px; background: linear-gradient(#fff 0 3px, rgba(255,255,255,.3) 3px); }
+body.era-2007 .w7-rapp:hover { background: linear-gradient(#78b2f2, #3d83d8 50%, #2368bf 51%, #3e86dc); }
+body.era-2007 .w7-rtab { height: 21px; padding: 0 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; background: none; color: #15428b; font-size: 12px; }
+body.era-2007 .w7-rtab.on { border-color: #9fb4d0; background: #fdfeff; margin-bottom: -1px; height: 22px; }
+body.era-2007 .w7-rtab:not(.on):hover { background: rgba(255,255,255,.5); border-color: #b9cbe2; }
+body.era-2007 .w7-ribbon { display: flex; height: 92px; padding: 2px 2px 0; overflow-x: auto; overflow-y: hidden; }
+body.era-2007 .w7-rg { flex: none; display: flex; flex-direction: column; padding: 2px 4px 0; border-right: 1px solid #c0cfe3; box-shadow: 1px 0 0 rgba(255,255,255,.7); }
+body.era-2007 .w7-rgc { flex: 1; display: flex; align-items: flex-start; gap: 3px; min-height: 0; }
+body.era-2007 .w7-rgn { height: 16px; text-align: center; font: 11px var(--font); color: #3e6aaa; }
+body.era-2007 .w7-rbig, body.era-2007 .w7-rsm { border: 1px solid transparent; border-radius: 3px; background: none; color: #000; font-size: 11px; padding: 2px 4px; }
+body.era-2007 .w7-rbig { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 46px; height: 68px; }
+body.era-2007 .w7-rbig svg { width: 32px; height: 32px; }
+body.era-2007 .w7-rsm { display: flex; align-items: center; gap: 4px; height: 22px; }
+body.era-2007 .w7-rsm svg { width: 16px; height: 16px; }
+body.era-2007 .w7-rg:nth-child(2) .w7-rgc, body.era-2007 .w7-rg:nth-child(3) .w7-rgc { flex-direction: column; gap: 1px; }
+body.era-2007 .w7-rbig:hover, body.era-2007 .w7-rsm:hover { border-color: #dbce99; background: linear-gradient(#fffbea, #fde9a3 50%, #fcd86d 51%, #fde59a); }
+body.era-2007 .w7-rsm.on { border-color: #c2a24c; background: linear-gradient(#fde9b1, #fbd57c 50%, #f9c34f 51%, #fbd57c); }
+body.era-2007 .w7-ribbon input[type=range] { width: 90px; margin-top: 24px; accent-color: #3e6aaa; }
+body.era-2007 .w7-c1 { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 40px; padding-top: 2px; font-size: 11px; line-height: 12px; text-align: center; color: #000; }
+body.era-2007 .w7-c1 i { width: 28px; height: 28px; border: 1px solid #8a8a8a; box-shadow: inset 0 0 0 2px #fff; }
+body.era-2007 .w7-pal { display: grid; grid-template-columns: repeat(6, 16px); grid-auto-rows: 16px; gap: 2px; padding-top: 4px; }
+body.era-2007 .window[data-app="paint"] .swatch { width: 16px; height: 16px; min-width: 0; padding: 0; border: 1px solid #a0a0a0; border-radius: 0; box-shadow: inset 0 0 0 1px #fff; transform: none; }
+body.era-2007 .window[data-app="paint"] .swatch:hover { border-color: #e5c365; }
+body.era-2007 .window[data-app="paint"] .swatch.on { border-color: #3e6aaa; outline: none; }
+body.era-2007 .window[data-app="paint"] .paint canvas { flex: 1; margin: 5px auto 18px 5px; width: calc(100% - 24px); box-shadow: 1px 1px 4px rgba(0,0,0,.3); }
+
+/* ===================== Minesweeper ===================== */
+body.era-2007 .window[data-app="mines"] .w-menu { display: flex; }
+body.era-2007 .window[data-app="mines"] .body { background: linear-gradient(#3a6fa8, #224d7d); }
+body.era-2007 .mines { padding: 12px 12px 6px; gap: 6px; background: transparent; }
+body.era-2007 .mines-bar { display: none; }
+body.era-2007 .mines-grid { border-color: rgba(0,0,0,.55); background: rgba(10,30,60,.55); box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+body.era-2007 .w7-mfoot { display: flex; justify-content: space-between; align-self: stretch; padding: 6px 20px; font: 12px var(--font); color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.6); }
+body.era-2007 .w7-mfoot span { display: flex; align-items: center; gap: 6px; }
+body.era-2007 .w7-mfoot svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+body.era-2007 .w7-mfoot b { font-weight: 400; min-width: 20px; text-align: center; }
+
+/* ===================== Personalization (Control Panel) ===================== */
+body.era-2007 .window[data-app="settings"] .body { overflow: hidden; }
+body.era-2007 .settings[data-w7] { display: grid; grid-template-columns: 200px 1fr; gap: 0; padding: 0; height: 100%; background: #fff; }
+body.era-2007 .w7-cp-side { padding: 12px; overflow: auto; background: linear-gradient(90deg, #eef3fa, #dce6f4); border-right: 1px solid #c9d7ea; font-size: 12px; }
+body.era-2007 .w7-cp-side button { display: block; margin: 4px 0 8px; padding: 0; border: 0; background: none; color: #1e5fa8; text-align: left; font-size: 12px; }
+body.era-2007 .w7-cp-side button:hover { color: #3399ff; text-decoration: underline; }
+body.era-2007 .w7-cp-also { margin-top: 40px; }
+body.era-2007 .w7-cp-also b { display: block; margin-bottom: 6px; font-weight: 400; color: #4c607a; }
+body.era-2007 .w7-cp-main { overflow: auto; padding: 14px 20px; display: grid; gap: 14px; align-content: start; }
+body.era-2007 .w7-cp-main h2 { margin: 0; font: 15px var(--font); color: #1e395b; }
+body.era-2007 .w7-cp-main > p { margin: -8px 0 0; font-size: 12px; color: #000; }
+body.era-2007 .w7-cp-main h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 0; border: 0; font: 12px var(--font); color: #1e395b; }
+body.era-2007 .w7-cp-main h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #a4b9d8, rgba(164,185,216,0)); }
+body.era-2007 .w7-cp-main .era-pick { border: 1px solid transparent; border-radius: 3px; padding: 4px; }
+body.era-2007 .w7-cp-main .era-pick strong { font-weight: 400; font-size: 12px; color: #000; }
+body.era-2007 .w7-cp-main .era-pick:hover { border-color: #7da2ce; background: linear-gradient(#fafbfd, #e8f1fb); }
+body.era-2007 .w7-cp-main .era-pick.on { border-color: #7da2ce; background: linear-gradient(#dcebfc, #c1dbfc); }
+body.era-2007 .w7-cp-main .switch { font-size: 12px; }
+
+/* ===================== Browser ===================== */
+body.era-2007 .w7-baddr { gap: 4px; }
+body.era-2007 .w7-baddr form { flex: 1; min-width: 0; display: flex; gap: 0; background: transparent; padding: 0; }
+body.era-2007 .w7-urlbox { flex: 1; padding-right: 0; }
+body.era-2007 .w7-urlbox .field { flex: 1; min-width: 0; height: 22px; min-height: 0; padding: 0 4px; border: 0 !important; background: transparent; font-size: 12px; }
+body.era-2007 .w7-go { flex: none; width: 22px; height: 22px; border: 0; border-left: 1px solid #c5d2e0; background: none; position: relative; padding: 0; }
+body.era-2007 .w7-go::before { content: ""; position: absolute; left: 6px; top: 6px; width: 10px; height: 10px; background: #2e7d32; clip-path: polygon(0 35%, 55% 35%, 55% 0, 100% 50%, 55% 100%, 55% 65%, 0 65%); }
+body.era-2007 .w7-go:hover { background: linear-gradient(#eaf6fd, #bee6fd); }
+body.era-2007 .w7-baddr .w7-search { width: 190px; }
+body.era-2007 .w7-bbar { flex: none; display: flex; align-items: flex-end; height: 27px; padding: 0 4px; background: linear-gradient(#dce7f5, #c4d5ea); border-bottom: 1px solid #a0b4cf; }
+body.era-2007 .w7-tabs { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+body.era-2007 .w7-tab { display: flex; align-items: center; gap: 5px; width: 180px; height: 23px; padding: 0 8px; margin-bottom: -1px; border: 1px solid #8aa1c1; border-bottom: 0; border-radius: 3px 3px 0 0; background: linear-gradient(#fff, #f2f6fb); font-size: 12px; color: #000; overflow: hidden; white-space: nowrap; }
+body.era-2007 .w7-tab svg { width: 16px; height: 16px; flex: none; }
+body.era-2007 .w7-newtab { width: 30px; height: 20px; margin-bottom: 1px; border: 1px solid transparent; border-radius: 3px 3px 0 0; background: none; position: relative; }
+body.era-2007 .w7-newtab::before { content: ""; position: absolute; left: 8px; top: 3px; width: 12px; height: 12px; border: 1px solid #7d93b2; border-radius: 2px; background: linear-gradient(#fff, #e1e9f4); }
+body.era-2007 .w7-newtab:hover { border-color: #8aa1c1; background: rgba(255,255,255,.6); }
+body.era-2007 .w7-bcmd { flex: 1; height: 25px; border: 0; background: none; padding: 0 0 1px; }
+body.era-2007 .w7-bcmd button { height: 22px; }
+body.era-2007 .window[data-app="browser"] .browser iframe { border-top: 0; }
+
+/* explorer layout toggles */
+body.era-2007 .window.w7-nonav .w7-navpane { display: none; }
+body.era-2007 .window.w7-nonav .explorer { grid-template-columns: 1fr; }
+body.era-2007 .window.w7-nodet .w7-details { display: none; }
+
+/* ===================== Start menu: full frequent list, era link, search extras ===================== */
+body.era-2007 .sm-freq .sm-app { height: 38px; }
+body.era-2007 .sm-freq-sec { min-height: 392px; }
+body.era-2007 .start-menu[data-view="all"] .sm-all-sec { min-height: 392px; max-height: 392px; }
+body.era-2007 .start-menu[data-view="search"] .sm-all-sec { min-height: 427px; }
+body.era-2007 .sm-places #sm-era { position: static; display: flex; width: auto; height: 26px; margin: 0; padding: 0 10px; border: 1px solid transparent; border-radius: 3px; opacity: 1; background: none; box-shadow: none;
+  color: rgba(255,255,255,.62); font-size: 11px; text-shadow: 0 0 5px rgba(0,0,0,.6); justify-content: flex-start; }
+body.era-2007 .sm-places #sm-era .sm-ic { display: none; }
+body.era-2007 .sm-places #sm-era .sm-name { display: inline; }
+body.era-2007 .sm-places #sm-era:hover { color: #fff; border-color: rgba(0,0,0,.55); background: linear-gradient(rgba(255,255,255,.34), rgba(255,255,255,.12) 48%, rgba(255,255,255,.04) 52%, rgba(255,255,255,.2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+body.era-2007 .sm-places .w7-era-sep { margin-top: auto; opacity: .6; }
+body.era-2007 .w7-sclear { grid-area: srch; z-index: 2; justify-self: end; align-self: center; width: 20px; height: 20px; margin-right: 9px; padding: 0; border: 1px solid transparent; border-radius: 2px; background: none; position: relative; visibility: hidden; }
+body.era-2007 .start-menu.w7-hasq .w7-sclear { visibility: visible; background: #fff; }
+body.era-2007 .w7-sclear::before, body.era-2007 .w7-sclear::after { content: ""; position: absolute; left: 9px; top: 4px; height: 11px; border-left: 1.6px solid #555; transform: rotate(45deg); }
+body.era-2007 .w7-sclear::after { transform: rotate(-45deg); }
+body.era-2007 .w7-sclear:hover { border-color: #7da2ce; background: linear-gradient(#e8f2fd, #c9dffa) !important; }
+body.era-2007 .w7-more { display: none; }
+body.era-2007 .start-menu[data-view="search"] .w7-more { display: flex; align-items: center; gap: 6px; flex: none; margin-top: auto; height: 26px; padding: 0 10px; border: 1px solid transparent; border-top-color: #d5dfe5; background: none; color: #1e5fa8; font-size: 12px; text-align: left; }
+body.era-2007 .w7-more svg { width: 14px; height: 14px; }
+body.era-2007 .start-menu[data-view="search"] .w7-more:hover { border-color: #7da2ce; border-radius: 3px; background: linear-gradient(#dcebfc, #c1dbfc); }
+body.era-2007 .start-menu[data-view="search"] .sm-all-sec { flex-direction: column; }
+
+/* phones: keep the window title visible */
+@media (max-width: 700px) {
+  body.era-2007 .titlebar .title { display: block; visibility: visible; font-size: 12px; max-width: calc(100% - 110px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  body.era-2007 .window[data-app="files"] .titlebar .title, body.era-2007 .window[data-app="trash"] .titlebar .title { visibility: visible; }
+  body.era-2007 .window.w7-fixed .w7-ckeys { grid-template-columns: repeat(5, 1fr); grid-auto-rows: minmax(34px, 1fr); }
+  body.era-2007 .window.w7-fixed .w7-calc { max-width: 420px; margin: 0 auto; }
+  body.era-2007 .sm-freq-sec, body.era-2007 .start-menu[data-view] .sm-all-sec { min-height: 0; }
+  body.era-2007 .start-menu[data-view="all"] .sm-all-sec { max-height: 50vh; }
+  body.era-2007 .w7-baddr .w7-search, body.era-2007 .w7-bcmd { display: none; }
+  body.era-2007 .w7-cp-side { display: none; }
+  body.era-2007 .settings[data-w7] { grid-template-columns: 1fr; }
+}
+@media (max-height: 640px) {
+  body.era-2007 .sm-freq-sec, body.era-2007 .start-menu[data-view] .sm-all-sec { min-height: 0; }
+}

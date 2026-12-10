@@ -1,0 +1,494 @@
+/* ErrorOS era p2023 "Robot · Pastel 2023": the 2023 phone with dynamic pastel colour.
+   Metrics follow the real thing at ~0.89 px per dp (366 px wide screen = 412 dp).
+   Every rule is scoped to .phonestage.p2023 or body.phone-p2023. */
+
+/* ---------- dynamic colour tokens (light scheme from a lilac seed) ---------- */
+body.phone-p2023 {
+  --p23-text: Roboto, "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --p23-disp: Roboto, "Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Display", Inter, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --p23-clock: "Roboto Flex", Roboto, "Segoe UI Variable Display", "Segoe UI", -apple-system, "SF Pro Rounded", Inter, Arial, system-ui, sans-serif;
+  --md-primary: #6750a4; --md-on-primary: #fff;
+  --md-primary-container: #eaddff; --md-on-primary-container: #21005d;
+  --md-secondary-container: #e8def8; --md-on-secondary-container: #1d192b;
+  --md-tertiary-container: #ffd8e4; --md-on-tertiary-container: #31111d;
+  --md-surface: #fef7ff; --md-scl: #f7f2fa; --md-sc: #f3edf7; --md-sch: #ece6f0; --md-schh: #e6e0e9;
+  --md-on-surface: #1d1b20; --md-on-surface-v: #49454f; --md-outline: #79747e; --md-outline-v: #cac4d0;
+  --md-qs-on: #d0bcff; --md-on-qs-on: #21005d;
+  --md-themed-bg: #e9ddff; --md-themed-fg: #4a3880;
+  --md-clock: #7560b4;
+  --emph: cubic-bezier(.2, 0, 0, 1);
+  --emph-decel: cubic-bezier(.05, .7, .1, 1);
+  --emph-accel: cubic-bezier(.3, 0, .8, .15);
+  --p23-state: rgba(29, 27, 32, .08);
+  --p23-wall: url(p2023-wall.svg);
+  --p23-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.4c.9 0 1.5.8 1.5 1.8v5.2l7.5 4.6v2l-7.5-2.3v4.6l2 1.5v1.7l-3.5-.9-3.5.9v-1.7l2-1.5v-4.6L3 16v-2l7.5-4.6V4.2c0-1 .6-1.8 1.5-1.8z'/%3E%3C/svg%3E");
+}
+.phonestage.p2023 { --p-accent: #6750a4 !important; }
+.phonestage.p2023 .screen { font-family: var(--p23-text); color: var(--md-on-surface); background: #f3ecff;  overflow: clip; }
+/* overflow: clip keeps focus or scroll-into-view from shifting the whole screen (the off-screen drawer adds overflow) */
+
+/* ---------- device: a flat satin frame, power key above a long volume rocker ---------- */
+.phonestage.p2023 .device { border-radius: 50px; padding: 11px; background: linear-gradient(145deg, #34363c, #101114 55%, #2b2d33);
+  box-shadow: 0 0 0 1.5px #4a4d55, 0 0 0 3px #1b1c20, 0 40px 90px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.05); }
+.phonestage.p2023 .screen { border-radius: 39px; }
+.phonestage.p2023 .device::before { display: none; }
+.phonestage.p2023 .side-btns { display: block; position: absolute; inset: 0; pointer-events: none; }
+.phonestage.p2023 .side-btns i { position: absolute; right: -4.5px; width: 4.5px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #1a1b1f, #6d717b 45%, #2c2e35); }
+.phonestage.p2023 .side-btns .sb-power { top: 150px; height: 48px; }
+.phonestage.p2023 .side-btns .sb-vol-up { top: 222px; height: 92px; }
+.phonestage.p2023 .side-btns .sb-vol-down, .phonestage.p2023 .side-btns .sb-action { display: none; }
+.phonestage.p2023 .punch { top: 13px; width: 12px; height: 12px; margin-left: -6px; background: radial-gradient(circle at 38% 36%, #3a4160 0 1.2px, #0b0c10 2.4px, #020203 70%); box-shadow: 0 0 0 1.5px #121216; }
+@media (max-width: 700px), (max-height: 640px) {
+  .phonestage.p2023 .side-btns { display: none; }
+  .phonestage.p2023 .screen { border-radius: 0; }
+}
+
+/* ---------- wallpaper: original pastel bloom ---------- */
+.phonestage.p2023 .p-wall { background: var(--p23-wall) center / cover no-repeat, #f3ecff; }
+.phonestage.p2023 .p-wall::before { opacity: .05; }
+
+/* ---------- status bar: 40 px, clock left, camera centred, icons right ---------- */
+.phonestage.p2023 .p-status { height: 40px; padding: 2px 24px 0 28px; justify-content: flex-start; gap: 8px; color: var(--md-on-surface); font: 400 14px/1 var(--p23-text); letter-spacing: .01em; }
+.phonestage.p2023 .p-status.light { color: var(--md-on-surface); }
+.phonestage.p2023 .p-status .p-time { order: -1; }
+.phonestage.p2023 .p-left { display: flex; align-items: center; gap: 6px; }
+.phonestage.p2023 .p-notif-ic { display: block; width: 15px; height: 15px; }
+.phonestage.p2023 .p-notif-ic svg { width: 15px; height: 15px; display: block; }
+.phonestage.p2023 .p-notif-ic svg g { stroke-width: 2.1; }
+.phonestage.p2023 .p-ic { margin-left: auto; gap: 6px; }
+.phonestage.p2023 .p-ic .p-wifi { order: 1; } .phonestage.p2023 .p-ic .p-sig { order: 2; }
+.phonestage.p2023 .p-ic .batt-pct { order: 3; } .phonestage.p2023 .p-ic .batt { order: 4; }
+.phonestage.p2023 .p-ic .p-wifi svg { width: 16px; height: 16px; display: block; }
+.phonestage.p2023 .p-ic .p-sig svg { width: 14px; height: 14px; display: block; }
+.phonestage.p2023 .batt { width: 8.5px; height: 14px; margin: 1px 1px 0 1px; border: 0; border-radius: 2px; background: color-mix(in srgb, currentColor 30%, transparent); }
+.phonestage.p2023 .batt::after { right: auto; left: 50%; top: -2px; width: 4px; height: 2px; margin-left: -2px; border-radius: 1px 1px 0 0; background: color-mix(in srgb, currentColor 30%, transparent); }
+.phonestage.p2023 .batt i { inset: auto 0 0 0; width: auto; height: var(--lvl, 80%); border-radius: 0 0 2px 2px; }
+.phonestage.p2023 .batt-pct { font-size: 13.5px; }
+.phonestage.p2023.plane .p-sig svg { display: none; }
+.phonestage.p2023.plane .p-sig { width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--p23-plane) center / contain no-repeat; mask: var(--p23-plane) center / contain no-repeat; }
+.phonestage.p2023 .p23-dnd-ic { display: none; order: 0; }
+.phonestage.p2023.p23-dnd .p23-dnd-ic { display: block; }
+.phonestage.p2023 .p23-dnd-ic svg { width: 15px; height: 15px; display: block; }
+.phonestage.p2023.wifi-off .p-wifi { display: none; }
+/* lock screen: no clock up here, the operator name instead */
+.phonestage.p2023.on-lock .p-status .p-time, .phonestage.p2023.on-lock .p-notif-ic { display: none; }
+.phonestage.p2023.on-lock .p-carrier { display: flex; align-items: center; font-weight: 400; }
+.phonestage.p2023 .p-carrier svg { display: none; }
+
+/* ---------- lock screen ---------- */
+.phonestage.p2023 .p-lock { padding: 40px 0 0; align-items: stretch; color: var(--md-on-surface); transition: transform .45s var(--emph-accel), opacity .3s linear; }
+.phonestage.p2023 .p-lock.gone { transform: translateY(-14%); opacity: 0; }
+.phonestage.p2023 .p23-lglance { display: flex; align-items: center; gap: 8px; margin: 22px 26px 0; font: 400 17px/1.3 var(--p23-disp); color: var(--md-on-surface); letter-spacing: .005em; }
+.phonestage.p2023 .p23-lglance .p23-wx { display: inline-flex; align-items: center; gap: 5px; }
+.phonestage.p2023 .p23-wx svg { width: 22px; height: 22px; display: block; }
+.phonestage.p2023 .p-lock-time { align-self: center; margin: 5.5cqh 0 0; display: flex; flex-direction: column; align-items: center;
+  font: 400 31cqw/.86 var(--p23-clock); letter-spacing: -.02em; font-variation-settings: "wght" 400, "ROND" 100; color: var(--md-clock); text-align: center; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.phonestage.p2023 .p-lock-time .hh { display: block; color: inherit; }
+.phonestage.p2023 .p-lock-time .colon { display: none; }
+.phonestage.p2023 .p-lock-time .mm { display: block; }
+.phonestage.p2023 .p-lock-date { display: none; }
+.phonestage.p2023 .p-lock-notifs { display: flex; flex-direction: column; gap: 2px; margin: 5cqh 12px 0; }
+.phonestage.p2023 .p-lock-notifs .p-notif { background: rgba(254, 251, 255, .88); }
+.phonestage.p2023 .p-lock-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; margin: 0; padding: 0; display: block; pointer-events: none; }
+.phonestage.p2023 .p-lock-bottom > * { pointer-events: auto; }
+.phonestage.p2023 .p-lock-act { position: absolute; bottom: 30px; display: grid; width: 54px; height: 54px; margin: 0; border-radius: 50%; color: var(--md-on-surface);
+  background: rgba(243, 237, 247, .9); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; transition: background-color .25s var(--emph), color .25s; }
+.phonestage.p2023 .p-lock-act.la-left { left: 24px; } .phonestage.p2023 .p-lock-act.la-right { right: 24px; }
+.phonestage.p2023 .p-lock-act svg { width: 23px; height: 23px; }
+.phonestage.p2023 .p-lock-act.on { background: var(--md-qs-on); color: var(--md-on-qs-on); }
+.phonestage.p2023 .p-lock-hint { position: absolute; left: 50%; bottom: 90px; width: 72px; height: 72px; margin: 0 0 0 -36px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: var(--md-on-surface); opacity: .82; animation: none; }
+.phonestage.p2023 .p-lock-hint svg { width: 42px; height: 42px; stroke-width: 1.6; }
+.phonestage.p2023 .p-lock-hint span { position: absolute; bottom: 82px; left: 50%; transform: translate(-50%, 6px); white-space: nowrap; font: 400 14px var(--p23-text); opacity: 0; transition: opacity .3s, transform .4s var(--emph-decel); pointer-events: none; }
+.phonestage.p2023 .p-lock.p23-hint .p-lock-hint span { opacity: 1; transform: translate(-50%, 0); }
+.phonestage.p2023 .p-lock-hint:active { opacity: 1; }
+.phonestage.p2023.on-lock .p-nav .pill { opacity: 0; }
+
+/* ---------- notifications (lock screen + shade): one stack, 24 px outer corners ---------- */
+.phonestage.p2023 .p-notif { position: relative; overflow: hidden; display: grid; grid-template-columns: 38px minmax(0, 1fr) 26px; column-gap: 14px; align-items: center;
+  width: 100%; min-height: 72px; margin: 0; padding: 13px 14px 13px 16px; border-radius: 6px; background: #fffbfe; color: var(--md-on-surface); font: 400 14px/1.35 var(--p23-text); text-align: left; }
+.phonestage.p2023 .p-notif:first-of-type { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+.phonestage.p2023 .p-notif:last-of-type { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+.phonestage.p2023 .p-notif .pn-ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--nc, var(--md-primary)); color: #fff; }
+.phonestage.p2023 .p-notif .pn-ic svg { width: 21px; height: 21px; }
+.phonestage.p2023 .p-notif .pn-ic svg g { stroke-width: 2; }
+.phonestage.p2023 .pn-body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "t w" "x x"; align-items: baseline; }
+.phonestage.p2023 .pn-head { display: contents; opacity: 1; }
+.phonestage.p2023 .pn-app { display: none; }
+.phonestage.p2023 .pn-body b { grid-area: t; min-width: 0; font: 500 15px/1.35 var(--p23-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phonestage.p2023 .pn-when { grid-area: w; padding-left: 5px; font-size: 12.5px; color: var(--md-on-surface-v); white-space: nowrap; }
+.phonestage.p2023 .pn-when::before { content: "·"; margin-right: 5px; }
+.phonestage.p2023 .pn-text { grid-area: x; opacity: 1; color: var(--md-on-surface-v); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phonestage.p2023 .p-notif::after { content: ""; align-self: start; width: 26px; height: 22px; margin-top: 1px; border-radius: 11px; background: var(--md-sc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%231d1b20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+
+/* ---------- home screen ---------- */
+.phonestage.p2023.on-lock .p-home { visibility: hidden; opacity: 0; }
+.phonestage.p2023 .p-home { padding: 40px 0 0; transition: transform .5s var(--emph-decel), opacity .35s linear; transform-origin: 50% 60%; }
+.phonestage.p2023.on-app .p-home { transform: scale(.94); opacity: 0; transition-duration: .5s, .4s; }
+.phonestage.p2023.on-drawer .p-home { transform: translateY(-5%) scale(.97); opacity: 0; transition: transform .5s var(--emph-decel), opacity .25s linear; }
+.phonestage.p2023 .p-widget, .phonestage.p2023 .p-dots, .phonestage.p2023 .p-widgets { display: none; }
+.phonestage.p2023 .p-glance { order: 0; display: flex; align-items: center; gap: 12px; align-self: flex-start; margin: 26px 0 0 18px; padding: 6px 8px; border: 0; border-radius: 12px; background: none;
+  color: var(--md-on-surface); font: 400 22px/1.25 var(--p23-disp); letter-spacing: 0; text-align: left; }
+.phonestage.p2023 .p-glance .g-date { font-weight: 400; }
+.phonestage.p2023 .p-glance .g-wx { display: inline-flex; align-items: center; gap: 6px; }
+.phonestage.p2023 .p-glance .phonestage.p2023 .p23-wx svg { width: 26px; height: 26px; }
+.phonestage.p2023 .p-pages { order: 1; margin: 0; }
+.phonestage.p2023 .p-pages > .p-grid { padding: 0 10px 22px; grid-template-columns: repeat(4, 1fr); align-content: end; gap: 22px 0; }
+.phonestage.p2023 .p-dock { order: 3; margin: 0 10px; padding: 4px 0 16px; gap: 0; background: none; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.phonestage.p2023 .p-search { order: 4; display: flex; align-items: center; gap: 0; height: 50px; margin: 0 18px 34px; padding: 0 8px 0 15px; border-radius: 25px;
+  background: rgba(238, 230, 250, .92); color: var(--md-on-surface-v); box-shadow: none; }
+.phonestage.p2023 .p-search .ps-txt { visibility: hidden; }
+.phonestage.p2023 .p-search .ps-g { display: grid; place-items: center; color: var(--md-primary); }
+.phonestage.p2023 .p-search .ps-g svg { width: 24px; height: 24px; }
+.phonestage.p2023 .p-search .ps-mic, .phonestage.p2023 .p-search .ps-cam { color: var(--md-on-surface-v); }
+.phonestage.p2023 .p-search .ps-mic, .phonestage.p2023 .p-search .ps-cam { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.phonestage.p2023 .p-search .ps-mic svg, .phonestage.p2023 .p-search .ps-cam svg { width: 22px; height: 22px; }
+.phonestage.p2023 .p-search .ps-mic:active, .phonestage.p2023 .p-search .ps-cam:active { background: var(--p23-state); }
+
+/* themed icons: one tonal circle, monochrome glyph */
+.phonestage.p2023 .p-app-ic { gap: 7px; color: var(--md-on-surface); font: 400 12px/1.25 var(--p23-text); letter-spacing: .01em; }
+.phonestage.p2023 .p-app-ic .lbl { max-width: 76px; text-shadow: none; }
+.phonestage.p2023 .p-app-ic .ic { width: 13.7cqw; height: 13.7cqw; max-width: 60px; max-height: 60px; border-radius: 50%; background: var(--md-themed-bg); color: var(--md-themed-fg); box-shadow: none; transition: transform .3s var(--emph); }
+.phonestage.p2023 .p-app-ic .ic .art { display: none; }
+.phonestage.p2023 .p-app-ic .ic .gl { display: contents; }
+.phonestage.p2023 .p-app-ic .ic svg { width: 50%; height: 50%; }
+.phonestage.p2023 .p-app-ic .ic svg g { stroke-width: 1.9; }
+.phonestage.p2023 .p-app-ic:active .ic { transform: scale(.92); }
+.phonestage.p2023 .p-home.in .p-app-ic { animation: p23IconIn .6s var(--emph-decel) forwards; animation-delay: calc(var(--i) * 14ms); }
+.phonestage.p2023 .p-home.in .p-glance, .phonestage.p2023 .p-home.in .p-search { animation: p23Rise .6s var(--emph-decel) backwards; }
+@keyframes p23IconIn { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes p23Rise { from { opacity: 0; transform: translateY(26px); } }
+
+/* ---------- gesture navigation handle ---------- */
+.phonestage.p2023 .p-nav { height: 24px; }
+.phonestage.p2023 .p-nav .pill { width: 108px; height: 4px; margin-top: 2px; border-radius: 2px; background: var(--md-on-surface); opacity: .72; transition: opacity .3s; }
+.phonestage.p2023 .p-nav.light .pill { background: var(--md-on-surface); }
+.phonestage.p2023 .p-nav .pill::before { content: ""; position: absolute; left: 50%; bottom: 0; width: 160px; height: 24px; margin-left: -80px; }
+.phonestage.p2023 .p-nav .pill { position: relative; }
+
+/* ---------- app drawer: a sheet with a rounded top ---------- */
+.phonestage.p2023 .p-drawer { padding: 54px 10px 30px; background: var(--md-surface); color: var(--md-on-surface); border-radius: 28px 28px 0 0; opacity: 1;
+  transform: translateY(100%); transition: transform .3s var(--emph-accel), visibility 0s .3s; box-shadow: 0 -2px 18px rgba(60, 40, 110, .08); }
+.phonestage.p2023 .p-drawer.open { transform: none; transition: transform .45s var(--emph-decel); }
+.phonestage.p2023 .dr-search { flex: none; height: 50px; margin: 0 8px 22px; padding: 0 18px 0 54px; border-radius: 25px; outline: none; color: var(--md-on-surface);
+  background: var(--md-sch) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2.6' y='3.6' width='18.8' height='13' rx='3.4' fill='none' stroke='%236750a4' stroke-width='2.1'/%3E%3Ccircle cx='12' cy='10.1' r='2.6' fill='%236750a4'/%3E%3Crect x='8' y='18.9' width='8' height='2.2' rx='1.1' fill='%236750a4'/%3E%3C/svg%3E") 18px 50% / 23px no-repeat;
+  font: 400 16px var(--p23-text); -webkit-appearance: none; appearance: none; }
+.phonestage.p2023 .dr-search::placeholder { color: var(--md-on-surface-v); }
+.phonestage.p2023 .dr-search::-webkit-search-cancel-button { -webkit-appearance: none; }
+.phonestage.p2023 .dr-search:focus { box-shadow: inset 0 0 0 2px var(--md-primary); }
+.phonestage.p2023 .p23-sugg, .phonestage.p2023 .dr-grid { grid-template-columns: repeat(5, 1fr); gap: 20px 0; }
+.phonestage.p2023 .p23-sugg { display: grid; flex: none; padding: 0 0 12px; margin: 0 0 22px; }
+.phonestage.p2023 .p-drawer:has(.dr-search:not(:placeholder-shown)) .p23-sugg { display: none; }
+.phonestage.p2023 .dr-grid { padding-bottom: 12px; scrollbar-width: none; }
+.phonestage.p2023 .dr-grid::-webkit-scrollbar { display: none; }
+.phonestage.p2023 .p-drawer .p-app-ic .ic { width: 12.6cqw; height: 12.6cqw; max-width: 54px; max-height: 54px; }
+.phonestage.p2023 .p-drawer .p-app-ic .lbl { max-width: 64px; }
+.phonestage.p2023 .p-drawer .dr-tabs, .phonestage.p2023 .p-drawer .dr-close { display: none; }
+
+/* ---------- notification shade + quick settings ---------- */
+.phonestage.p2023 .p-shade { padding: 0 12px 28px; color: var(--md-on-surface); background: rgba(243, 237, 247, .9); backdrop-filter: blur(28px) saturate(1.15); -webkit-backdrop-filter: blur(28px) saturate(1.15);
+  transform: translateY(-100%); transition: transform .36s var(--emph-decel); scrollbar-width: none; }
+.phonestage.p2023 .p-shade::-webkit-scrollbar { display: none; }
+.phonestage.p2023 .p-shade:not(.open) { transition: transform .25s var(--emph-accel), visibility 0s .25s; }
+.phonestage.p2023 .p-shade.open { transform: none; }
+.phonestage.p2023 .qs-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "time ic" "date ic"; align-items: end; row-gap: 3px; margin: 0 4px 14px; padding: 22px 10px 0 12px; }
+.phonestage.p2023 .qs-time { grid-area: time; font: 400 30px/1 var(--p23-disp); letter-spacing: -.005em; font-variant-numeric: tabular-nums; }
+.phonestage.p2023 .qs-date { grid-area: date; font: 500 14px/1.3 var(--p23-text); color: var(--md-on-surface-v); }
+.phonestage.p2023 .p23-qsic { grid-area: ic; align-self: start; margin: 0; display: flex; align-items: center; gap: 6px; font: 500 14px/1 var(--p23-text); }
+.phonestage.p2023 .p23-qsic .batt-pct { display: inline; }
+.phonestage.p2023 .p-shade .qs-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.phonestage.p2023 .qtile { position: relative; overflow: hidden; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: "i l c" "i s c"; column-gap: 0; align-content: center; align-items: center;
+  height: 64px; padding: 0 12px 0 16px; border: 0; border-radius: 25px; background: var(--md-schh); color: var(--md-on-surface); text-align: left; transition: background-color .3s var(--emph), color .3s; }
+.phonestage.p2023 .qtile.on { background: var(--md-qs-on); color: var(--md-on-qs-on); }
+.phonestage.p2023 .qtile .t-ic { grid-area: i; display: grid; place-items: center; }
+.phonestage.p2023 .qtile .t-ic svg { width: 22px; height: 22px; }
+.phonestage.p2023 .qtile .t-label { grid-area: l; align-self: end; margin-left: 10px; font: 500 14px/1.3 var(--p23-text); letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phonestage.p2023 .qtile .t-state { grid-area: s; align-self: start; display: block; margin-left: 10px; font: 400 13px/1.3 var(--p23-text); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phonestage.p2023 .qtile[data-k="wifi"]::after, .phonestage.p2023 .qtile[data-k="bt"]::after { content: ""; grid-area: c; width: 16px; height: 16px; margin-left: 4px; background: currentColor; opacity: .85;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.phonestage.p2023 .p-shade:not(.p23-qsx) .qtile:nth-child(n+5) { display: none; }
+.phonestage.p2023 .p-shade.p23-qsx .qtile:nth-child(n+5) { animation: p23Fade .4s var(--emph-decel) backwards; }
+/* brightness: a thick rounded track that fills with the accent, sun riding the end */
+.phonestage.p2023 .qs-bright { --p: 1; position: relative; display: block; height: 48px; margin: 12px 0 0; }
+.phonestage.p2023 .qs-bright input { display: block; width: 100%; height: 48px; margin: 0; border-radius: 24px; cursor: pointer; -webkit-appearance: none; appearance: none; outline: none;
+  background: linear-gradient(90deg, var(--md-qs-on) 0 calc(48px + (100% - 48px) * var(--p)), var(--md-schh) 0); }
+.phonestage.p2023 .qs-bright input::-webkit-slider-runnable-track { height: 48px; background: transparent; border: 0; }
+.phonestage.p2023 .qs-bright input::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; }
+.phonestage.p2023 .qs-bright input::-moz-range-track { height: 48px; background: transparent; border: 0; }
+.phonestage.p2023 .qs-bright input::-moz-range-thumb { width: 48px; height: 48px; border: 0; background: transparent; }
+.phonestage.p2023 .qs-bright input:focus-visible { box-shadow: 0 0 0 2px var(--md-primary); }
+.phonestage.p2023 .qs-bright .t-ic { position: absolute; z-index: 1; top: 12px; left: calc(12px + (100% - 48px) * var(--p)); width: 24px; height: 24px; color: var(--md-on-qs-on); pointer-events: none; }
+.phonestage.p2023 .qs-bright .t-ic svg { width: 24px; height: 24px; }
+.phonestage.p2023 .p23-qsfoot { display: none; align-items: center; gap: 12px; margin: 14px 0 0; }
+.phonestage.p2023 .p-shade.p23-qsx .p23-qsfoot { display: flex; animation: p23Fade .4s var(--emph-decel) backwards; }
+.phonestage.p2023 .p23-qsfoot button { position: relative; overflow: hidden; width: 48px; height: 48px; padding: 12px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--md-schh); color: var(--md-on-surface); }
+.phonestage.p2023 .p23-qsfoot button svg { width: 22px; height: 22px; }
+.phonestage.p2023 .p23-qsfoot .p23-edit { background: none; }
+.phonestage.p2023 .p23-qsfoot .p23-pw { background: var(--md-qs-on); color: var(--md-on-qs-on); }
+.phonestage.p2023 .p23-qsfoot .qs-gear { margin: 0; }
+.phonestage.p2023 .p23-dots { flex: 1; display: flex; justify-content: center; gap: 8px; }
+.phonestage.p2023 .p23-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--md-outline-v); }
+.phonestage.p2023 .p23-dots i.on { width: 16px; background: var(--md-primary); }
+.phonestage.p2023 .p-shade .shade-handle { width: 36px; height: 4px; margin: 14px auto 0; border-radius: 2px; background: var(--md-on-surface-v); opacity: .4; cursor: pointer; position: relative; }
+.phonestage.p2023 .p-shade .shade-handle::before { content: ""; position: absolute; inset: -12px -30px; }
+.phonestage.p2023 .p-shade .p-notifs { margin-top: 16px; display: flex; flex-direction: column; gap: 2px; }
+.phonestage.p2023 .p-shade .pn-title { display: none; }
+.phonestage.p2023 .p23-nfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.phonestage.p2023 .p23-nfoot button, .phonestage.p2023 .pn-clear { position: relative; overflow: hidden; height: 38px; margin: 0; padding: 0 18px; border: 0; border-radius: 19px; background: #fffbfe; color: var(--md-on-surface); font: 500 14px/38px var(--p23-text); }
+.phonestage.p2023 .p-notifs:not(:has(.p-notif)) .p23-nfoot { justify-content: center; margin-top: 24px; }
+.phonestage.p2023 .p-notifs:not(:has(.p-notif)) .p23-manage { display: none; }
+.phonestage.p2023 .p-notifs:not(:has(.p-notif)) .pn-clear { background: none; color: var(--md-on-surface-v); font-weight: 400; pointer-events: none; }
+
+/* ---------- open app: surface colour, large top app bar ---------- */
+.phonestage.p2023 .p-appview { background: var(--md-surface); color: var(--md-on-surface); font-family: var(--p23-text); }
+/* launch: the window's rounded bounds grow out of the tapped icon (--ox/--oy from the shared shell), the icon cross-fading into the app */
+.phonestage.p2023 .p-appview { transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.phonestage.p2023 .p-appview, .phonestage.p2023 .p-appview.opening { animation: p23Open .4s var(--emph-decel); }
+.phonestage.p2023 .p-appview.closing { animation: p23Close .3s var(--emph-accel) forwards; }
+@keyframes p23Open {
+  from { transform: scale(.5); opacity: 0; clip-path: inset(calc(var(--oy, 50%) - 60px) calc(100% - var(--ox, 50%) - 60px) calc(100% - var(--oy, 50%) - 60px) calc(var(--ox, 50%) - 60px) round 60px); }
+  15% { opacity: 1; }
+  to { transform: none; opacity: 1; clip-path: inset(0 0 0 0 round 0); } }
+@keyframes p23Close {
+  60% { opacity: 1; }
+  to { transform: scale(.5); opacity: 0; clip-path: inset(calc(var(--oy, 50%) - 60px) calc(100% - var(--ox, 50%) - 60px) calc(100% - var(--oy, 50%) - 60px) calc(var(--ox, 50%) - 60px) round 60px); } }
+.phonestage.p2023 .p-appbar { flex-wrap: wrap; align-content: flex-start; gap: 0; height: auto; padding: 40px 4px 0; background: var(--md-surface); color: var(--md-on-surface); font: 400 28px/1.2 var(--p23-disp); box-shadow: none; transition: background-color .3s var(--emph); }
+.phonestage.p2023 .p-appbar button { position: relative; overflow: hidden; width: 48px; height: 48px; margin: 4px 0; color: var(--md-on-surface); }
+.phonestage.p2023 .p-appbar button:active { background: var(--p23-state); }
+.phonestage.p2023 .p-appbar .ab-back { margin-left: 4px; }
+.phonestage.p2023 .p-appbar .ab-more { order: 2; display: grid; margin-left: auto; margin-right: 4px; }
+.phonestage.p2023 .p-appbar svg { width: 24px; height: 24px; stroke-width: 2; }
+.phonestage.p2023 .p-appbar .ab-title { order: 3; flex: 0 0 100%; padding: 22px 20px 22px; font-size: 28px; line-height: 36px; }
+.phonestage.p2023 .p-appview.p23-collapsed .p-appbar { background: var(--md-sc); }
+.phonestage.p2023 .p-appview.p23-collapsed .ab-title { order: 1; flex: 1 1 0; padding: 0 0 0 6px; font-size: 22px; line-height: 56px; animation: p23Fade .25s; }
+.phonestage.p2023 .p-appbody { padding-bottom: 26px; background: var(--md-surface); scrollbar-width: none; }
+.phonestage.p2023 .p-appbody::-webkit-scrollbar { display: none; }
+@keyframes p23Fade { from { opacity: 0; } }
+
+/* Material controls inside apps */
+.phonestage.p2023 .p-appview .btn { position: relative; overflow: hidden; min-height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font: 500 14px var(--p23-text); letter-spacing: .01em; }
+.phonestage.p2023 .p-appview .btn:hover { filter: none; background-image: linear-gradient(var(--p23-state), var(--p23-state)); }
+.phonestage.p2023 .p-appview .btn:active { filter: none; }
+.phonestage.p2023 .p-appview .field { min-height: 48px; padding: 0 14px; border: 1px solid var(--md-outline); border-radius: 4px; background: transparent; color: var(--md-on-surface); font: 400 16px var(--p23-text); outline: none; }
+.phonestage.p2023 .p-appview .field:focus { border-color: var(--md-primary); box-shadow: inset 0 0 0 1px var(--md-primary); }
+.phonestage.p2023 .p-appview input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; width: 52px; height: 32px; margin: 0; border-radius: 16px; cursor: pointer;
+  border: 2px solid var(--md-outline); background: var(--md-schh) radial-gradient(circle at 14px 50%, var(--md-outline) 7.5px, transparent 8.5px) no-repeat; transition: background-color .25s var(--emph), border-color .25s; }
+.phonestage.p2023 .p-appview input[type="checkbox"]:checked { border-color: var(--md-primary); background: var(--md-primary) radial-gradient(circle at 34px 50%, #fff 11.5px, transparent 12.5px) no-repeat; }
+.phonestage.p2023 .p-appview input[type="checkbox"]:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+.phonestage.p2023 .p-appview input[type="range"] { accent-color: var(--md-primary); }
+.phonestage.p2023 .p-appview select { min-height: 40px; padding: 0 12px; border: 1px solid var(--md-outline); border-radius: 8px; background: transparent; color: var(--md-on-surface); font: 400 14px var(--p23-text); }
+.phonestage.p2023 .p-appview .toolbar { gap: 8px; padding: 8px 16px; border: 0; background: var(--md-surface); }
+.phonestage.p2023 .p-appview .muted { color: var(--md-on-surface-v); }
+
+/* Settings */
+.phonestage.p2023 .p-appview .settings { padding: 0 16px 24px; gap: 26px; }
+.phonestage.p2023 .p-appview .settings h3 { margin: 0 4px 12px; font: 500 14px/1.4 var(--p23-text); color: var(--md-primary); letter-spacing: .01em; }
+.phonestage.p2023 .p-appview .era-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.phonestage.p2023 .p-appview .era-pick { position: relative; overflow: hidden; padding: 8px 8px 12px; border: 0; border-radius: 20px; background: var(--md-sc); color: var(--md-on-surface); font: 400 13px/1.35 var(--p23-text); }
+.phonestage.p2023 .p-appview .era-pick strong { display: block; margin: 2px 6px 0; font: 500 14px/1.35 var(--p23-text); }
+.phonestage.p2023 .p-appview .era-pick .muted { margin: 0 6px; font-size: 12.5px; }
+.phonestage.p2023 .p-appview .era-pick .thumb { border-radius: 14px; margin-bottom: 8px; }
+.phonestage.p2023 .p-appview .era-pick.on { background: var(--md-secondary-container); box-shadow: inset 0 0 0 2px var(--md-primary); }
+.phonestage.p2023 .p-appview .era-pick:hover { background-image: linear-gradient(var(--p23-state), var(--p23-state)); }
+.phonestage.p2023 .p-appview .settings section > .switch { position: relative; overflow: hidden; justify-content: space-between; gap: 16px; min-height: 56px; margin: 0 -16px; padding: 8px 24px 8px 20px; font: 400 16px/1.4 var(--p23-text); color: var(--md-on-surface); }
+.phonestage.p2023 .p-appview .switch input[type="checkbox"] { order: 2; }
+.phonestage.p2023 .p-appview .switch .field { flex: 1; max-width: 190px; }
+.phonestage.p2023 .p-appview .switch .gfx-select { margin-left: auto; }
+
+/* Calculator: big display, round tonal keys */
+.phonestage.p2023 .p-appview .calc { grid-template-rows: 1fr auto; gap: 18px; padding: 8px 16px 22px; background: var(--md-surface); }
+.phonestage.p2023 .p-appview .calc-screen { display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 10px 6px; border: 0; border-radius: 0; background: none; color: var(--md-on-surface); font: 400 60px/1.1 var(--p23-disp); }
+.phonestage.p2023 .p-appview .calc-keys { gap: 12px 10px; }
+.phonestage.p2023 .p-appview .calc-keys .btn { height: 68px; min-height: 0; padding: 0; border-radius: 34px; background: var(--md-sc); color: var(--md-on-surface); font: 400 28px var(--p23-disp); transition: border-radius .3s var(--emph); }
+.phonestage.p2023 .p-appview .calc-keys .btn:active { border-radius: 18px; }
+.phonestage.p2023 .p-appview .calc-keys .btn:nth-child(4n) { background: var(--md-qs-on); color: var(--md-on-qs-on); }
+.phonestage.p2023 .p-appview .calc-keys .btn:nth-child(2), .phonestage.p2023 .p-appview .calc-keys .btn:nth-child(3) { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.phonestage.p2023 .p-appview .calc-keys .btn:nth-child(1) { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+.phonestage.p2023 .p-appview .calc-keys .eq { background: var(--md-primary); color: var(--md-on-primary); }
+
+/* Notepad, Files, Terminal */
+.phonestage.p2023 .p-appview .notepad textarea { padding: 8px 22px 20px; background: var(--md-surface); color: var(--md-on-surface); font: 400 16px/1.55 var(--p23-text); }
+.phonestage.p2023 .p-appview .explorer aside { padding: 4px 16px 10px; gap: 8px; border: 0; background: var(--md-surface); overflow-x: auto; scrollbar-width: none; }
+.phonestage.p2023 .p-appview .explorer aside button { flex: none; width: auto; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid var(--md-outline-v); border-radius: 8px; color: var(--md-on-surface-v); font: 500 14px var(--p23-text); white-space: nowrap; }
+.phonestage.p2023 .p-appview .explorer aside button.on { border-color: transparent; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.phonestage.p2023 .p-appview .files { gap: 8px; padding: 8px 16px; }
+.phonestage.p2023 .p-appview .file { border-radius: 16px; font: 400 12.5px var(--p23-text); color: var(--md-on-surface); }
+.phonestage.p2023 .p-appview .file:hover, .phonestage.p2023 .p-appview .file.sel { border-color: transparent; background: var(--md-secondary-container); }
+
+/* ---------- recents: horizontal cards, icon above, actions below ---------- */
+.phonestage.p2023 .p-recents { flex-direction: row-reverse; align-items: flex-start; gap: 16px; padding: calc(40px + 9cqh) 18cqw 0; scroll-padding: 0 18cqw;
+  background: linear-gradient(rgba(28, 20, 44, .22), rgba(28, 20, 44, .22)), var(--p23-wall) center / cover no-repeat, #e9dcff; backdrop-filter: none; -webkit-backdrop-filter: none;
+  animation: p23Fade .2s linear; scrollbar-width: none; }
+.phonestage.p2023 .p-recents::-webkit-scrollbar { display: none; }
+.phonestage.p2023 .p-recents .empty { align-self: center; margin: 0; color: var(--md-on-surface); font: 400 16px var(--p23-text); }
+.phonestage.p2023 .rcard { position: relative; flex: 0 0 64cqw; height: 64cqh; overflow: visible; border-radius: 24px; background: transparent; box-shadow: none; color: var(--md-on-surface);
+  animation: p23Card .5s var(--emph-decel) backwards; animation-delay: calc(var(--i) * 30ms); }
+@keyframes p23Card { from { transform: scale(1.14); opacity: 0; } }
+.phonestage.p2023 .rcard > header { position: absolute; left: 50%; top: -60px; width: 46px; height: 46px; margin-left: -23px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--md-themed-bg); color: var(--md-themed-fg); }
+.phonestage.p2023 .rcard > header svg { width: 24px; height: 24px; }
+.phonestage.p2023 .rcard > header span:not(.p23-ovic) { display: none; }
+.phonestage.p2023 .rcard .p23-snap { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 24px; background: var(--md-surface); box-shadow: 0 6px 22px rgba(30, 20, 60, .22); }
+.phonestage.p2023 .p23-thumb { position: absolute !important; inset: 0 auto auto 0 !important; width: 100cqw; height: 100cqh; transform: scale(.64); transform-origin: 0 0; animation: none !important; border-radius: 0 !important; pointer-events: none; }
+.phonestage.p2023 .p-recents .rc-clear { position: static; flex: none; align-self: center; margin: 0 6px; padding: 0 20px; height: 40px; transform: none; border: 0; border-radius: 20px; background: rgba(254, 251, 255, .92); color: var(--md-on-surface); font: 500 14px var(--p23-text); margin-right: calc(18cqw + 12px); scroll-snap-align: center; }
+.phonestage.p2023 .p23-ovact { position: absolute; left: 0; right: 0; top: calc(40px + 9cqh + 64cqh + 26px); z-index: 46; display: flex; justify-content: center; gap: 12px; pointer-events: none; }
+.phonestage.p2023 .p23-ovact button { position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border: 0; border-radius: 20px; pointer-events: auto;
+  background: rgba(254, 251, 255, .94); color: var(--md-on-surface); font: 500 14px var(--p23-text); animation: p23Rise .5s var(--emph-decel) backwards .1s; }
+.phonestage.p2023 .p23-ovact svg { width: 18px; height: 18px; }
+.phonestage.p2023 .p23-flash { position: absolute; inset: 0; z-index: 85; background: #fff; pointer-events: none; animation: p23Flash .5s ease-out forwards; }
+@keyframes p23Flash { 0% { opacity: 0; } 20% { opacity: .85; } 100% { opacity: 0; } }
+
+/* ---------- back gesture arrow ---------- */
+.phonestage.p2023 .p23-back { --d: 0px; position: absolute; left: 0; z-index: 88; width: calc(20px + var(--d) * .4); height: 64px; margin-top: -10px; border-radius: 0 32px 32px 0; display: grid; place-items: center end; padding-right: 6px; pointer-events: none;
+  background: rgba(255, 255, 255, .72); color: #1d1b20; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: background-color .15s, width .05s linear; }
+.phonestage.p2023 .p23-back.right { left: auto; right: 0; border-radius: 32px 0 0 32px; place-items: center start; padding: 0 0 0 6px; }
+.phonestage.p2023 .p23-back.right svg { transform: rotate(180deg); }
+.phonestage.p2023 .p23-back.armed { background: #fff; }
+.phonestage.p2023 .p23-back svg { transition: transform .15s var(--emph); }
+.phonestage.p2023 .p23-back:not(.right).armed svg { transform: scale(1.15); }
+.phonestage.p2023 .p23-back.right.armed svg { transform: rotate(180deg) scale(1.15); }
+.phonestage.p2023 .p23-back.out { opacity: 0; transition: opacity .2s linear; }
+.phonestage.p2023 .p23-back svg { width: 18px; height: 18px; }
+
+/* ---------- ripples and state layers ---------- */
+body.phone-p2023 .p23-ripple { position: absolute; z-index: 0; border-radius: 50%; background: currentColor; opacity: .12; pointer-events: none; transform: scale(0); animation: p23Rip .45s var(--emph-decel) forwards; }
+body.phone-p2023 .p23-ripple.out { opacity: 0; transition: opacity .3s linear; }
+@keyframes p23Rip { to { transform: scale(1); } }
+@media (hover: hover) {
+  .phonestage.p2023 .qtile:hover, .phonestage.p2023 .p23-nfoot button:hover, .phonestage.p2023 .pn-clear:hover, .phonestage.p2023 .p23-qsfoot button:hover,
+  .phonestage.p2023 .p-notif:hover, .phonestage.p2023 .p-appbar button:hover, .phonestage.p2023 .p23-ovact button:hover, .phonestage.p2023 .rc-clear:hover,
+  .phonestage.p2023 .p-lock-act:hover, .phonestage.p2023 .p-search:hover, .phonestage.p2023 .p-glance:hover { background-image: linear-gradient(var(--p23-state), var(--p23-state)); }
+}
+
+/* ---------- toast and popup menus ---------- */
+.phonestage.p2023.on-lock .toast { bottom: 140px; }
+.phonestage.p2023 .toast { bottom: 76px; padding: 12px 20px; border-radius: 24px; background: var(--md-sc); color: var(--md-on-surface); font: 400 14px var(--p23-text); box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.1); }
+body.phone-p2023 .menu-list { min-width: 168px; padding: 8px 0; border: 0; border-radius: 4px; background: var(--md-sc); color: var(--md-on-surface); font: 400 15px/1.3 var(--p23-text);
+  box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15); transform-origin: top right; animation: p23Menu .3s var(--emph-decel); }
+@keyframes p23Menu { from { opacity: 0; transform: scale(.85, .6); } }
+body.phone-p2023 .menu-item { position: relative; overflow: hidden; min-height: 48px; padding: 0 12px; border-radius: 0; font: 400 14px var(--p23-text); }
+body.phone-p2023 .menu-item:hover:not(:disabled), body.phone-p2023 .menu-item.open { background: var(--p23-state); color: inherit; }
+body.phone-p2023 .menu-item .mi-ic:empty { display: none; }
+body.phone-p2023 .menu-sep { margin: 8px 0; background: var(--md-outline-v); }
+
+/* ---------- boot: black, the mark, four bouncing dots ---------- */
+body.phone-p2023 #boot { background: #000; gap: 34px; }
+body.phone-p2023 #boot .boot-logo { width: 78px; height: 78px; border-radius: 0; animation: p23BootIn .7s var(--emph-decel) both;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='5' y='8' width='38' height='26' rx='6' fill='none' stroke='%23fff' stroke-width='3.2'/%3E%3Ccircle cx='24' cy='21' r='5.2' fill='%23fff'/%3E%3Crect x='16' y='38.5' width='16' height='3.4' rx='1.7' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+body.phone-p2023 #boot .boot-bar { width: auto; height: 12px; overflow: visible; display: flex; gap: 10px; background: none; border-radius: 0; }
+body.phone-p2023 #boot .boot-bar span { display: flex; gap: 10px; width: auto; height: auto; background: none; animation: none; }
+body.phone-p2023 #boot .boot-bar::before, body.phone-p2023 #boot .boot-bar::after, body.phone-p2023 #boot .boot-bar span::before, body.phone-p2023 #boot .boot-bar span::after {
+  content: ""; width: 11px; height: 11px; border-radius: 50%; animation: p23Dot .9s var(--emph) infinite; }
+body.phone-p2023 #boot .boot-bar::before { background: #a8c7fa; }
+body.phone-p2023 #boot .boot-bar span::before { background: #d0bcff; animation-delay: .1s; }
+body.phone-p2023 #boot .boot-bar span::after { background: #ffb4a1; animation-delay: .2s; }
+body.phone-p2023 #boot .boot-bar::after { background: #a8dab5; animation-delay: .3s; }
+body.phone-p2023 #boot .boot-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@keyframes p23BootIn { from { opacity: 0; transform: scale(.8); } }
+@keyframes p23Dot { 0%, 55%, 100% { transform: translateY(0); } 25% { transform: translateY(-12px); } }
+
+/* ---------- smooth graphics: no live blur, opaque panels ---------- */
+html.perf-lite .phonestage.p2023 .p-shade { background: #f3edf7 !important; }
+html.perf-lite .phonestage.p2023 .p-dock { background: none !important; }
+html.perf-lite .phonestage.p2023 .p-lock-notifs .p-notif { background: #fffbfe; }
+html.perf-lite body.phone-p2023 #boot .boot-bar::before, html.perf-lite body.phone-p2023 #boot .boot-bar::after,
+html.perf-lite body.phone-p2023 #boot .boot-bar span::before, html.perf-lite body.phone-p2023 #boot .boot-bar span::after { animation-iteration-count: 2; }
+
+/* ---------- review fixes ---------- */
+/* no site-wide click sparks over this phone: the Material ripple is the only touch feedback */
+body.phone-p2023 #sparks, body.phone-p2023 .sparks { display: none !important; }
+/* dragging never selects text */
+.phonestage.p2023 .screen { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.phonestage.p2023 .screen input, .phonestage.p2023 .screen textarea, .phonestage.p2023 .screen [contenteditable] { -webkit-user-select: text; user-select: text; }
+
+/* lock screen with notifications: the clock collapses to one small line at top-left, date and weather under it */
+.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p-lock-time { order: 1; flex-direction: row; align-self: flex-start; margin: 3.2cqh 0 0 26px; font-size: 50px; line-height: 1; letter-spacing: 0; }
+.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p-lock-time .colon { display: inline; }
+.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p23-lglance { order: 2; margin: 10px 26px 0; font-size: 15px; }
+.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p23-lglance .p23-wx svg { width: 19px; height: 19px; }
+.phonestage.p2023 .p-lock:has(.p-lock-notifs .p-notif) .p-lock-notifs { order: 3; margin-top: 3.6cqh; }
+.phonestage.p2023 .p-lock .p-lock-top { order: 0; }
+.phonestage.p2023 .p-lock .p-lock-bottom { order: 9; }
+.phonestage.p2023 .p-lock-time { transition: font-size .5s var(--emph-decel), margin .5s var(--emph-decel); }
+/* the shared lock drag is replaced in the hook; these only keep the hint and its tap target small */
+.phonestage.p2023 .p-lock-hint { touch-action: none; }
+/* lock to home: the lock glance fades fast, the home glance arrives a beat later so they never overlap */
+.phonestage.p2023 .p-lock.gone .p23-lglance { opacity: 0; transition: opacity .12s linear; }
+.phonestage.p2023 .p-home.in .p-glance { animation-delay: .12s; }
+
+/* quick settings, fully expanded: brightness directly under the header, then the tiles */
+.phonestage.p2023 .p-shade { display: flex; flex-direction: column; }
+.phonestage.p2023 .p-shade > * { flex: none; }
+.phonestage.p2023 .p-shade .qs-head { order: -2; }
+.phonestage.p2023 .p-shade.p23-qsx .qs-bright { order: -1; margin: 0 0 12px; }
+.phonestage.p2023 .p-shade.p23-qsx .p23-qsfoot { margin-top: 10px; }
+.phonestage.p2023 .p-shade.p23-qsx .p-notifs { padding-bottom: 72px; }
+
+/* home: touch and hold lifts the icon and shows the launcher's popup card */
+.phonestage.p2023 .p-app-ic.p23-lift .ic { transform: scale(1.08); box-shadow: 0 6px 16px rgba(40, 20, 80, .25); }
+body.phone-p2023 .menu-list.p23-pop { border-radius: 24px; background: var(--md-scl); padding: 8px 0; min-width: 210px; transform-origin: top left; }
+body.phone-p2023 .menu-list.p23-pop .menu-item { min-height: 48px; padding: 0 16px; gap: 14px; }
+body.phone-p2023 .menu-list.p23-pop .mi-ic { display: grid; width: 20px; height: 20px; color: var(--md-on-surface-v); }
+body.phone-p2023 .menu-list.p23-pop .mi-ic svg { width: 20px; height: 20px; }
+
+/* apps without an app bar: the camera is full bleed, the calculator's display fills the top half */
+.phonestage.p2023 .p-appview[data-app="camera"] .p-appbar, .phonestage.p2023 .p-appview[data-app="calc"] .p-appbar { display: none; }
+.phonestage.p2023 .p-appview[data-app="camera"] .p-appbody { padding-top: 0; padding-bottom: 0; background: #000; }
+.phonestage.p2023 .p-appview[data-app="calc"] .p-appbody { padding-top: 44px; }
+.phonestage.p2023 .p-appview[data-app="calc"] .calc { grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+.phonestage.p2023 .p-appview[data-app="calc"] .calc-screen { background: var(--md-sc); border-radius: 0 0 28px 28px; margin: -44px -16px 0; padding: 44px 26px 22px; }
+
+/* Messages and Mail: a rounded search bar at the top and an extended FAB */
+.phonestage.p2023 .p-appview.p23-searchbar .p-appbar { flex-wrap: nowrap; align-items: center; padding: 44px 16px 8px; }
+.phonestage.p2023 .p-appview.p23-searchbar .ab-back, .phonestage.p2023 .p-appview.p23-searchbar .ab-more { display: none; }
+.phonestage.p2023 .p-appview.p23-searchbar .ab-title { order: 1; flex: 1; display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 20px; border-radius: 28px; background: var(--md-sch); color: var(--md-on-surface-v); font: 400 16px/56px var(--p23-text); cursor: text; }
+.phonestage.p2023 .p-appview.p23-searchbar .ab-title svg { width: 22px; height: 22px; flex: none; color: var(--md-on-surface); }
+.phonestage.p2023 .p-appview.p23-searchbar.p23-collapsed .ab-title { font-size: 16px; line-height: 56px; padding: 0 20px; animation: none; }
+.phonestage.p2023 .p-appview .ap-fab { display: flex; align-items: center; gap: 12px; width: auto; height: 56px; padding: 0 20px 0 16px; border-radius: 16px; background: var(--md-primary-container); color: var(--md-on-primary-container);
+  font: 500 14px var(--p23-text); letter-spacing: .01em; box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 4px 8px 3px rgba(0,0,0,.1); bottom: 32px; }
+.phonestage.p2023 .p-appview .ap-fab svg { width: 22px; height: 22px; }
+
+/* Clock: bottom navigation with an active indicator pill */
+.phonestage.p2023 .p23-bnav { flex: none; display: flex; height: 80px; padding: 10px 0 22px; background: var(--md-sc); }
+.phonestage.p2023 .p23-bnav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: var(--md-on-surface-v); font: 500 12px var(--p23-text); }
+.phonestage.p2023 .p23-bnav i { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; transition: background-color .25s var(--emph); }
+.phonestage.p2023 .p23-bnav svg { width: 22px; height: 22px; }
+.phonestage.p2023 .p23-bnav button.on { color: var(--md-on-surface); }
+.phonestage.p2023 .p23-bnav button.on i { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.phonestage.p2023 .p-appview[data-app="clock"] .p-appbody { padding-bottom: 0; }
+
+/* Files: a list, no desktop sidebar */
+.phonestage.p2023 .p-appview .explorer aside { display: none; }
+.phonestage.p2023 .p-appview .explorer .fx-bar { padding: 4px 16px 8px; }
+.phonestage.p2023 .p-appview .explorer .fx-bar .fx-up { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; background: none; color: var(--md-on-surface); }
+.phonestage.p2023 .p-appview .explorer .fx-path { font: 500 14px var(--p23-text); color: var(--md-on-surface-v); }
+.phonestage.p2023 .p-appview .explorer .files { display: flex; flex-direction: column; gap: 0; padding: 0 0 16px; }
+.phonestage.p2023 .p-appview .explorer .file { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 16px; width: 100%; height: 64px; min-height: 0; padding: 0 16px; border: 0; border-radius: 0; text-align: left; font: 400 16px var(--p23-text); }
+.phonestage.p2023 .p-appview .explorer .file svg { width: 40px; height: 40px; padding: 8px; border-radius: 50%; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.phonestage.p2023 .p-appview .explorer .file span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.phonestage.p2023 .p23-banner { margin: 4px 16px 8px; padding: 14px 16px; border-radius: 16px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font: 400 14px/1.4 var(--p23-text); }
+.phonestage.p2023 .p-appview .explorer .fx-empty { padding: 24px; text-align: center; color: var(--md-on-surface-v); }
+
+/* Calendar: today in the dynamic primary */
+.phonestage.p2023 .p-appview .ca-d.today span { background: var(--md-primary); color: var(--md-on-primary); }
+.phonestage.p2023 .p-appview .ca-d.has::after { background: var(--md-primary); }
+/* Weather: full-bleed sky, pill select */
+.phonestage.p2023 .p-appview[data-app="weather"] .p-appbody { background: linear-gradient(#8fb8f0, #cfe1fb); }
+.phonestage.p2023 .p-appview[data-app="weather"] select { -webkit-appearance: none; appearance: none; height: 48px; border: 0; border-radius: 24px; padding: 0 40px 0 20px; color: var(--md-on-surface);
+  background: var(--md-sch) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%231d1b20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center / 20px no-repeat; }
+/* Maps: clear of the gesture area, a quiet grid when tiles cannot load */
+.phonestage.p2023 .p-appview[data-app="maps"] .p-appbody { padding-bottom: 28px; }
+.phonestage.p2023 .p-appview[data-app="maps"] .mp-wrap { background: repeating-linear-gradient(0deg, #e9e4d8 0 1px, transparent 1px 40px), repeating-linear-gradient(90deg, #e9e4d8 0 1px, transparent 1px 40px), #f4f0e6; }
+.phonestage.p2023 .p-appview[data-app="maps"] .mp-open { bottom: 32px; }
+
+/* Overview: a card for an app with no live window shows its launch frame; empty state over the plain scrim */
+.phonestage.p2023 .p23-ghost .p-appbody { display: grid; place-items: center; }
+.phonestage.p2023 .p23-ghost-ic { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--md-themed-bg); color: var(--md-themed-fg); }
+.phonestage.p2023 .p23-ghost-ic svg { width: 48px; height: 48px; }
+.phonestage.p2023 .p-recents:has(.empty) { background: linear-gradient(rgba(0, 0, 0, .08), rgba(0, 0, 0, .08)), var(--p23-wall) center / cover no-repeat, #e9dcff; justify-content: center; }
+.phonestage.p2023 .p-recents .empty { font: 400 16px/1.4 var(--p23-text); color: var(--md-on-surface-v); }
+html.perf-lite .phonestage.p2023 .p-recents { backdrop-filter: none !important; }
+/* while the lock screen is being lifted, home's glance waits so the two date lines never double up */
+.phonestage.p2023 .p-home.p23-peek .p-glance { opacity: 0; }
+/* camera: white status icons over the full-bleed viewfinder */
+.phonestage.p2023 .screen:has(.p-appview[data-app="camera"]:not(.closing)) .p-status { color: #fff; }
+.phonestage.p2023 .p-appview[data-app="calc"] .calc { padding-top: 0; }

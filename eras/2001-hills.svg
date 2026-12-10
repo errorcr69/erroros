@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- ErrorOS "Hills" wallpaper: original artwork. A green rolling hill under a deep blue sky with soft clouds. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b4bc9"/>
+      <stop offset=".22" stop-color="#1c63db"/>
+      <stop offset=".45" stop-color="#3f87ea"/>
+      <stop offset=".62" stop-color="#78b3f4"/>
+      <stop offset=".72" stop-color="#a9d2fa"/>
+    </linearGradient>
+    <radialGradient id="haze" cx=".62" cy=".66" r=".5">
+      <stop offset="0" stop-color="#eaf6ff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#eaf6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#93cf3f"/>
+      <stop offset=".18" stop-color="#6dba2c"/>
+      <stop offset=".5" stop-color="#46a01f"/>
+      <stop offset="1" stop-color="#25751a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".58" cy=".08" r=".55">
+      <stop offset="0" stop-color="#d6f06a" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#a5d846" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#a5d846" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fae35"/>
+      <stop offset="1" stop-color="#3c8f22"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fa424"/>
+      <stop offset=".55" stop-color="#2f8519"/>
+      <stop offset="1" stop-color="#1c6414"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="softer" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="wisp" x="-20%" y="-300%" width="140%" height="700%">
+      <feTurbulence type="fractalNoise" baseFrequency=".008 .05" numOctaves="3" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="40" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="8 3"/>
+    </filter>
+    <filter id="cloud" x="-30%" y="-80%" width="160%" height="260%">
+      <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="4" seed="11"/>
+      <feDisplacementMap in="SourceGraphic" scale="80" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="cloud2" x="-30%" y="-100%" width="160%" height="300%">
+      <feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="3" seed="5"/>
+      <feDisplacementMap in="SourceGraphic" scale="60" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="grass" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".0035 .045" numOctaves="3" seed="7"/>
+      <feColorMatrix values="0 0 0 0 .1  0 0 0 0 .35  0 0 0 0 .05  0 0 0 -1.3 .9"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#haze)"/>
+
+  <!-- clouds: soft cumulus with frayed edges, plus thin high streaks -->
+  <g fill="#fff">
+    <g filter="url(#softer)" opacity=".45">
+      <ellipse cx="370" cy="270" rx="250" ry="60"/>
+      <ellipse cx="1150" cy="225" rx="270" ry="70"/>
+      <ellipse cx="1500" cy="320" rx="120" ry="40"/>
+    </g>
+    <g filter="url(#cloud)" opacity=".93">
+      <ellipse cx="250" cy="292" rx="120" ry="34"/>
+      <ellipse cx="340" cy="262" rx="90" ry="50"/>
+      <ellipse cx="430" cy="250" rx="70" ry="44"/>
+      <ellipse cx="510" cy="282" rx="120" ry="34"/>
+      <ellipse cx="400" cy="300" rx="210" ry="22"/>
+      <ellipse cx="1000" cy="232" rx="110" ry="36"/>
+      <ellipse cx="1100" cy="196" rx="90" ry="58"/>
+      <ellipse cx="1200" cy="214" rx="100" ry="50"/>
+      <ellipse cx="1300" cy="246" rx="130" ry="34"/>
+      <ellipse cx="1160" cy="262" rx="250" ry="22"/>
+    </g>
+    <g filter="url(#cloud2)" opacity=".75">
+      <ellipse cx="730" cy="140" rx="90" ry="22"/>
+      <ellipse cx="800" cy="128" rx="60" ry="26"/>
+      <ellipse cx="110" cy="150" rx="110" ry="20"/>
+      <ellipse cx="1490" cy="120" rx="100" ry="26"/>
+      <ellipse cx="1560" cy="350" rx="90" ry="20"/>
+    </g>
+    <g filter="url(#wisp)" opacity=".5">
+      <ellipse cx="720" cy="420" rx="250" ry="10"/>
+      <ellipse cx="1360" cy="410" rx="200" ry="8"/>
+      <ellipse cx="230" cy="455" rx="180" ry="7"/>
+      <ellipse cx="900" cy="372" rx="140" ry="7"/>
+    </g>
+  </g>
+  <!-- cloud bellies: a little blue-grey shade under the big puffs -->
+  <g fill="#7ea6dc" opacity=".22" filter="url(#soft)">
+    <ellipse cx="400" cy="312" rx="190" ry="14"/>
+    <ellipse cx="1160" cy="274" rx="220" ry="14"/>
+  </g>
+
+  <!-- distant hill on the left horizon -->
+  <path d="M-20 700 C 120 640, 300 610, 470 630 C 560 640, 640 668, 700 700 L 700 1000 L -20 1000 Z" fill="url(#back)"/>
+  <path d="M-20 700 C 120 640, 300 610, 470 630 C 560 640, 640 668, 700 700 L 700 1000 L -20 1000 Z" fill="#000" filter="url(#grass)" opacity=".35"/>
+
+  <!-- the main hill: a long, sunlit rise that crests right of centre -->
+  <g>
+    <path id="main" d="M-40 790 C 160 735, 420 660, 700 612 C 880 582, 1010 572, 1110 578 C 1260 588, 1420 640, 1640 720 L 1640 1000 L -40 1000 Z" fill="url(#hill)"/>
+    <path d="M-40 790 C 160 735, 420 660, 700 612 C 880 582, 1010 572, 1110 578 C 1260 588, 1420 640, 1640 720 L 1640 1000 L -40 1000 Z" fill="url(#sun)"/>
+    <path d="M-40 790 C 160 735, 420 660, 700 612 C 880 582, 1010 572, 1110 578 C 1260 588, 1420 640, 1640 720 L 1640 1000 L -40 1000 Z" fill="#000" filter="url(#grass)" opacity=".55"/>
+  </g>
+
+  <!-- a nearer, darker swell in the lower left -->
+  <path d="M-40 880 C 200 820, 470 800, 760 850 C 880 872, 960 905, 1020 1000 L -40 1000 Z" fill="url(#front)" opacity=".9"/>
+  <path d="M-40 880 C 200 820, 470 800, 760 850 C 880 872, 960 905, 1020 1000 L -40 1000 Z" fill="#000" filter="url(#grass)" opacity=".4"/>
+</svg>
