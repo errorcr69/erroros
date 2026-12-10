@@ -2037,7 +2037,7 @@ function showPicker() {
   splitTitle();
 }
 function card(e) {
-  const b = h('button', { class: 'era-card', onclick: () => start(e.id) }, eraThumb(e), h('strong', {}, `${e.name} · ${e.year}`), h('span', {}, e.blurb));
+  const b = h('button', { class: 'era-card', onclick: () => { if (b._busy) return; b._busy = 1; setTimeout(() => b._busy = 0, 1500); (window.ErrorOSWarp && !reduced() && !document.body.classList.contains('no-motion') ? window.ErrorOSWarp(e) : Promise.resolve()).then(() => start(e.id)); } }, eraThumb(e), h('strong', {}, `${e.name} · ${e.year}`), h('span', {}, e.blurb));
   b.addEventListener('pointermove', ev => { const r = b.getBoundingClientRect(); b.style.setProperty('--mx', ev.clientX - r.left + 'px'); b.style.setProperty('--my', ev.clientY - r.top + 'px'); });
   return b;
 }
