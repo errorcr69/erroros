@@ -159,6 +159,7 @@ body.phone-v2026 {
 /* bottom: shortcuts + in-display fingerprint */
 .phonestage.v2026 .p-lock-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; margin: 0; padding: 0; display: block; pointer-events: none; }
 .phonestage.v2026 .p-lock-bottom > * { pointer-events: auto; }
+.phonestage.v2026 .p-lock.gone .p-lock-bottom > *, .phonestage.v2026 .p-lock.gone * { pointer-events: none; }
 .phonestage.v2026 .p-lock-act { position: absolute; bottom: 44px; display: grid; width: 50px; height: 50px; margin: 0; border-radius: 50%; color: var(--vo-ink); background: rgba(255, 255, 255, .55); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; transition: transform .3s var(--vo-spring), background-color .2s; }
 .phonestage.v2026 .p-lock-act:active { transform: scale(.88); }
 .phonestage.v2026 .p-lock-act.la-left { left: 34px; } .phonestage.v2026 .p-lock-act.la-right { right: 34px; }

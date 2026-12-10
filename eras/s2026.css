@@ -184,9 +184,12 @@
 .phonestage.s2026 .ws-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .25; }
 .phonestage.s2026 .ws-dots i.on { opacity: .8; }
 .phonestage.s2026 .s26-wbatt { grid-column: 1 / -1; display: flex; justify-content: space-around; padding: 14px 8px; border: 0; border-radius: 26px; background: rgba(255, 255, 255, .9); color: #111; }
-.phonestage.s2026 .s26-wbatt > span { position: relative; display: grid; place-items: center; width: 54px; height: 54px; }
-.phonestage.s2026 .s26-wbatt svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.phonestage.s2026 .s26-wbatt .bg { fill: none; stroke: rgba(0, 0, 0, .08); stroke-width: 3; }
+.phonestage.s2026 .wb-dev { display: grid; justify-items: center; gap: 4px; }
+.phonestage.s2026 .wb-ring { position: relative; display: grid; place-items: center; width: 46px; height: 46px; }
+.phonestage.s2026 .wb-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.phonestage.s2026 .wb-ring i { display: grid; place-items: center; }
+.phonestage.s2026 .wb-ring i svg { position: static; width: 20px; height: 20px; }
+.phonestage.s2026 .s26-wbatt .bg { fill: none; stroke: currentColor; stroke-opacity: .12; stroke-width: 3; }
 .phonestage.s2026 .s26-wbatt .fg { fill: none; stroke: #2fb35a; stroke-width: 3; stroke-linecap: round; }
 .phonestage.s2026 .s26-wbatt .low .fg { stroke: #ff4b4b; }
 .phonestage.s2026 .s26-wbatt b { font: 600 11px Inter; }
@@ -661,3 +664,6 @@ body.no-motion .phonestage.s2026 *, body.no-motion .phonestage.s2026 *::before, 
   .phonestage.s2026 .screen { border-radius: 0; box-shadow: none; }
   .phonestage.s2026 .s26-silo, .phonestage.s2026 .s26-pen { display: none; }
 }
+
+/* the lock screen is see-through to the wallpaper only, not to the Home screen behind it */
+.phonestage.s2026.on-lock .p-home:not([style*="opacity"]), .phonestage.s2026.s26-off .p-home { opacity: 0; }

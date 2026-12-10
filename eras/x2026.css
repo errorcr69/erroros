@@ -105,6 +105,7 @@ body.phone-x2026 {
 .phonestage.x2026 .pn-text { grid-area: x; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .phonestage.x2026 .p-lock-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; margin: 0; padding: 0; display: block; pointer-events: none; }
 .phonestage.x2026 .p-lock-bottom > * { pointer-events: auto; }
+.phonestage.x2026 .p-lock.gone * { pointer-events: none; }
 .phonestage.x2026 .p-lock-act { position: absolute; bottom: 42px; display: grid; width: 48px; height: 48px; margin: 0; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .16); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; transition: transform .3s var(--xo-kin); }
 .phonestage.x2026 .p-lock-act:active { transform: scale(.86); }
 .phonestage.x2026 .p-lock-act.la-left { left: 32px; } .phonestage.x2026 .p-lock-act.la-right { right: 32px; }

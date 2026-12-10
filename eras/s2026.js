@@ -148,7 +148,7 @@
     const s = st(), acc = (ACCENTS[s.accent] || ACCENTS[0])[1], wall = WALLS.find(w => w.id === s.wall) || WALLS[0];
     stage.style.setProperty('--s26-acc', acc);
     stage.style.setProperty('--p-accent', acc);
-    stage.style.setProperty('--s26-wall', `url("${wall.src}")`);
+    stage.style.setProperty("--s26-wall", `url("${new URL(wall.src, document.baseURI).href}")`);
     const cc = CLOCK_COLORS[s.clockColor] || '#fff';
     stage.style.setProperty('--s26-clock', cc === 'accent' ? `color-mix(in srgb, ${acc} 55%, #fff)` : cc);
     stage.style.setProperty('--s26-fs', (s.font / 100).toFixed(2));

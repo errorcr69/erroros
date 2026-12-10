@@ -58,7 +58,7 @@
 
   /* ---- first reveal after boot ---- */
   function reveal(el) {
-    if (!el || off()) return;
+    if (!el || off() || bodyHas(CLASSIC)) return;
     if (anim(el) !== 'none' || busy(el)) return;
     el.classList.add('afx-reveal');
     const end = () => { if (el.classList.contains('afx-reveal')) el.classList.remove('afx-reveal'); };
@@ -75,7 +75,7 @@
     const c = n.classList;
     if (c.contains('window') && n.parentElement && n.parentElement.id === 'windows') onWindow(n);
     else if (c.contains('toast')) upgrade(n, { 'toastIn, fadeOut': 'afx-toast' });
-    else if (c.contains('p-recents')) n.querySelectorAll('.rcard').forEach(r => { if (anim(r) === 'none' && !off() && !bodyHas(CLASSIC)) r.classList.add('afx-card'); });
+    else if (c.contains('p-recents') && !document.body.classList.contains('phone-ios')) n.querySelectorAll('.rcard').forEach(r => { if (anim(r) === 'none' && !off() && !bodyHas(CLASSIC)) r.classList.add('afx-card'); });
     else if (c.contains('p-cc') || c.contains('p-nc')) onPhonePanel(n);
   }
 
