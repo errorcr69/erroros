@@ -13,10 +13,14 @@
   const CLASSIC = /\b(era-1995|era-m1988|era-2001|phone-p2009|phone-i2007)\b/;
   const anim = el => { try { return getComputedStyle(el).animationName || 'none'; } catch (e) { return 'none'; } };
   const ALL = ['afx-open', 'afx-rise', 'afx-rise21', 'afx-drop', 'afx-toast', 'afx-card'];
+  /* classList.remove queues a mutation record even when nothing changes, so only remove what is there */
+  const strip = el => ALL.forEach(c => { if (el.classList.contains(c)) el.classList.remove(c); });
+  const mine = el => ALL.some(c => el.classList.contains(c));
+  const busy = el => { try { return !!(el.getAnimations && el.getAnimations().some(a => !(a instanceof CSSAnimation))); } catch (e) { return false; } };
 
   /* swap the shared fallback animation for ours; fromNames lists the fallbacks we may replace */
   function upgrade(el, map) {
-    ALL.forEach(c => el.classList.remove(c));
+    strip(el);
     if (off() || bodyHas(CLASSIC)) return false;
     const cls = map[anim(el)];
     if (!cls) return false;
@@ -38,16 +42,16 @@
   }
 
   /* ---- start menu, launcher and flyouts (shown via the hidden attribute or the .in class) ---- */
-  const isShown = el => !el.hidden && el.offsetParent !== null;
   function onPanel(el) {
-    if (!isShown(el)) { ALL.forEach(c => el.classList.remove(c)); return; }
-    if (el.classList.contains('flyout') && !el.classList.contains('in')) return;
+    if (el.hidden) { strip(el); return; }
+    if (el.classList.contains('flyout') && !el.classList.contains('in')) { strip(el); return; }
+    if (mine(el)) return; /* already upgraded for this showing */
     upgrade(el, { rise: 'afx-rise', rise21: 'afx-rise21' });
   }
 
   /* ---- phone control centre / notification centre ---- */
   function onPhonePanel(el) {
-    if (!el.classList.contains('open')) { el.classList.remove('afx-drop'); return; }
+    if (!el.classList.contains('open')) { strip(el); return; }
     if (el.classList.contains('afx-drop')) return;
     upgrade(el, { fadeIn: 'afx-drop' });
   }
@@ -55,20 +59,15 @@
   /* ---- first reveal after boot ---- */
   function reveal(el) {
     if (!el || off()) return;
-    if (anim(el) !== 'none') return;
+    if (anim(el) !== 'none' || busy(el)) return;
     el.classList.add('afx-reveal');
-    const end = () => el.classList.remove('afx-reveal');
+    const end = () => { if (el.classList.contains('afx-reveal')) el.classList.remove('afx-reveal'); };
     el.addEventListener('animationend', function f(e) { if (e.target === el) { el.removeEventListener('animationend', f); end(); } });
     setTimeout(end, 800);
   }
   function revealPhone(stage) {
-    /* phone screens are rebuilt on boot; reveal the wallpaper + home, not the device frame */
-    requestAnimationFrame(() => {
-      const t = stage.querySelector('.p-wall');
-      const h = stage.querySelector('.p-home');
-      if (t) reveal(t);
-      if (h && anim(h) === 'none') reveal(h);
-    });
+    /* phone screens are rebuilt on boot; reveal the wallpaper only (home icons already fly in) */
+    requestAnimationFrame(() => { const t = stage.querySelector('.p-wall'); if (t) reveal(t); });
   }
 
   function handleAdded(n) {
