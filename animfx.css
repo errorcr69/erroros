@@ -1,0 +1,52 @@
+/* animfx.css: shared animation polish layer.
+   Classes here are only added by animfx.js, and only when an element would otherwise
+   play the plain shared fallback (or nothing); era-specific animations are never replaced.
+   Transform + opacity only, no infinite loops, 180-450ms, all off in smooth/low-power
+   mode, no-motion mode and reduced-motion. */
+
+body {
+  --afx-spring: cubic-bezier(.22, 1.18, .36, 1);   /* light overshoot */
+  --afx-out: cubic-bezier(.2, .8, .2, 1);
+  --afx-dur: .34s;
+}
+/* era families: macs glide softer, linux desktops are crisp, older eras plainer */
+body.mac { --afx-spring: cubic-bezier(.25, 1.1, .4, 1); --afx-dur: .36s; }
+body.era-l2008, body.era-l2026g, body.era-l2026k { --afx-spring: cubic-bezier(.2, .9, .25, 1); --afx-dur: .26s; }
+body.era-2007, body.era-2015 { --afx-spring: cubic-bezier(.15, .9, .25, 1); --afx-dur: .26s; }
+body.phone-droid { --afx-spring: cubic-bezier(.2, 1.12, .35, 1); }
+body.phone-ios { --afx-spring: cubic-bezier(.25, 1.15, .35, 1); --afx-dur: .38s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* desktop windows: spring scale + fade open (replaces the shared "pop") */
+  html:not(.perf-lite) body:not(.no-motion) #windows > .window.afx-open:not(.closing):not(.minimizing):not(.restoring) {
+    animation: afxWinOpen var(--afx-dur) var(--afx-spring) both;
+  }
+  /* once opened, do not replay the open animation after restore / maximise */
+  html:not(.perf-lite) body:not(.no-motion) #windows > .window.afx-done:not(.closing):not(.minimizing):not(.restoring) { animation: none; }
+
+  /* start menu / launcher / flyouts (quick settings, calendar): slide + fade on a spring */
+  html:not(.perf-lite) body:not(.no-motion) .afx-rise { animation: afxRise .3s var(--afx-spring) both; transform-origin: 50% 100%; }
+  html:not(.perf-lite) body:not(.no-motion).mac .afx-rise.flyout { animation-name: afxDrop; transform-origin: 100% 0; }
+  html:not(.perf-lite) body:not(.no-motion) .afx-rise21 { animation: afxRise21 .32s var(--afx-spring) both; transform-origin: 50% 100%; }
+
+  /* phone control centre / notification centre: drop in from the top */
+  html:not(.perf-lite) body:not(.no-motion) .afx-drop { animation: afxDrop .32s var(--afx-spring) both; transform-origin: 50% 0; }
+
+  /* phone recents / app switcher cards: staggered scale-in */
+  html:not(.perf-lite) body:not(.no-motion) .rcard.afx-card { animation: afxCard .34s var(--afx-spring) backwards; animation-delay: calc(min(var(--i, 0), 6) * 40ms); }
+
+  /* toasts: slide up with a small overshoot, same fade-out timing as before */
+  html:not(.perf-lite) body:not(.no-motion) .toast.afx-toast { animation: afxToast .4s var(--afx-spring) both, fadeOut .3s 2s forwards; }
+
+  /* first desktop / home reveal after boot */
+  html:not(.perf-lite) body:not(.no-motion) .afx-reveal { animation: afxReveal .42s var(--afx-out) both; }
+}
+
+@keyframes afxWinOpen { from { opacity: 0; transform: translateY(10px) scale(.92); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes afxRise { from { opacity: 0; transform: translateY(16px) scale(.97); } 60% { opacity: 1; } }
+@keyframes afxRise21 { from { opacity: 0; transform: translate(-50%, 22px) scale(.97); } 60% { opacity: 1; } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes afxDrop { from { opacity: 0; transform: translateY(-14px) scale(.98); } 60% { opacity: 1; } }
+@keyframes afxCard { from { opacity: 0; transform: translateY(24px) scale(.9); } }
+@keyframes afxToast { from { opacity: 0; transform: translate(-50%, 18px) scale(.92); } 60% { opacity: 1; } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes afxReveal { from { opacity: 0; transform: scale(1.04); } }
+
