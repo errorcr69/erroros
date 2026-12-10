@@ -1162,6 +1162,26 @@ a{color:#0000cc}a:visited{color:#800080}a:hover{color:#ff6600}ul{margin:4px 0;pa
     const card = $('.cal-card', p); if (!card) return;
     const head = $('.cal-head', card), grid = $('.cal-grid', card), analog = $('.cal-analog', card), time = $('.cal-time', card);
     const close = () => Desk().closeFlyouts();
+    const mon = $('.cal-month', head), nav = $('.cal-nav', head);
+    if (mon && nav) {
+      /* the real dialog has a month drop-down and a separate year spin box */
+      const yr = h('span', { class: 'xp-year' });
+      const spinBox = h('span', { class: 'xp-yearspin' }, yr);
+      nav.replaceWith(spinBox); spinBox.append(nav);
+      const split = () => { const t = mon.textContent.trim(), m = t.match(/^(.*?)\s*(\d{4})$/); mon.dataset.m = m ? m[1] : t; yr.textContent = m ? m[2] : ''; };
+      split(); new MutationObserver(split).observe(mon, { childList: true, characterData: true, subtree: true });
+      /* the spin box steps whole years: up = next year, down = previous year */
+      const [prevB, nextB] = nav.querySelectorAll('button');
+      let busy = false;
+      nav.addEventListener('click', e => {
+        if (busy) return; const b = e.target.closest('button'); if (!b || !prevB || !nextB) return;
+        e.stopPropagation(); busy = true; const t = b === prevB ? nextB : prevB;
+        for (let i = 0; i < 12; i++) t.click();
+        busy = false;
+      }, true);
+      if (prevB) prevB.setAttribute('aria-label', 'Next year');
+      if (nextB) nextB.setAttribute('aria-label', 'Previous year');
+    }
     const gDate = h('fieldset', { class: 'xp-group' }, h('legend', {}, 'Date'), head, grid);
     const gTime = h('fieldset', { class: 'xp-group xp-time-grp' }, h('legend', {}, 'Time'), analog, h('div', { class: 'xp-timebox' }, time, h('span', { class: 'xp-spin', html: '<i></i><i></i>' })));
     card.replaceChildren(gDate, gTime);

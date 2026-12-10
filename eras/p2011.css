@@ -85,9 +85,6 @@ body.phone-p2011 #sparks { display: none !important; }
 .phonestage.p2011 .p11-chev svg:nth-child(2) { animation-delay: .15s !important; }
 .phonestage.p2011 .p11-chev svg:nth-child(3) { animation-delay: .3s !important; }
 @keyframes p11chev { 0% { opacity: 0; transform: translateX(-6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(8px); } }
-/* an idle hint: the handle pulses softly now and then */
-.phonestage.p2011 .ring-unlock:not(.drag) .ring-knob { animation: p11ping 4.5s ease-out 1.2s infinite; }
-@keyframes p11ping { 0%, 70% { box-shadow: 0 0 10px rgba(0,0,0,.5), 0 0 0 0 rgba(51,181,229,0); } 78% { box-shadow: 0 0 10px rgba(0,0,0,.5), 0 0 0 10px rgba(51,181,229,.25); } 100% { box-shadow: 0 0 10px rgba(0,0,0,.5), 0 0 0 26px rgba(51,181,229,0); } }
 
 /* ---------- home ---------- */
 .phonestage.p2011 .p-home { padding: 24px 0 0; }
@@ -108,6 +105,8 @@ body.phone-p2011 #sparks { display: none !important; }
 .phonestage.p2011.on-drawer .p-home { opacity: 0; }
 .phonestage.p2011 .p-grid .p-app-ic { justify-content: center; }
 .phonestage.p2011 .p-app-ic { gap: 3px; font-size: 12px; font-weight: 400; color: #fff; }
+/* the 2011 launcher showed its icons at once: no bouncing cascade */
+.phonestage.p2011 .p-app-ic, .phonestage.p2011 .p-home.in .p-app-ic { opacity: 1; transform: none; animation: none; }
 .phonestage.p2011 .p-app-ic .ic { width: 48px; height: 48px; border-radius: 0; background: none; filter: none; box-shadow: none; transition: filter .1s; }
 .phonestage.p2011 .p-app-ic .ic svg { width: 100%; height: 100%; }
 .phonestage.p2011 .p-app-ic span.lbl { max-width: 80px; text-shadow: 0 1px 2px #000, 0 0 3px rgba(0,0,0,.9); }
@@ -446,7 +445,7 @@ body.phone-p2011 .menu-sep { height: 1px; margin: 0; background: rgba(255,255,25
 /* ---------- boot: a dim wordmark with a blue-white sheen sweeping through it ---------- */
 body.phone-p2011 #boot { background: #000; gap: 0; }
 body.phone-p2011 #boot .boot-logo { width: auto; height: auto; border-radius: 0; background: none; animation: none; box-shadow: none; }
-body.phone-p2011 #boot .boot-logo::before { content: "deskera"; display: block; font: 300 46px/1 Roboto, "Droid Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: .03em; color: transparent; background: linear-gradient(100deg, #3a3d40 0 38%, #8fdcff 46%, #fff 50%, #33b5e5 54%, #3a3d40 62% 100%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: p11sheen 1.6s cubic-bezier(.4,0,.6,1) infinite; }
+body.phone-p2011 #boot .boot-logo::before { content: "errorOS"; display: block; font: 300 46px/1 Roboto, "Droid Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: .03em; color: transparent; background: linear-gradient(100deg, #3a3d40 0 38%, #8fdcff 46%, #fff 50%, #33b5e5 54%, #3a3d40 62% 100%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: p11sheen 1.6s cubic-bezier(.4,0,.6,1) infinite; }
 body.phone-p2011 #boot .boot-logo::after { content: ""; display: block; height: 2px; margin-top: 14px; background: radial-gradient(closest-side, rgba(51,181,229,.9), transparent); animation: p11glow 1.6s ease-in-out infinite; }
 body.phone-p2011 #boot .boot-bar, body.phone-p2011 #boot .boot-text { display: none; }
 @keyframes p11sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }

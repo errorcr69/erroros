@@ -518,6 +518,15 @@ body.era-2001 .cal-month::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%234d6185' stroke-width='1.8'/%3E%3C/svg%3E") 50% 55% / 8px 5px no-repeat, linear-gradient(#e1eafe, #b1c8f9);
 }
 body.era-2001 .cal-nav { flex-direction: column; gap: 0; height: 21px; }
+body.era-2001 .cal-month[data-m] { font-size: 0; }
+body.era-2001 .cal-month[data-m]::before { content: attr(data-m); font-size: 11px; }
+body.era-2001 .xp-yearspin { display: flex; align-items: center; height: 21px; padding-right: 1px; border: 1px solid #7f9db9; background: #fff; }
+body.era-2001 .xp-year { width: 34px; padding: 0 3px; font-size: 11px; }
+body.era-2001 .xp-yearspin .cal-nav { display: flex; height: 19px; }
+body.era-2001 .xp-yearspin .cal-nav button { position: relative; height: 9.5px; padding: 0; }
+body.era-2001 .xp-yearspin .cal-nav svg { display: none; }
+body.era-2001 .xp-yearspin .cal-nav button::before { content: ""; position: absolute; left: 4px; top: 2px; border: 3px solid transparent; border-bottom: 3.5px solid #4d6185; border-top: 0; }
+body.era-2001 .xp-yearspin .cal-nav button + button::before { border-bottom: 0; border-top: 3.5px solid #4d6185; top: 2px; }
 body.era-2001 .cal-nav button { width: 16px; height: 10.5px; padding: 1px 4px; border: 1px solid #b9c9ef; border-radius: 2px; background: linear-gradient(#e1eafe, #b1c8f9); color: #4d6185; }
 body.era-2001 .cal-nav button:hover { filter: brightness(1.06); border-color: #94b0ee; }
 body.era-2001 .cal-nav svg { stroke-width: 4; }

@@ -498,3 +498,18 @@ html.perf-lite .phonestage.i2027 .p-appbar{background:#0b0a14 !important}
 .phonestage.i2027 .p-appview[data-app="photos"] .p-appbar .ab-title{opacity:0}
 .phonestage.i2027 .p-appview .calc-keys .btn:nth-child(4n),.phonestage.i2027 .p-appview .calc-keys .eq{background:linear-gradient(180deg,#b08cff,#7d63ff)}
 .phonestage.i2027 .p-calw .cw-day{color:#ff9a6b}
+
+/* ---- realism + speed pass ---- */
+/* Settings rows: era thumbnails drawn as small centred glyph tiles, like real 29 pt settings icons */
+.phonestage.i2027 .p-appview .era-pick .thumb{display:grid;place-items:center;aspect-ratio:auto;position:relative}
+.phonestage.i2027 .p-appview .era-pick .thumb b{position:static;width:15px;height:10px;border-radius:2.5px;border:0}
+.phonestage.i2027 .p-appview .era-pick .thumb.phone-thumb b{width:9px;height:17px;border:1.5px solid #111;border-radius:3px}
+.phonestage.i2027 .p-appview .era-pick .thumb i{display:none}
+/* the wallpaper no longer animates its blur radius (one of the costliest repaints); the veil above it fades instead */
+.phonestage.i2027 .p-wall{transition:transform .6s var(--i27-spring-soft)}
+/* the holographic clock keeps its static gradient: no endless sheen repaint of 116 px text */
+.phonestage.i2027 :is(.p-lock-time,.nc-time){animation:none;background-position:30% 0}
+/* the live pill's level bars bounce twice and settle instead of looping */
+.phonestage.i2027 .i27-live i{animation-iteration-count:2}
+/* while the pill is open for an app launch the clock stays readable on the left, as on the real compact island */
+.phonestage.i2027 .screen:has(> .island.wide.i27-app) .p-status>.p-time{opacity:1}

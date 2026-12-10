@@ -789,11 +789,13 @@
           if (!on()) return;
           const d = e.detail;
           try {
+            const tt = d.el.querySelector('.title');
+            if (tt) { const fixT = () => { if (!on()) return; const v = tt.textContent.replace(/ - [A-Za-z]+$/, ''); if (v !== tt.textContent) tt.textContent = v; }; fixT(); new MutationObserver(fixT).observe(tt, { childList: true, characterData: true, subtree: true }); }
             d.el.querySelector('.titlebar').append(h('button', { class: 'm01-pill', type: 'button', 'aria-label': 'Hide or show toolbar', onclick: () => d.el.classList.toggle('m01-notb') }));
             if (['files', 'computer', 'trash'].includes(d.app)) dressFiles(api, d);
             if (d.app === 'mail') dressMail(api, d);
             if (d.app === 'browser') dressBrowser(api, d);
-            if (d.app === 'calc' && innerWidth > 700) Object.assign(d.el.style, { width: '200px', height: '240px' });
+            if (d.app === 'calc' && innerWidth > 700) Object.assign(d.el.style, { width: '200px', height: '262px' });
             if (d.app === 'about' && wantAbout) dressAbout(api, d);
             swapIcons(api, d.body);
           } catch (err) { console.warn('m2001 window', err); }

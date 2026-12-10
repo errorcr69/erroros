@@ -206,12 +206,49 @@
     const tone = () => { startB.classList.toggle('e7-stop', startB.textContent === 'Stop'); };
     startB.addEventListener('click', tone); resetB.classList.add('e7-reset');
     kids.forEach(k => k.isConnected && k.parentNode === old && k.remove());
+    /* Alarm: pinstripe grouped list with the classic ON/OFF switch */
+    const al = document.createElement('div'); al.className = 'e7-alarm';
+    const alOn = () => { try { return localStorage.getItem('deskera.e7alarm') !== '0'; } catch { return true; } };
+    al.innerHTML = '<div class="e7-al-group"><div class="e7-al-row"><span class="e7-al-t"><b>7:00</b><small>AM</small><em>Alarm</em></span><button type="button" class="e7-sw-tg" role="switch"><i></i></button></div></div>';
+    const tg = al.querySelector('.e7-sw-tg');
+    const paintTg = on => { tg.classList.toggle('on', on); tg.setAttribute('aria-checked', String(on)); tg.querySelector('i').textContent = on ? 'ON' : 'OFF'; };
+    paintTg(alOn());
+    tg.onclick = () => { const on = !tg.classList.contains('on'); paintTg(on); try { localStorage.setItem('deskera.e7alarm', on ? '1' : '0'); } catch { /* private mode */ } };
+    /* Timer: hours / minutes readout over a green Start bar */
+    const tm = document.createElement('div'); tm.className = 'e7-timer';
+    tm.innerHTML = '<button type="button" class="e7-tm-read"><span><b class="e7-tm-h">0</b><small>hours</small></span><span><b class="e7-tm-m">15</b><small>mins</small></span></button>' +
+      '<div class="e7-tm-ends"><span>When Timer Ends</span><span class="e7-tm-tone">Marimba</span></div><button type="button" class="e7-tm-go">Start</button>';
+    let tMins = 15, tLeft = 0, tEnd = 0, tIv = 0;
+    const tRead = tm.querySelector('.e7-tm-read'), tGo = tm.querySelector('.e7-tm-go');
+    const tDraw = () => {
+      const secs = tIv ? Math.ceil(tLeft) : tMins * 60;
+      tm.querySelector('.e7-tm-h').textContent = tIv ? Math.floor(secs / 3600) + ':' + String(Math.floor(secs / 60) % 60).padStart(2, '0') : String(Math.floor(secs / 3600));
+      tm.querySelector('.e7-tm-m').textContent = tIv ? String(secs % 60).padStart(2, '0') : String(Math.floor(secs / 60) % 60);
+      tRead.classList.toggle('run', !!tIv);
+      tGo.textContent = tIv ? 'Cancel' : 'Start'; tGo.classList.toggle('e7-stop', !!tIv);
+    };
+    const tStop = () => { clearInterval(tIv); tIv = 0; };
+    tRead.onclick = () => { if (tIv) return; const L = [1, 5, 10, 15, 30, 45, 60, 90]; tMins = L[(L.indexOf(tMins) + 1) % L.length]; tDraw(); };
+    tGo.onclick = () => {
+      if (tIv) { tStop(); tDraw(); return; }
+      tEnd = Date.now() + tMins * 60000; tLeft = tMins * 60;
+      tIv = setInterval(() => {
+        if (!tm.isConnected) { tStop(); return; }
+        tLeft = Math.max(0, (tEnd - Date.now()) / 1000);
+        if (tLeft <= 0) { tStop(); if (window.DeskEra) window.DeskEra.toast('Timer Done'); }
+        tDraw();
+      }, 250);
+      tDraw();
+    };
+    tDraw();
     const tabs = document.createElement('nav'); tabs.className = 'e7-tabs';
     const TABS = [['World Clock', '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="11.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 8v7l5 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>', wc],
-      ['Stopwatch', '<svg viewBox="0 0 30 30"><circle cx="15" cy="17" r="10.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 17v-6M12 3.5h6M15 3.5v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>', sw]];
+      ['Alarm', '<svg viewBox="0 0 30 30"><circle cx="15" cy="16.5" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 11v6h4M5 8.5l4.5-4M25 8.5l-4.5-4M8.5 26l2-2.5M21.5 26l-2-2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>', al],
+      ['Stopwatch', '<svg viewBox="0 0 30 30"><circle cx="15" cy="17" r="10.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 17v-6M12 3.5h6M15 3.5v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>', sw],
+      ['Timer', '<svg viewBox="0 0 30 30"><path d="M8 4h14M8 26h14M10 4c0 6 10 7 10 11s-10 5-10 11M20 4c0 6-10 7-10 11s10 5 10 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>', tm]];
     const pick = i => { TABS.forEach(([, , p], j) => { p.hidden = i !== j; tabs.children[j].classList.toggle('on', i === j); }); keepTitle(v, TABS[i][0]); };
     TABS.forEach(([name, ic], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'e7-tab'; b.innerHTML = ic + `<span>${name}</span>`; b.onclick = () => pick(i); tabs.append(b); });
-    old.removeAttribute('style'); old.className = 'e7-clock'; old.append(wc, sw, tabs); pick(0);
+    old.removeAttribute('style'); old.className = 'e7-clock'; old.append(wc, al, sw, tm, tabs); pick(0);
     const tick = () => {
       if (!old.isConnected) return;
       const now = new Date();

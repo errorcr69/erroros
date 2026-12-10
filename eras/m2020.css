@@ -741,3 +741,33 @@ html.perf-lite body.era-m2020 .menu-list.m20-dockmenu::after { border-top-color:
 body.era-m2020 .pin.menu-open .pin-label { opacity: 0 !important; }
 /* Performance: dock tooltips are tiny; a solid tint looks the same as live blur. */
 body.era-m2020 .pin-label { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(36,36,40,.92); }
+
+/* ---- realism pass ---- */
+/* the menu bar shows the frontmost app's name in bold */
+body.era-m2020 .menubar .mb-item.mb-appname { font-weight: 700; }
+/* Control Centre: network module on the left; Do Not Disturb on top right; Keyboard Brightness + Screen Mirroring as two small squares */
+body.era-m2020 .mcc-grid { grid-template-columns: 2fr 1fr 1fr; }
+body.era-m2020 .mcc-net { grid-column: 1; grid-row: 1 / span 2; }
+body.era-m2020 .mcc-focus { grid-column: 2 / span 2; grid-row: 1; min-height: 0; padding: 10px; }
+body.era-m2020 .mcc-focus .qs-label { white-space: normal; line-height: 15px; }
+body.era-m2020 .mcc-mirror { grid-row: 2; min-height: 0; padding: 8px 4px 7px; justify-content: center; }
+body.era-m2020 .mcc-sq-btn { flex-direction: column; justify-content: center; gap: 5px; text-align: center; }
+body.era-m2020 .mcc-mirror .mcc-sq-btn .qs-label { font-size: 10px; font-weight: 500; line-height: 12px; white-space: normal; overflow: visible; }
+body.era-m2020 .mcc-wide, body.era-m2020 .mcc-now { grid-column: 1 / -1; }
+/* app grid: cheap pre-tinted backdrop instead of a full-screen live blur, and bigger icons like the real grid */
+body.era-m2020 .start-menu::before {
+  inset: 0; filter: none;
+  background: linear-gradient(180deg, #5f4f9c 0%, #7a5aa6 28%, #a45f98 52%, #8d4f86 68%, #4a3477 86%, #2f2358 100%);
+}
+body.era-m2020 .start-menu::after { background: rgba(16,10,40,.18); }
+body.era-m2020 .start-menu .sm-ic { width: 76px; height: 76px; filter: none; }
+body.era-m2020 .start-menu .sm-app:active .sm-ic { filter: brightness(.62); }
+body.era-m2020 .start-menu .sm-app { gap: 8px; font-size: 12px; line-height: 15px; }
+@media (max-width: 700px) {
+  body.era-m2020 .start-menu .sm-ic { width: 58px; height: 58px; }
+}
+/* speed: windows move, so their sidebars and the calculator use a solid tint instead of a live blur */
+body.era-m2020 .m20-fx .explorer aside { background: #ebe8ef; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.era-m2020 .window.m20-fx { background: linear-gradient(90deg, #ebe8ef 180px, #fff 180px); }
+@media (max-width: 700px) { body.era-m2020 .window.m20-fx { background: #fff; } }
+body.era-m2020 .window.m20-calc { background: #2c2c2e; -webkit-backdrop-filter: none; backdrop-filter: none; }

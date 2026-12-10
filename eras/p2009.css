@@ -388,7 +388,7 @@
 body.phone-p2009 #boot { background: #000; gap: 0; }
 body.phone-p2009 #boot .boot-bar, body.phone-p2009 #boot .boot-text { display: none; }
 body.phone-p2009 #boot .boot-logo { width: auto; height: auto; border-radius: 0; background: none; animation: none; }
-body.phone-p2009 #boot .boot-logo::after { content: "deskera"; display: block; font: 400 64px/1.15 "Droid Sans", "Noto Sans", "Open Sans", "Segoe UI", "DejaVu Sans", Arial, sans-serif; letter-spacing: -1px; color: transparent;
+body.phone-p2009 #boot .boot-logo::after { content: "erroros"; display: block; font: 400 64px/1.15 "Droid Sans", "Noto Sans", "Open Sans", "Segoe UI", "DejaVu Sans", Arial, sans-serif; letter-spacing: -1px; color: transparent;
   background: linear-gradient(100deg, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%) 120% 0 / 250% 100% no-repeat, linear-gradient(#d4d4d4, #8a8a8a 50%, #5e5e5e 56%, #a4a4a4);
   -webkit-background-clip: text; background-clip: text; animation: p9Shine 1.6s linear infinite; }
 @keyframes p9Shine { to { background-position: -120% 0, 0 0; } }
@@ -588,3 +588,7 @@ body.phone-p2009 #sparks { display: none !important; }
 body.no-motion .phonestage.p2009 .p9-menu-panel, body.no-motion .phonestage.p2009 .p9-dlg-box, body.no-motion .phonestage.p2009 .p9-rec { animation: none; }
 @media (prefers-reduced-motion: reduce) { body.phone-p2009 #boot .boot-logo::after { animation: none; background-position: 50% 0, 0 0; } }
 html.perf-lite .phonestage.p2009 .p-search { background: rgba(150,158,164,.55); }
+
+/* ======================= 2.1 Settings: the top list had no icons, just title + summary ======================= */
+.phonestage.p2009 .p9-cats .p9-row-ic { display: none; }
+.phonestage.p2009 .p9-cats .p9-row { padding-left: 15px; }

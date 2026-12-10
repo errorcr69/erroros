@@ -232,7 +232,8 @@
 /* ================= Notification Centre: dark frosted, full screen ================= */
 .phonestage.i2013 .p-nc {
   display: flex; flex-direction: column; padding: calc(20 * var(--pt)) 0 0; overflow: hidden; color: #fff;
-  background: rgba(16,16,18,.66); backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  /* the wallpaper is already soft, so a dark tint over it reads as the frosted sheet without a live blur */
+  background: linear-gradient(rgba(14,14,18,.66), rgba(14,14,18,.66)), #23529a url("i2013-wall.webp") center / cover no-repeat; backdrop-filter: none; -webkit-backdrop-filter: none;
   transform: translateY(-100%); visibility: hidden; animation: none;
   transition: transform .42s cubic-bezier(.25,.8,.25,1), visibility 0s .42s;
 }
@@ -352,7 +353,7 @@ body.phone-i2013 .menu-list.phone-menu { font-family: "Helvetica Neue", Helvetic
 
 /* ================= wallpaper behind the panels ================= */
 .phonestage.i2013.cc-open .p-wall.blur { filter: none; transform: none; }
-.phonestage.i2013.shade-open .p-wall.blur { filter: blur(10px); }
+.phonestage.i2013.shade-open .p-wall.blur { filter: none; }
 
 /* ================= app switcher: snapshots in a row, icons below ================= */
 .phonestage.i2013 .p-recents {
@@ -759,3 +760,6 @@ html.perf-lite .phonestage.i2013 .p-home.i13-jiggle .p-app-ic .ic, body.no-motio
 }
 html.perf-lite .phonestage.i2013 .p-nav { background: rgba(0,0,0,.62); }
 html.perf-lite .phonestage.i2013.on-app .p-nav { background: rgba(246,246,247,.98); }
+
+/* the lock-screen shimmer stops once the lock has slid away */
+.phonestage.i2013 .p-lock.gone .p-lock-hint > span:not(.i13-chev) { animation: none; }

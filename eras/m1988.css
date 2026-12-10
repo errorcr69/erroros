@@ -432,3 +432,15 @@ body.era-m1988 .flyout.m88-moved { left: var(--m88-fx); top: var(--m88-fy); righ
   body.era-m1988 .window.maximized:not(.m88-da) { width: 100% !important; }
 }
 body.era-m1988 .window[data-app="terminal"] .term input:focus-visible { outline: none; }
+
+/* ---- realism pass ---- */
+/* MultiFinder: the frontmost application's small icon at the right end of the menu bar */
+body.era-m1988 .m88-mf { margin: 0 8px 0 auto; width: 30px; padding: 0; display: grid; place-items: center; }
+body.era-m1988 .m88-mf svg { width: 16px; height: 16px; image-rendering: pixelated; }
+body.era-m1988 .m88-mf.menu-open svg { filter: invert(1); }
+/* Control Panel: Time and Date, each in a framed box, as on the General panel */
+body.era-m1988 .m88-td { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #000; }
+body.era-m1988 .m88-tdr { display: grid; gap: 4px; padding: 8px 14px 10px; }
+body.era-m1988 .m88-tdr + .m88-tdr { border-left: 1px solid #000; }
+body.era-m1988 .m88-tdr b { font: bold 12px/16px var(--m88-sys); }
+body.era-m1988 .m88-tv { justify-self: start; min-width: 0; padding: 1px 5px; border: 1px solid #000; font: 12px/16px var(--m88-app); white-space: nowrap; }

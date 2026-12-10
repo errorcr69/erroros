@@ -377,3 +377,14 @@ body.phone-i2025 #sparks{display:none !important}
 .phonestage.i2025 .p-appview .era-pick:active{background-color:#00000014}
 .phonestage.i2025 .i25-rc-ic,html.perf-lite .phonestage.i2025 .i25-rc-ic{color:#fff;background:linear-gradient(180deg,color-mix(in oklab,var(--c) 82%,#fff),var(--c) 55%,color-mix(in oklab,var(--c) 82%,#000));box-shadow:inset 0 0 0 .5px #ffffff4d,inset 0 1px 1px #ffffff73}
 .phonestage.i2025 .i25-rc-ic::after{display:none}
+
+/* ---- realism + speed pass ---- */
+/* Settings rows: era thumbnails drawn as small centred glyph tiles, like real 29 pt settings icons */
+.phonestage.i2025 .p-appview .era-pick .thumb{display:grid;place-items:center;aspect-ratio:auto;position:relative}
+.phonestage.i2025 .p-appview .era-pick .thumb b{position:static;width:15px;height:10px;border-radius:2.5px;border:0}
+.phonestage.i2025 .p-appview .era-pick .thumb.phone-thumb b{width:9px;height:17px;border:1.5px solid #111;border-radius:3px}
+.phonestage.i2025 .p-appview .era-pick .thumb i{display:none}
+/* the wallpaper no longer animates its blur radius (one of the costliest repaints); the veil above it fades instead */
+.phonestage.i2025 .p-wall{transition:transform .6s var(--i25-spring-soft)}
+/* home icon glyphs: no per-icon drop-shadow filter (cheaper; the tile's own shading carries the depth) */
+.phonestage.i2025 .p-app-ic .ic svg{filter:none}

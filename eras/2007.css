@@ -22,8 +22,8 @@ body.era-2007 {
   --menu-bg: #f0f0f0;
   --menu-radius: 0;
   /* the glass colour (default sky tint) */
-  --glass: rgba(98, 150, 205, .52);
-  --glass-in: rgba(170, 195, 222, .42);
+  --glass: rgba(110, 156, 206, .97);
+  --glass-in: rgba(190, 208, 229, .97);
   font-size: 12px;
 }
 
@@ -218,7 +218,8 @@ body.era-2007 .window {
     linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.08) 30px, rgba(255,255,255,.02)),
     var(--glass);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 rgba(255,255,255,.65), 0 6px 26px 2px rgba(0,0,0,.55);
-  backdrop-filter: blur(7px) saturate(1.5); -webkit-backdrop-filter: blur(7px) saturate(1.5);
+  /* no live blur on window frames: it repaints the whole window area on every drag frame. A denser tint reads as frosted glass. */
+  backdrop-filter: none; -webkit-backdrop-filter: none;
   animation: w7Open .2s cubic-bezier(.2,.7,.3,1);
 }
 body.era-2007 .window:not(.active) {

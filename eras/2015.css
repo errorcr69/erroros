@@ -802,3 +802,21 @@ body.era-2015 .qs-tile .qs-label { left: 8px; right: 4px; font-size: 12px; lette
 body.era-2015 .qs-tiles { padding: 0 2px; }
 body.era-2015 .qs-bright { margin: 2px 2px 16px; }
 @media (max-width: 760px) { body.era-2015 .tb-search .w10-caret { display: none !important; } body.era-2015 .tb-search.on-open { background: rgba(255,255,255,.17); box-shadow: none; } }
+
+/* ======================= realism pass 3 ======================= */
+/* file manager status bar: Details / Large icons switches at the right end, like the real one */
+body.era-2015 .w-status .w10-views { display: flex; margin-left: auto; margin-right: -8px; gap: 0; }
+body.era-2015 .w10-vbtn { display: grid; place-items: center; width: 22px; height: 20px; padding: 0; border: 1px solid transparent; border-radius: 0; background: none; color: #444; }
+body.era-2015 .w10-vbtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1; }
+body.era-2015 .w10-vbtn:hover { background: #e5f3ff; border-color: #cce8ff; }
+body.era-2015 .w10-vbtn.on { background: #cce8ff; border-color: #99d1ff; }
+/* Details view: one 22px row per item, small icon, left aligned */
+body.era-2015 .explorer .files.w10-detview { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 0; align-content: start; }
+body.era-2015 .explorer .files.w10-detview .file { flex-direction: row; justify-content: flex-start; gap: 6px; height: 22px; padding: 0 8px; text-align: left; white-space: nowrap; }
+body.era-2015 .explorer .files.w10-detview .file svg { width: 16px; height: 16px; flex: none; }
+/* phone size: the navigation pane stays a vertical tree (it ran sideways off screen) */
+@media (max-width: 700px) {
+  body.era-2015 .explorer > aside { flex-direction: column; overflow-x: hidden; }
+  body.era-2015 .explorer aside button { flex: none; width: 100%; padding-left: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.era-2015 .explorer aside button::before { left: 12px; }
+}

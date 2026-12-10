@@ -1054,3 +1054,19 @@ body.era-2027 .blob { display: none !important; }
 body.era-2027 .taskbar::after { animation: none !important; }
 /* Performance: windows use a solid Mica-style tint instead of a live 70px blur (looks the same at this opacity). */
 body.era-2027 .window { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: linear-gradient(180deg, rgba(38,39,54,.96), rgba(29,30,42,.97)); }
+
+/* ======================= realism pass 3 ======================= */
+/* Windows are opaque Mica-style surfaces: windows and wallpaper never show through the content
+   (before, the window behind bled through the active one). Also cheaper to composite. */
+body.era-2027 .window { background: linear-gradient(180deg, #272838, #1e1f2b); }
+body.era-2027 .window:not(.active) { background: linear-gradient(180deg, #232329, #1f1f26); }
+/* the lit rim keeps its gradient but drops the live drop-shadow filter (re-rasterised on every drag frame) */
+body.era-2027 .window::before { filter: none; }
+/* panels (Start, quick settings, notifications, calendar, menus): a denser tint, so app text behind
+   them no longer reads through the glass; the blur stays as it was */
+body.era-2027 { --x-glass: linear-gradient(180deg, rgba(42,43,59,.92), rgba(31,32,45,.94)); }
+body.era-2027 .start-menu { background: linear-gradient(180deg, rgba(42,43,60,.92), rgba(30,31,45,.95)); }
+body.era-2027 .menu-list { background: linear-gradient(180deg, rgba(46,47,63,.94), rgba(36,37,51,.96)); }
+/* phone size: the notification card faded its whole box (background too), so the app behind read
+   through its lower edge; the card now stays solid and simply clips its list */
+@media (max-width: 700px) { body.era-2027 #cal-panel .cal-notifs { -webkit-mask-image: none; mask-image: none; } }

@@ -157,7 +157,7 @@
     const lock = $('.p-lock', screen);
     const clock = h('div', { class: 'p11-lk-clock', 'aria-hidden': 'true' }, h('span', { class: 'p11-lk-h' }), h('span', { class: 'p11-lk-m' }), h('span', { class: 'p11-lk-ap' }));
     $('.p-lock-time', lock).before(clock);
-    $('.p-lock-date', lock).after(h('div', { class: 'p11-lk-alarm', html: `${SB.alarm}<span>Thu 7:00 AM</span>` }));
+    $('.p-lock-date', lock).after(h('div', { class: 'p11-lk-alarm', html: `${SB.alarm}<span>${new Date(Date.now() + (new Date().getHours() < 7 ? 0 : 864e5)).toLocaleDateString('en-US', { weekday: 'short' })} 7:00 AM</span>` }));
     const ring = $('.ring-unlock', lock);
     if (ring) dressRing(api, ring);
     lock.append(h('div', { class: 'p11-lk-carrier' }, 'ErrorOS'));
@@ -638,7 +638,9 @@
       if (body) { let tm = 0; body.addEventListener('scroll', () => { body.classList.add('p11-scrolling'); clearTimeout(tm); tm = setTimeout(() => body.classList.remove('p11-scrolling'), 700); }, { passive: true }); }
     });
     /* The new icons get the same art wherever the shared code adds them later */
+    let lastDress = 0;
     document.addEventListener('pointerover', () => {
+      const now = performance.now(); if (now - lastDress < 400) return; lastDress = now;
       const stage = active(); if (!stage || !S) return;
       stage.querySelectorAll('.p-app-ic[data-app]:not([data-p11])').forEach(b => dressIcon(b, S.api));
     }, { passive: true });

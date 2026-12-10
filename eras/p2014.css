@@ -49,7 +49,7 @@
 .phonestage.p2014 .p-lock-time { margin-top: 64px; font-size: 76px; font-weight: 200; letter-spacing: -.01em; line-height: 1; }
 .phonestage.p2014 .p-lock-time .colon { margin: 0 -.02em; }
 .phonestage.p2014 .p-lock-date { margin-top: 6px; font-size: 14px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; opacity: .95; }
-.phonestage.p2014 .p-lock-notifs { display: flex; flex-direction: column; gap: 1px; width: calc(100% - 16px); margin: 24px 8px 0; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.phonestage.p2014 .p-lock-notifs { display: flex; flex-direction: column; gap: 1px; background: #e0e0e0; width: calc(100% - 16px); margin: 24px 8px 0; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .phonestage.p2014 .p-lock-notifs .p-notif { margin: 0; border-radius: 0; box-shadow: none; }
 .phonestage.p2014 .p-lock-bottom { margin-top: auto; padding: 0 4px 56px; justify-content: space-between; align-items: center; gap: 0; }
 .phonestage.p2014 .p-lock-act { display: grid; width: 56px; height: 56px; margin: 0; background: none; color: rgba(255,255,255,.85); backdrop-filter: none; -webkit-backdrop-filter: none; position: relative; }
@@ -88,7 +88,7 @@
 .phonestage.p2014 .p-app-ic .ic .art, .phonestage.p2014 .p-app-ic .ic .gl { display: none; }
 .phonestage.p2014 .p-app-ic .ic .ls { display: grid; place-items: center; position: relative; z-index: 1; }
 .phonestage.p2014 .p-app-ic .ic .ls svg { width: 24px; height: 24px; color: #fff;
-  filter: drop-shadow(1px 1px 0 rgba(0,0,0,.16)) drop-shadow(2px 2px 0 rgba(0,0,0,.1)) drop-shadow(4px 4px 0 rgba(0,0,0,.08)) drop-shadow(8px 8px 0 rgba(0,0,0,.06)) drop-shadow(16px 16px 0 rgba(0,0,0,.05)); }
+  filter: drop-shadow(1.5px 1.5px 0 rgba(0,0,0,.16)); }
 .phonestage.p2014 .p-app-ic .ic .ls svg g { stroke-width: 2.1; }
 /* paper edge: a lighter top half and a darker lower-right half, the Material "lit from above" icon look */
 .phonestage.p2014 .p-app-ic .ic::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(rgba(255,255,255,.1), transparent 50%, rgba(0,0,0,.08)); }
@@ -98,18 +98,16 @@
 .phonestage.p2014 .p-drawer-btn .ic::before { display: none; }
 .phonestage.p2014 .p-drawer-btn .ic svg { width: 26px; height: 26px; stroke: none; }
 .phonestage.p2014 .p-drawer-btn .ic svg g { fill: #757575 !important; }
-/* icons settle in with a short fade, no bounce */
-.phonestage.p2014 .p-app-ic { transform: translateY(8px); }
-.phonestage.p2014 .p-home.in .p-app-ic { animation: p14iconIn .3s var(--p14-ease) forwards; animation-delay: calc(var(--i) * 18ms); }
-@keyframes p14iconIn { to { opacity: 1; transform: none; } }
+
+/* icons are simply there when the home screen shows (the 2014 launcher had no icon cascade) */
+.phonestage.p2014 .p-app-ic, .phonestage.p2014 .p-home.in .p-app-ic { opacity: 1; transform: none; animation: none; }
 
 /* ---------- app drawer: white sheet with dark labels, 4 columns ---------- */
-.phonestage.p2014 .p-drawer { padding: 32px 8px 56px; background: rgba(0,0,0,.45); transform: translateY(40px); transition: transform .3s var(--p14-ease), opacity .25s var(--p14-ease), visibility 0s .3s; }
-.phonestage.p2014 .p-drawer.open { transform: none; transition: transform .3s var(--p14-ease), opacity .25s var(--p14-ease); }
+.phonestage.p2014 .p-drawer { padding: 32px 8px 56px; background: rgba(0,0,0,.45); transform: scale(.2); transform-origin: 50% 88%; transition: transform .22s var(--p14-ease), opacity .18s var(--p14-ease), visibility 0s .22s; }
+.phonestage.p2014 .p-drawer.open { transform: none; transition: transform .3s cubic-bezier(0,0,.2,1), opacity .2s var(--p14-ease); }
 .phonestage.p2014 .p-drawer .dr-tabs, .phonestage.p2014 .p-drawer .dr-search { display: none; }
 .phonestage.p2014 .p-drawer .dr-grid { flex: 1; background: #fff; border-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,.3), 0 8px 20px rgba(0,0,0,.2); padding: 20px 4px 16px; gap: 18px 0; grid-auto-rows: 82px; }
-.phonestage.p2014 .p-drawer .p-app-ic { color: #212121; opacity: 0; transform: translateY(10px); }
-.phonestage.p2014 .p-drawer.open .p-app-ic { animation: p14iconIn .28s var(--p14-ease) forwards; animation-delay: calc(60ms + var(--i) * 12ms); }
+.phonestage.p2014 .p-drawer .p-app-ic { color: #212121; }
 .phonestage.p2014 .p-drawer .p-app-ic .lbl { color: #212121; text-shadow: none; }
 
 /* ---------- touch ripples ("ink") ---------- */
@@ -150,8 +148,9 @@ body.phone-p2014 .p14-rip.out { opacity: 0; transition: opacity .35s .05s; }
 .phonestage.p2014 .qs-avatar { width: 32px; height: 32px; margin: 0 4px; border-radius: 50%; background: #78909c; color: #eceff1; display: grid; place-items: center; overflow: hidden; }
 .phonestage.p2014 .qs-avatar svg { width: 26px; height: 26px; margin-top: 8px; }
 /* second pull: quick settings slide out under the header */
-.phonestage.p2014 .l-qs-body { overflow: hidden; max-height: 0; opacity: 0; transition: max-height .3s var(--p14-ease), opacity .2s var(--p14-ease); }
-.phonestage.p2014 .p-shade.qs-exp .l-qs-body { max-height: 440px; opacity: 1; }
+.phonestage.p2014 .l-qs-body { display: none; }
+.phonestage.p2014 .p-shade.qs-exp .l-qs-body { display: block; animation: p14qsIn .26s var(--p14-ease) both; }
+@keyframes p14qsIn { from { opacity: 0; transform: translateY(-24px); } }
 .phonestage.p2014 .p-shade.qs-exp .qs-head .qs-time { font-size: 44px; }
 .phonestage.p2014 .qs-bright { display: flex; align-items: center; gap: 16px; margin: 0; padding: 8px 20px 8px 16px; }
 .phonestage.p2014 .qs-bright .t-ic { display: grid; color: #fff; }
@@ -163,7 +162,16 @@ body.phone-p2014 .p14-rip.out { opacity: 0; transition: opacity .35s .05s; }
 .phonestage.p2014 .qs-bright input::-moz-range-track { height: 2px; background: rgba(255,255,255,.3); }
 .phonestage.p2014 .qs-bright input::-moz-range-progress { height: 2px; background: #80cbc4; }
 .phonestage.p2014 .qs-bright input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #80cbc4; }
-.phonestage.p2014 .p-shade .qs-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0; padding: 4px 0 12px; }
+.phonestage.p2014 .p-shade .qs-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 0; padding: 4px 0 12px; }
+.phonestage.p2014 .p-shade .qtile { grid-column: span 2; }
+.phonestage.p2014 .p-shade .qtile:is([data-k="wifi"], [data-k="bt"]) { grid-column: span 3; height: 100px; }
+.phonestage.p2014 .p-shade .qtile:is([data-k="wifi"], [data-k="bt"]) .t-ic svg { width: 32px; height: 32px; }
+.phonestage.p2014 .p-shade .qtile:is([data-k="wifi"], [data-k="bt"]) .t-label { font-size: 14px; }
+.phonestage.p2014 .p-shade .qtile:is([data-k="wifi"], [data-k="bt"]) .t-label::after { content: ""; display: inline-block; margin: 0 0 2px 6px; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; vertical-align: middle; }
+.phonestage.p2014 .p-shade .qtile[data-k="moon"] { order: 1; } .phonestage.p2014 .p-shade .qtile[data-k="plane"] { order: 2; } .phonestage.p2014 .p-shade .qtile[data-k="sun"] { order: 3; }
+.phonestage.p2014 .p-shade .qtile[data-k="torch"] { order: 4; } .phonestage.p2014 .p-shade .qtile[data-k="loc"] { order: 5; } .phonestage.p2014 .p-shade .qtile[data-k="cast"] { order: 6; }
+/* the 2014 panel had no battery-saver tile */
+.phonestage.p2014 .p-shade .qtile[data-k="saver"] { display: none; }
 .phonestage.p2014 .qtile { flex-direction: column; justify-content: center; align-items: center; gap: 8px; height: 92px; padding: 0 4px; border-radius: 0; background: none; color: #fff; text-align: center; font-size: 12px; position: relative; }
 .phonestage.p2014 .qtile.on { background: none; color: #fff; }
 .phonestage.p2014 .qtile .t-ic { display: grid; place-items: center; width: 32px; height: 32px; opacity: .4; transition: opacity .2s; position: relative; }
@@ -303,7 +311,7 @@ body.phone-p2014 #boot .boot-logo::after { left: 60px; background: #ab47bc; box-
 @keyframes p14dotA { 50% { transform: translateY(-12px); } }
 @keyframes p14dotB { 0%, 30% { transform: none; } 75% { transform: translateY(-12px); } 100% { transform: none; } }
 body.phone-p2014 #boot .boot-bar { display: none; }
-body.phone-p2014 #boot .boot-text { margin-top: 28px; color: #9e9e9e; font: 400 13px Roboto, "Droid Sans", Arial, sans-serif; letter-spacing: .04em; }
+body.phone-p2014 #boot .boot-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- motion and Smooth graphics ---------- */
 @media (prefers-reduced-motion: reduce) {

@@ -185,7 +185,7 @@
     const t = k => $(`.qs-tile[data-k="${k}"]`, p);
     const subs = { wifi: ['Home', 'Off'], bt: ['On', 'Off'], share: ['Contacts Only', 'Off'] };
     const icons = { wifi: G.wifiC, bt: G.bt, share: G.air, focus: G.moon };
-    const labels = { wifi: 'Wi-Fi', bt: 'Bluetooth', share: 'Nearby', focus: 'Focus' };
+    const labels = { wifi: 'Wi-Fi', bt: 'Bluetooth', share: 'Nearby', focus: 'Do Not Disturb' };
     const row = k => {
       const b = t(k); if (!b) return null;
       b.classList.add('mcc-row');
@@ -210,14 +210,15 @@
       const fill = () => { const mn = +inp.min || 0, mx = +inp.max || 100; l.style.setProperty('--f', ((inp.value - mn) / (mx - mn)).toFixed(3)); };
       inp.addEventListener('input', fill); fill();
     });
-    const mirror = h('button', { class: 'mcc-row mcc-mirror-btn', type: 'button', onclick: () => api.toast('No displays found nearby'), html: `<span class="qs-ic">${G.mirror}</span>` }, h('span', { class: 'qs-label' }, 'Screen Mirroring'));
+    const mirror = h('button', { class: 'mcc-row mcc-sq-btn', type: 'button', onclick: () => api.toast('No displays found nearby'), html: `<span class="qs-ic">${G.mirror}</span>` }, h('span', { class: 'qs-label' }, 'Screen Mirroring'));
+    const kbd = h('button', { class: 'mcc-row mcc-sq-btn', type: 'button', onclick: () => api.toast('No backlit keyboard connected'), html: `<span class="qs-ic">${G.sun}</span>` }, h('span', { class: 'qs-label' }, 'Keyboard Brightness'));
     const now = h('button', { class: 'mcc-mod mcc-now', type: 'button', onclick: () => { Desk.closeFlyouts(); Desk.open('music'); }, html: `<span class="mcc-art">${tile('music')}</span>` },
       h('span', { class: 'mcc-now-txt' }, h('b', {}, 'Music'), h('span', {}, 'Not Playing')),
       h('span', { class: 'mcc-ctl', html: G.play }), h('span', { class: 'mcc-ctl', html: G.fwd }));
     const grid = h('div', { class: 'mcc-grid' },
       h('div', { class: 'mcc-mod mcc-net' }, row('wifi'), row('bt'), row('share')),
       h('div', { class: 'mcc-mod mcc-focus' }, row('focus')),
-      h('div', { class: 'mcc-mod mcc-mirror' }, mirror),
+      h('div', { class: 'mcc-mod mcc-mirror' }, kbd), h('div', { class: 'mcc-mod mcc-mirror' }, mirror),
       h('div', { class: 'mcc-mod mcc-wide' }, h('b', { class: 'mcc-title' }, 'Display'), bri),
       h('div', { class: 'mcc-mod mcc-wide' }, h('b', { class: 'mcc-title' }, 'Sound'), vol),
       now);
@@ -265,8 +266,18 @@
           if (!(n instanceof HTMLElement) || !n.classList.contains('menu-list')) return;
           if (n._from && n._from.id === 'mb-logo') fixLogoMenu(api, n);
           else if (n._from && n._from.classList.contains('mb-item') && n._from.textContent === 'File') fixFileMenu(api, n);
+          else if (n._from && n._from.id === 'mb-app') fixAppMenu(n);
         }));
       }).observe(document.body, { childList: true });
+    });
+  }
+  /* app menu: the 2020 wording was still "Preferences..." */
+  function fixAppMenu(m) {
+    m.querySelectorAll('.menu-item').forEach(b => {
+      const l = b.querySelector('.mi-label'), k = b.querySelector('.mi-key');
+      if (!l) return;
+      if (l.textContent === 'Settings...') l.textContent = 'Preferences...';
+      if (l.textContent === 'Hide Others' && k && !k.textContent) k.textContent = '⌥⌘H';
     });
   }
   function fixLogoMenu(api, m) {

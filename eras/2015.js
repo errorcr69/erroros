@@ -286,6 +286,15 @@
       if (st && files) {
         const upd = () => { const n = $$('.file', files).length, s = $$('.file.sel', files).length; st.firstChild.textContent = n + (n === 1 ? ' item' : ' items') + (s ? `    ${s} item selected` : ''); };
         upd(); new MutationObserver(upd).observe(files, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        /* the two view switches at the right end of the status bar (Details / Large icons) */
+        if (!$('.w10-views', st)) {
+          const vb = (cls, label, g) => H('button', { type: 'button', class: 'w10-vbtn ' + cls, 'aria-label': label, title: label, html: S(g) });
+          const det = vb('w10-vdet', 'Details', '<path d="M2.5 3.5h11M2.5 6.5h11M2.5 9.5h11M2.5 12.5h11"/>');
+          const big = vb('w10-vbig on', 'Large icons', '<rect x="2.5" y="3.5" width="4" height="4"/><rect x="9.5" y="3.5" width="4" height="4"/><path d="M2.5 11.5h4M9.5 11.5h4"/>');
+          const set = d => { files.classList.toggle('w10-detview', d); det.classList.toggle('on', d); big.classList.toggle('on', !d); };
+          det.onclick = () => set(true); big.onclick = () => set(false);
+          st.append(H('span', { class: 'w10-views' }, det, big));
+        }
       }
     }
     if (app === 'notepad') {

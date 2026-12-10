@@ -375,6 +375,17 @@
           if (!LARGE.has(v.dataset.app)) v.classList.add('x17-small');
           shots.set(v.dataset.app, v);
           if (v.dataset.app === 'settings') addSearch(api, v);
+          /* Calculator: the clear key reads AC until a number is typed, then C (it only changes its label; the key still clears) */
+          if (v.dataset.app === 'calc') {
+            const keys = $$('.calc-keys .btn', v), clr = keys[0];
+            if (clr && clr.textContent === 'C') {
+              clr.textContent = 'AC';
+              $('.calc-keys', v).addEventListener('click', ev => {
+                const b = ev.target.closest('.btn'); if (!b) return;
+                clr.textContent = b === clr ? 'AC' : /^[0-9.]$/.test(b.textContent) ? 'C' : clr.textContent;
+              });
+            }
+          }
           /* A canvas that sizes itself from getBoundingClientRect (Paint) is first measured mid zoom, at a fraction of its size.
              Once the zoom is over, nudge its width for two frames so its ResizeObserver runs again at full size. */
           setTimeout(() => {

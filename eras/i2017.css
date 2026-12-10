@@ -484,3 +484,6 @@ body.no-motion .phonestage.i2017 .rcard { animation-delay: 0s; }
 .phonestage.i2017.cc-open .p-wall { transform: scale(1.1); }
 html.perf-lite .phonestage.i2017.cc-open :is(.p-wall, .p-home, .p-lock, .p-appview) { filter: none; }
 
+
+/* speed: the wallpaper's blur switches on at once instead of animating its radius (a full-screen re-blur every frame) */
+.phonestage.i2017 .p-wall { transition: transform .2s ease-out; }

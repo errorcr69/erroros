@@ -195,6 +195,45 @@ const APP_ART = { calc: 'calc', notepad: 'notepad', clock: 'clock', paint: 'pain
 /* names as the 1988 desk showed them */
 const DA_NAME = { clock: 'Alarm Clock', calc: 'Calculator', settings: 'Control Panel', notepad: 'Note Pad', mines: 'Mines', paint: 'Paint', about: 'About ErrorOS' };
 
+/* MultiFinder: the frontmost application's small icon at the right end of the menu bar;
+   clicking it lists the open applications so you can switch between them */
+function multiFinder(api) {
+  const bar = $('#menubar');
+  if (!bar) return;
+  let b = $('#m88-mf');
+  if (!b) {
+    b = api.h('button', { id: 'm88-mf', class: 'mb-item m88-mf', type: 'button', 'aria-label': 'Applications', 'data-menu-host': '' });
+    bar.append(b);
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      if (b.classList.contains('menu-open')) { api.Menu.closeAll(); return; }
+      const ws = [...api.Desk.wins.values()].filter(w => w.el.isConnected);
+      const top = topWin();
+      const apps = [];
+      ws.forEach(w => { if (w.app !== 'files' && w.app !== 'computer' && w.app !== 'trash' && !apps.some(x => x.app === w.app)) apps.push(w); });
+      const items = [
+        { label: 'Hide Others', disabled: true }, { label: 'Show All', disabled: true }, { sep: true },
+        { label: 'Finder', icon: icon('about', true), check: !top || !apps.some(w => w.app === top.app), act: () => { const f = ws.find(w => ['files', 'computer', 'trash'].includes(w.app)); if (f) bring(f); } },
+        ...apps.map(w => ({ label: DA_NAME[w.app] || w.title.textContent, icon: icon(APP_ART[w.app] || 'app', true), check: top && top.app === w.app, act: () => bring(w) })),
+      ];
+      const r = b.getBoundingClientRect();
+      api.Menu.open(items, r.left, r.bottom, { from: b, cls: 'mac-menu' });
+    });
+  }
+  const upd = () => {
+    if (!on()) return;
+    const top = topWin();
+    const art = top && !['files', 'computer', 'trash'].includes(top.app) ? (APP_ART[top.app] || 'app') : 'about';
+    if (b.dataset.art !== art) { b.dataset.art = art; b.innerHTML = icon(art, true); }
+  };
+  upd();
+  if (!window.__m88mf) {
+    window.__m88mf = true;
+    new MutationObserver(() => { const x = $('#m88-mf'); if (x && on()) x.__upd && x.__upd(); }).observe($('#windows'), { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+  }
+  b.__upd = upd;
+}
+
 /* =====================================================================
    HELPERS
    ===================================================================== */
@@ -810,6 +849,22 @@ function growDrag(e) {
 }
 /* the Control Panel and Calendar panels are drawn as desk-accessory windows: a real close box, and they drag */
 function dressFlyouts() {
+  // the General control panel also showed the clock and the date, each in a small box
+  const qs = $('#qs-panel');
+  if (qs && !$('.m88-td', qs)) {
+    qs.append(A.h('div', { class: 'm88-td' },
+      A.h('div', { class: 'm88-tdr' }, A.h('b', {}, 'Time'), A.h('span', { class: 'm88-tv m88-time' })),
+      A.h('div', { class: 'm88-tdr' }, A.h('b', {}, 'Date'), A.h('span', { class: 'm88-tv m88-date' }))));
+  }
+  const tick = () => {
+    const box = $('#qs-panel .m88-td'); if (!box || !on() || !box.offsetParent) return;
+    const n = new Date();
+    $('.m88-time', box).textContent = n.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    $('.m88-date', box).textContent = `${n.getMonth() + 1}/${n.getDate()}/${String(n.getFullYear()).slice(2)}`;
+  };
+  if (!window.__m88tick) window.__m88tick = setInterval(() => tick(), 1000);
+  setTimeout(tick);
+  if (qs && !qs.__m88t) { qs.__m88t = true; new MutationObserver(tick).observe(qs, { attributes: true, attributeFilter: ['class', 'hidden'] }); }
   ['#qs-panel', '#cal-panel'].forEach(sel => {
     const f = $(sel); if (!f || $('.m88-flyclose', f)) return;
     f.prepend(A.h('button', { class: 'm88-flyclose', type: 'button', 'aria-label': 'Close', onclick: e => { e.stopPropagation(); A.Desk.closeFlyouts(); } }));
@@ -915,6 +970,7 @@ function once() {
     }
     dressDesk();
     dressFlyouts();
+    multiFinder(api);
     // the disk window is open at start-up, as the desk always remembered it
     const hd = $('#icons .d-icon[data-app="computer"]');
     if (hd) { lastSrc = rectOf($('.di-ic', hd)); lastEl = hd; }
