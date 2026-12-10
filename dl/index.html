@@ -12,7 +12,7 @@
   try{
     var r=await fetch('https://raw.githubusercontent.com/errorcr69/errordownloads/tunnel/tunnel.txt?t='+Date.now(),{cache:'no-store'});
     var u=(await r.text()).trim();
-    if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(u)) return off();
+    if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/?$/.test(u)) return off();
     var ok=await Promise.race([fetch(u.replace(/\/$/,'')+'/health',{mode:'no-cors',cache:'no-store'}).then(function(){return 1},function(){return 0}),new Promise(function(r){setTimeout(function(){r(0)},8000)})]);
     if(!ok) return off();
     location.replace(u.replace(/\/$/,'')+'/'+location.search+location.hash);
