@@ -1,0 +1,42 @@
+/* ErrorOS phone feel (phonefx.js): wallpaper parallax + Perspective Zoom, generic for every phone era.
+   `translate` is its own property, so era rules that animate the wallpaper's `transform` still compose with it. */
+#phonestage .screen > .p-wall.px-wall { translate: var(--px, 0px) 0; will-change: translate; }
+/* Perspective Zoom: real tilt (html.px-tilt) on Slab eras. i2013 already tilts its wallpaper with --lx/--ly on transform. */
+html.px-tilt body.phone-ios #phonestage:not(.i2013) .screen > .p-wall.px-wall { translate: calc(var(--px, 0px) + var(--lx, 0) * -9px) calc(var(--ly, 0) * -9px); }
+html.perf-lite #phonestage .screen > .p-wall, body.no-motion #phonestage .screen > .p-wall { translate: none; will-change: auto; }
+@media (prefers-reduced-motion: reduce) { #phonestage .screen > .p-wall { translate: none; } }
+
+/* App Library: the wallpaper frosts over (a blurred copy painted once, only its opacity changes) */
+#phonestage .screen > .p-wall > .px-frost { position: absolute; inset: 0; background: inherit; filter: blur(26px) saturate(1.25) brightness(.92); opacity: 0; pointer-events: none; will-change: opacity; }
+html.perf-lite #phonestage .screen > .p-wall > .px-frost { filter: none; background: rgba(20, 16, 40, .5); }
+
+/* notification badges (Slab eras) */
+#phonestage .p-app-ic.px-hasb { position: relative; }
+#phonestage .p-app-ic > .px-badge { position: absolute; top: -7px; left: 50%; margin-left: 17px; z-index: 3; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px;
+  display: grid; place-items: center; background: #ff3b30; color: #fff; font: 500 14px/1 -apple-system, "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif; letter-spacing: -.02em; pointer-events: none; }
+#phonestage.i2007 .p-app-ic > .px-badge, #phonestage.i2013 .p-app-ic > .px-badge { background: radial-gradient(circle at 50% 30%, #ff7a72, #e0150a 60%); border: 2px solid #fff; box-shadow: 0 2px 3px rgba(0,0,0,.45); font-weight: 700; height: 24px; border-radius: 12px; }
+#phonestage.i2013 .p-app-ic > .px-badge { background: #ff3b30; border: 0; box-shadow: none; font-weight: 400; }
+#phonestage .p-home.iw-jiggle .p-app-ic > .px-badge { display: none; }
+
+/* Utilities folder (Slab 2010+) */
+#phonestage .px-fold-ic { display: grid !important; grid-template-columns: repeat(3, 1fr); grid-auto-rows: max-content; gap: 3px; padding: 7px; box-sizing: border-box; align-content: start;
+  background: rgba(255,255,255,.28) !important; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.35); }
+#phonestage .px-fold-ic > i { display: block !important; aspect-ratio: 1; border-radius: 3px; overflow: hidden; background: var(--c, #888); }
+#phonestage .px-fold-ic > i > * { display: none; }
+#phonestage .px-fold-ic > i > .art, #phonestage .px-fold-ic > i > .art > svg, #phonestage .px-fold-ic > i > svg:first-child { display: block; width: 100%; height: 100%; }
+#phonestage .px-fold-ic::before, #phonestage .px-fold-ic::after { display: none !important; }
+#phonestage .px-folder.px-opened { visibility: hidden; }
+#phonestage .px-fold { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: 0 36px 70px; background: rgba(0,0,0,0); transition: background-color .3s ease; }
+#phonestage .px-fold.in { background: rgba(0,0,0,.22); }
+#phonestage .px-ftitle { display: block; margin: 0 6px 18px; color: #fff; font: 700 30px/1.1 -apple-system, "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif; letter-spacing: -.01em; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+#phonestage .px-fbox { aspect-ratio: 1; box-sizing: border-box; padding: 24px 14px 18px; border-radius: 38px; background: rgba(255,255,255,.26); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.35); transform-origin: 0 0; }
+html.perf-lite #phonestage .px-fbox { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(70,70,90,.86); }
+#phonestage .px-fgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 4px; align-content: start; }
+#phonestage .px-fgrid .p-app-ic { opacity: 1; transform: none; animation: none; }
+#phonestage .p-home.px-under { opacity: .3; transition: opacity .3s ease; }
+#phonestage .p-home.px-under .p-dock, #phonestage .p-home.px-under .p-pages { pointer-events: none; }
+body.no-motion #phonestage .px-fold, body.no-motion #phonestage .p-home.px-under { transition: none; }
+
+/* camera in use: the green privacy dot in the Dynamic Island */
+#phonestage:has(.c2-live) .island::before { content: ""; position: absolute; top: 50%; left: calc(50% + 20px); width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #34c759; box-shadow: 0 0 4px #34c75999; z-index: 2; }

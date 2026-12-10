@@ -73,10 +73,19 @@ const ERAS = [
   { id: 'm1988', kind: 'desk', mac: true, name: 'Mono', year: '1988', blurb: 'Crisp black and white, a menu bar on top and a trash can.' },
   { id: 'm2001', kind: 'desk', mac: true, name: 'Gel', year: '2001', blurb: 'Pinstripes, candy buttons and a shiny dock.' },
   { id: 'm2020', kind: 'desk', mac: true, name: 'Dockside', year: '2020', blurb: 'Translucent menu bar and a magnifying dock.' },
+  { id: 'l2008', kind: 'desk', linux: true, name: 'Open · Twin Panels', year: '2008', blurb: 'Two glossy panels, cascading menus and a spinning desktop cube.', startup: 'startup-l2008' },
+  { id: 'l2026g', kind: 'desk', linux: true, name: 'Open · Activities', year: '2026', blurb: 'A calm top bar, an overview of every window and rounded headerbar apps.', startup: 'startup-l2026g' },
+  { id: 'l2026k', kind: 'desk', linux: true, name: 'Open · Floating Panel', year: '2026', blurb: 'A floating panel, a launcher with categories and endless settings.', startup: 'startup-l2026k' },
   { id: 'p2009', kind: 'phone', os: 'a', name: 'Robot · Early', year: '2009', blurb: 'Glossy icons, a slide-to-unlock bar and hardware keys.', nav: 'hw', lock: 'slide', bar: '#4a4a4a' },
   { id: 'p2011', kind: 'phone', os: 'a', name: 'Robot · Neon', year: '2011', blurb: 'Black glass, electric blue and on-screen buttons.', nav: 'three', lock: 'ring', bar: '#222' },
   { id: 'p2014', kind: 'phone', os: 'a', name: 'Robot · Paper', year: '2014', blurb: 'Bold flat colour, round icons, triangle-circle-square.', nav: 'three', lock: 'swipe', bar: '#3f51b5' },
   { id: 'p2023', kind: 'phone', os: 'a', name: 'Robot · Pastel', year: '2023', blurb: 'Soft dynamic colour, huge clock and a gesture pill.', nav: 'pill', lock: 'swipe', bar: '#fbf6ff', light: true },
+  { id: 's2026', kind: 'phone', os: 'a', name: 'Edge · Ultra', year: '2026', blurb: 'A flat titanium slab with a stylus, a Now Bar on the lock screen and the Horizon UI split quick panel.', nav: 'pill', lock: 'swipe', bar: '#f4f4f7', light: true, zoom: true, startup: 'startup-s2026' },
+  { id: 'n2026', kind: 'phone', os: 'a', name: 'Clear · Lines', year: '2026', blurb: 'A see-through back with light lines, dot-matrix type and a calm black-and-white Dot OS.', nav: 'pill', lock: 'swipe', bar: '#000', startup: 'n26-boot' },
+  { id: 'g2026', kind: 'phone', os: 'a', name: 'Prism · Expressive', year: '2026', blurb: 'Bouncy springs, shape-shifting buttons, chunky resizable tiles and a camera visor on the back.', nav: 'pill', lock: 'swipe', bar: '#f6f2fb', light: true, zoom: true },
+  { id: 'o2026', kind: 'phone', os: 'a', name: 'Aura · Hue OS', year: '2026', blurb: 'Fluid luminous motion, a Live Capsule up top, Flux depth lock screens and a big round camera.', nav: 'pill', lock: 'swipe', bar: '#f4f5f8', light: true, zoom: true },
+  { id: 'v2026', kind: 'phone', os: 'a', name: 'Vista · Flow', year: '2026', blurb: 'Flow OS: resizable live icons on a freeform home, an island round the camera, stacked notifications and a huge round camera.', nav: 'indicator', lock: 'swipe', bar: '#f5f6fa', light: true, zoom: true, island: true },
+  { id: 'x2026', kind: 'phone', os: 'a', name: 'Hyper · Nova', year: '2026', blurb: 'Nova OS: a split control centre with round toggles, a living planet wallpaper behind a depth clock and a big round camera.', nav: 'indicator', lock: 'swipe', bar: '#f7f7f7', light: true, zoom: true, island: true },
   { id: 'i2007', kind: 'phone', os: 'i', name: 'Slab · Glossy', year: '2007', blurb: 'Rich shine, a shelf dock and one round home button.', nav: 'homebtn', lock: 'slide', bar: '#6d84a2' },
   { id: 'i2013', kind: 'phone', os: 'i', name: 'Slab · Flat', year: '2013', blurb: 'Thin type, frosted layers and a parallax wallpaper.', nav: 'homebtn', lock: 'swipe', bar: '#f7f7f7', light: true },
   { id: 'i2017', kind: 'phone', os: 'i', name: 'Slab · Notch', year: '2017', blurb: 'Edge-to-edge glass, the notch and swipe-up home.', nav: 'indicator', lock: 'swipe', bar: '#f7f7f7', light: true },
@@ -331,12 +340,22 @@ const DESK_CFG = {
     mac: true, menus: ['File', 'Edit', 'View', 'Go', 'Window', 'Help'], icons: [], launchpad: true,
     dock: ['files', 'launch', 'browser', 'messages', 'mail', 'maps', 'photos', 'calendar', 'notepad', 'music', 'calc', 'terminal', 'settings'],
   },
+  /* Linux-style eras: the panels, launchers and overviews are drawn by linux.js and eras/l20*.js */
+  l2008: { clock: 'click', year12: true, icons: [['computer', 'Computer'], ['files', 'Home Folder', 'folder'], ['trash', 'Trash']], pins: [], startLabel: 'Applications' },
+  l2026g: { clock: 'click', snap: true, icons: [], pins: [], searchPh: 'Type to search' },
+  l2026k: { clock: 'click', snap: true, merge: true, startLabel: 'Application Launcher', searchPh: 'Search…', icons: [['files', 'Home', 'folder'], ['trash', 'Trash']], pins: ['settings', 'store', 'files', 'browser', 'terminal'] },
 };
 const PHONE_CFG = {
   p2009: { grid: ['messages', 'camera', 'photos', 'mail', 'maps', 'music', 'calendar', 'settings'], dock: ['phone', '@drawer', 'browser'], carrier: '' },
   p2011: { grid: ['mail', 'camera', 'photos', 'maps', 'music', 'calendar', 'settings', 'clock'], dock: ['phone', 'mail', '@drawer', 'messages', 'browser'], carrier: '' },
   p2014: { grid: ['mail', 'maps', 'photos', 'music', 'calendar', 'settings', 'clock', 'weather'], dock: ['phone', 'messages', '@drawer', 'browser', 'camera'], carrier: '' },
   p2023: { grid: ['mail', 'photos', 'maps', 'music', 'calendar', 'weather', 'settings', 'clock'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  s2026: { grid: ['calendar', 'photos', 'clock', 'settings', 'weather', 'music', 'mail', 'maps', 'notepad', 'files', 'calc'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  n2026: { grid: ['photos', 'maps', 'music', 'calendar', 'weather', 'clock', 'settings'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  g2026: { grid: ['mail', 'photos', 'maps', 'music', 'calendar', 'weather', 'settings', 'clock'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  o2026: { grid: ['photos', 'weather', 'calendar', 'clock', 'notepad', 'music', 'settings', 'files', 'calc', 'maps', 'mail', 'store'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  v2026: { grid: ['weather', 'clock', 'calendar', 'photos', 'music', 'notepad', 'settings', 'mail', 'maps', 'files', 'calc', 'store'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  x2026: { grid: ['clock', 'calendar', 'weather', 'photos', 'music', 'mail', 'maps', 'notepad', 'files', 'calc', 'settings', 'store'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
   i2007: { grid: ['messages', 'calendar', 'photos', 'camera', 'maps', 'weather', 'clock', 'calc', 'notepad', 'settings', 'paint', 'mines'], dock: ['phone', 'mail', 'browser', 'music'], carrier: 'ErrorOS' },
   i2013: { grid: ['messages', 'calendar', 'photos', 'camera', 'weather', 'clock', 'maps', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'music', 'about', 'settings'], dock: ['phone', 'mail', 'browser', 'music'], carrier: 'ErrorOS' },
   i2017: { grid: ['mail', 'calendar', 'photos', 'camera', 'maps', 'clock', 'weather', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'about', 'settings'], dock: ['phone', 'browser', 'messages', 'music'], carrier: '' },
@@ -1719,9 +1738,9 @@ const Phone = (() => {
      full screen, with the icon art on top for the first ~40%; the home screen zooms up and fades, the wallpaper
      zooms a little. Close: the card shrinks back into its icon (looked up again at close time) or, when that
      icon is not on screen, to the centre-bottom while fading. Transform and opacity only (Web Animations). */
-  const zoomy = () => era.os === 'i' || era.id === 'p2023';
+  const zoomy = () => era.os === 'i' || era.id === 'p2023' || !!era.zoom;
   const zoomHome = () => era.id !== 'i2007'; // 2007 flies its icons out instead (eras/i2007.css)
-  const homeScale = () => era.id === 'p2023' ? .94 : 1.1;
+  const homeScale = () => era.id === 'p2023' || era.zoom ? .94 : 1.1;
   /* the wallpaper zoom: skipped under the live-glass eras' blurred dock and widgets (every frame would re-blur them), kept in Smooth mode */
   const zoomWall = () => lite() || !(era.id === 'i2025' || era.id === 'i2027');
   const SPRING = (() => {
@@ -2105,7 +2124,7 @@ function start(id) {
     if (S && e.custom) S.after(e);
   };
   const ready = loadEra(e.id);
-  window.ErrorOSSfx && ErrorOSSfx.play(e.kind === 'desk' ? (e.mac ? 'startup-mac' : 'startup-win') : e.os === 'i' ? 'startup-ios' : 'startup-droid');
+  window.ErrorOSSfx && ErrorOSSfx.play(e.startup || (e.kind === 'desk' ? (e.mac ? 'startup-mac' : 'startup-win') : e.os === 'i' ? 'startup-ios' : 'startup-droid'));
   if (reduced()) { ready.then(go); return; }
   $('#desktop').hidden = true; $('#phonestage').hidden = true;
   boot.hidden = false; boot.classList.add('on'); $('.boot-text', boot).textContent = `Starting ${e.name} · ${e.year}`;

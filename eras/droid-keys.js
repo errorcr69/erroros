@@ -16,7 +16,8 @@
     mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a1.4 1.4 0 0 1 1.4 1.4v.6a6 6 0 0 1 4.6 5.8v4.5l1.8 2v.9H4.2v-.9l1.8-2V11a6 6 0 0 1 4.6-5.8v-.6A1.4 1.4 0 0 1 12 3.2zM9.8 19.6h4.4a2.2 2.2 0 0 1-4.4 0z" fill="currentColor"/><path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" class="cut"/><path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg>',
   };
-  const ERAS = { p2009: { dir: 'h', title: 'Ringer volume' }, p2011: { dir: 'h' }, p2014: { dir: 'h' }, p2023: { dir: 'v', mode: true, more: true } };
+  const ERAS = { p2009: { dir: 'h', title: 'Ringer volume' }, p2011: { dir: 'h' }, p2014: { dir: 'h' }, p2023: { dir: 'v', mode: true, more: true }, s2026: { dir: 'v', mode: true, more: true }, g2026: { dir: 'v', mode: true, more: true }, o2026: { dir: 'v', mode: true, more: true } };
+  ERAS.v2026 = { dir: 'v', mode: true, more: true }; ERAS.x2026 = { dir: 'v', mode: true, more: true };
   const STEPS = 15;
   let api = null, panel = null, hideT = 0, mode = 'ring';
   const stage = () => { const s = document.getElementById('phonestage'); return s && !s.hidden && s.classList.contains('droid') && Object.keys(ERAS).find(id => s.classList.contains(id)) ? s : null; };
