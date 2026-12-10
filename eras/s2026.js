@@ -715,7 +715,7 @@
     grid.before(pagesEl);
     dr.append(dots);
     q.addEventListener('input', () => dr.classList.toggle('searching', !!q.value.trim()));
-    new MutationObserver(() => { if (!dr.classList.contains('open')) { dr.classList.remove('searching'); setTimeout(() => { if (!dr.classList.contains('open')) pagesEl.scrollLeft = 0; }, 400); } }).observe(dr, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { if (!dr.classList.contains('open')) { if (dr.classList.contains('searching')) dr.classList.remove('searching'); setTimeout(() => { if (!dr.classList.contains('open')) pagesEl.scrollLeft = 0; }, 400); } }).observe(dr, { attributes: true, attributeFilter: ['class'] });
     /* swipe down from the first rows closes it (the shared handler uses the search grid, which is hidden here) */
     let y0 = null;
     pagesEl.addEventListener('pointerdown', e => { y0 = e.clientY; });
