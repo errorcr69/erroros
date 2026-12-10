@@ -137,7 +137,7 @@
       b.title = label; if (w && w.id) b.dataset.id = w.id; b.onclick = onpick; return b;
     };
     const pick = w => () => { ch.id = w.id; if (w.tile) ch.fit = 'tile'; else if (ch.fit === 'tile') ch.fit = 'fill'; choose({ ...ch }); paint(); };
-    const img = w => tile(w, w.name, { backgroundImage: `url("${thumbOf(w, phone)}")`, backgroundSize: w.tile ? 'auto' : 'cover', backgroundRepeat: w.tile ? 'repeat' : 'no-repeat' }, pick(w));
+    const img = w => w.solid ? tile(w, w.name, { background: w.solid }, pick(w)) : tile(w, w.name, { backgroundImage: `url("${thumbOf(w, phone)}")`, backgroundSize: w.tile ? 'auto' : 'cover', backgroundRepeat: w.tile ? 'repeat' : 'no-repeat' }, pick(w));
     function paint() {
       panel.replaceChildren();
       const head = document.createElement('header');

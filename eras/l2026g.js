@@ -32,7 +32,7 @@
     act.onclick = () => toggleOv();
     clock.onclick = () => L.fly('#cal-panel', clock);
     stat.onclick = () => L.fly('#qs-panel', stat);
-    let t = 0; corner.onpointerenter = () => { if (Date.now() - t > 600) { t = Date.now(); toggleOv(); } };
+    let t = 0; corner.onpointerenter = e => { if (e.isTrusted && lastXY > 12 && Date.now() - t > 600) { t = Date.now(); toggleOv(); } };
     const bar = h('header', { id: 'lxg-top', class: 'lx-own lxg-top' }, [act, h('div', { class: 'lxg-fill' }), clock, h('div', { class: 'lxg-fill' }), stat]);
     $('#desktop').insertBefore(bar, $('#icons')); $('#desktop').append(corner); corner.classList.add('lx-own');
     drawDots();
@@ -85,13 +85,14 @@
   function buildCal() {
     const p = $('#cal-panel'); if (!p || $('.lxg-cal', p)) return;
     const kids = [...p.children];
-    const cal = h('div', { class: 'lxg-calbox' }, [h('div', { class: 'lxg-today' }, [h('small', {}, new Date().toLocaleDateString(undefined, { weekday: 'long' })), h('b', {}, new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }))]), ...kids]);
+    const cal = h('div', { class: 'lxg-calbox' }, kids);
     const notes = h('div', { class: 'lxg-notes' }, [h('i', { html: G.bell }), h('span', {}, 'No Notifications')]);
     p.append(h('div', { class: 'lxg-cal' }, [notes, cal]));
   }
 
   /* ---------------------------------------------------------------- Activities overview */
-  let ov = null;
+  let ov = null, lastXY = 0;
+  addEventListener('pointermove', e => { if (e.clientX > 3 || e.clientY > 3) lastXY = e.clientX + e.clientY; else setTimeout(() => { lastXY = 0; }, 50); }, { passive: true });
   function toggleOv(force) {
     const open = force !== undefined ? force : !ov;
     if (open && !ov) openOv(); else if (!open && ov) closeOv();
@@ -171,7 +172,7 @@
   }
 
   L.era(ID, {
-    launcher: () => toggleOv(),
+    launcher: show => toggleOv(show === undefined ? undefined : !!show),
     super: () => toggleOv(),
     runner: () => openOv(),
     deskMenu: () => [{ label: 'Change Background…', icon: G.pic, act: () => { dark(!dark()); A.toast('Background style switched'); } }, { sep: true }, { label: 'Display Settings', icon: G.screen, act: () => D().open('settings') }, { label: 'Settings', icon: G.gear, act: () => D().open('settings') }, { label: 'Open in Terminal', icon: G.terminal, act: () => L.openTerminal() }],
@@ -195,6 +196,7 @@
     window.__lxg = true;
     setInterval(tick, 5000);
     document.addEventListener('erroros:workspace', () => { if (on()) drawDots(); });
+    document.addEventListener('deskera:window', () => { if (on() && ov) closeOv(); });
     new MutationObserver(() => { if (!on() && ov) closeOv(); }).observe(body, { attributes: true, attributeFilter: ['class'] });
   }
 })();
