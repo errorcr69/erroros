@@ -85,6 +85,7 @@ const ERAS = [
   { id: 'g2026', kind: 'phone', os: 'a', name: 'Prism · Expressive', year: '2026', blurb: 'Bouncy springs, shape-shifting buttons, chunky resizable tiles and a camera visor on the back.', nav: 'pill', lock: 'swipe', bar: '#f6f2fb', light: true, zoom: true },
   { id: 'v2026', kind: 'phone', os: 'a', name: 'Vista · Flow', year: '2026', blurb: 'Flow OS: resizable live icons on a freeform home, an island round the camera, stacked notifications and a huge round camera.', nav: 'indicator', lock: 'swipe', bar: '#f5f6fa', light: true, zoom: true, island: true },
   { id: 'x2026', kind: 'phone', os: 'a', name: 'Orbit · Nova', year: '2026', blurb: 'Nova OS: a split control centre with round toggles, a living planet wallpaper behind a depth clock and a big round camera.', nav: 'indicator', lock: 'swipe', bar: '#f7f7f7', light: true, zoom: true, island: true },
+  { id: 'o2026', kind: 'phone', os: 'a', name: 'Aura · Hue', year: '2026', blurb: 'Hue OS: a fluid aura wallpaper, a Fluid Cloud pill for live activities round the camera, a luminous control centre and a big round camera.', nav: 'indicator', lock: 'swipe', bar: '#f7f7f7', light: true, zoom: true, island: true },
   { id: 'i2007', kind: 'phone', os: 'i', name: 'Slab · Glossy', year: '2007', blurb: 'Rich shine, a shelf dock and one round home button.', nav: 'homebtn', lock: 'slide', bar: '#6d84a2' },
   { id: 'i2013', kind: 'phone', os: 'i', name: 'Slab · Flat', year: '2013', blurb: 'Thin type, frosted layers and a parallax wallpaper.', nav: 'homebtn', lock: 'swipe', bar: '#f7f7f7', light: true },
   { id: 'i2017', kind: 'phone', os: 'i', name: 'Slab · Notch', year: '2017', blurb: 'Edge-to-edge glass, the notch and swipe-up home.', nav: 'indicator', lock: 'swipe', bar: '#f7f7f7', light: true },
@@ -354,6 +355,7 @@ const PHONE_CFG = {
   g2026: { grid: ['mail', 'photos', 'maps', 'music', 'calendar', 'weather', 'settings', 'clock'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
   v2026: { grid: ['weather', 'clock', 'calendar', 'photos', 'music', 'notepad', 'settings', 'mail', 'maps', 'files', 'calc', 'store'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
   x2026: { grid: ['clock', 'calendar', 'weather', 'photos', 'music', 'mail', 'maps', 'notepad', 'files', 'calc', 'settings', 'store'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
+  o2026: { grid: ['clock', 'weather', 'calendar', 'photos', 'music', 'mail', 'maps', 'notepad', 'files', 'calc', 'settings', 'store'], dock: ['phone', 'messages', 'browser', 'camera'], carrier: '' },
   i2007: { grid: ['messages', 'calendar', 'photos', 'camera', 'maps', 'weather', 'clock', 'calc', 'notepad', 'settings', 'paint', 'mines'], dock: ['phone', 'mail', 'browser', 'music'], carrier: 'ErrorOS' },
   i2013: { grid: ['messages', 'calendar', 'photos', 'camera', 'weather', 'clock', 'maps', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'music', 'about', 'settings'], dock: ['phone', 'mail', 'browser', 'music'], carrier: 'ErrorOS' },
   i2017: { grid: ['mail', 'calendar', 'photos', 'camera', 'maps', 'clock', 'weather', 'notepad', 'calc', 'paint', 'mines', 'files', 'terminal', 'about', 'settings'], dock: ['phone', 'browser', 'messages', 'music'], carrier: '' },
@@ -2068,6 +2070,9 @@ const Phone = (() => {
    PICKER, BOOT, SWITCHING
    ===================================================================== */
 function showPicker() {
+  if (document.startViewTransition && !showPicker._vt && !reduced() && !document.documentElement.classList.contains('perf-lite') && !document.body.classList.contains('no-motion')) {
+    showPicker._vt = 1; try { document.startViewTransition(() => showPicker()).finished.finally(() => { showPicker._vt = 0; }); return; } catch (_) { showPicker._vt = 0; }
+  }
   Desk.closeAll();
   if (window.ErrorOSStudio) window.ErrorOSStudio.clear();
   $('#desktop').hidden = true; $('#phonestage').hidden = true; $('#picker').hidden = false;

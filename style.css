@@ -497,6 +497,7 @@ body.no-motion *, body.no-motion *::before, body.no-motion *::after { animation-
 .t-p2014 { background: linear-gradient(135deg, #00897b, #3f51b5); } .t-p2014 b { background: linear-gradient(160deg, #26a69a 0 50%, #5c6bc0 50%); }
 .t-v2026 { background: linear-gradient(135deg, #cfdcff, #f6d9ea); } .t-v2026 b { background: url(eras/v2026-wall.webp) center / cover, #e3e9ff; border-radius: 9px; border-color: #26272c !important; }
 .t-x2026 { background: linear-gradient(135deg, #070a24, #1b3f7a 60%, #0f6fb3); } .t-x2026 b { background: url(eras/x2026-wall.webp) center / cover, #06102a; border-radius: 9px; border-color: #3b3d44 !important; }
+.t-o2026 { background: linear-gradient(135deg, #2a1d6e, #7c5cff 55%, #22d3c5); } .t-o2026 b { background: url(eras/o2026-wall.webp) center / cover, #1b1546; border-radius: 9px; border-color: #3a3846 !important; }
 .t-p2023 { background: linear-gradient(135deg, #f6e3ff, #d9f1ff); } .t-p2023 b { background: radial-gradient(circle at 30% 30%, #f2c8ff, #c9e6ff 70%); border-radius: 10px; }
 .t-n2026 { background: radial-gradient(circle, #3a3a3c 1.2px, transparent 1.6px) 0 0 / 6px 6px, #0b0b0c; } .t-n2026 b { background: url(eras/n2026-wall.webp) center / cover, #111; border-radius: 10px; border-color: #d8d8d8 !important; }
 .t-s2026 { background: linear-gradient(135deg, #0c1530, #3b4a7a); } .t-s2026 b { background: url(eras/s2026-wall.webp) center / cover, #12204a; border-radius: 6px; border-color: #8e9099 !important; }

@@ -17,7 +17,7 @@
     dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg>',
   };
   const ERAS = { p2009: { dir: 'h', title: 'Ringer volume' }, p2011: { dir: 'h' }, p2014: { dir: 'h' }, p2023: { dir: 'v', mode: true, more: true }, s2026: { dir: 'v', mode: true, more: true }, g2026: { dir: 'v', mode: true, more: true } };
-  ERAS.v2026 = { dir: 'v', mode: true, more: true }; ERAS.x2026 = { dir: 'v', mode: true, more: true };
+  ERAS.v2026 = { dir: 'v', mode: true, more: true }; ERAS.x2026 = { dir: 'v', mode: true, more: true }; ERAS.o2026 = { dir: 'v', mode: true, more: true };
   const STEPS = 15;
   let api = null, panel = null, hideT = 0, mode = 'ring';
   const stage = () => { const s = document.getElementById('phonestage'); return s && !s.hidden && s.classList.contains('droid') && Object.keys(ERAS).find(id => s.classList.contains(id)) ? s : null; };
