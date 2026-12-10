@@ -8,8 +8,8 @@
 'use strict';
 
 const KEY = 'deskera.customOS';
-const DESK_BASES = ['2021', '2027', '2015', '2007', '2001', '1995', 'm2020', 'm2001', 'm1988'];
-const PHONE_BASES = ['i2025', 'i2027', 'i2017', 'i2013', 'i2007', 'p2023', 'p2014', 'p2011', 'p2009'];
+const DESK_BASES = ['2021', '2027', '2015', '2007', '2001', '1995', 'm2020', 'm2001', 'm1988', 'l2026g', 'l2026k', 'l2008'];
+const PHONE_BASES = ['i2025', 'i2027', 'i2017', 'i2013', 'i2007', 's2026', 'n2026', 'g2026', 'o2026', 'v2026', 'x2026', 'p2023', 'p2014', 'p2011', 'p2009'];
 const WALLS = ['2021-wall', '2027-wall', '2027-wall-light', '2015-wall', '2007-wall', '2001-hills', '1995-sky', 'm2020-wall', 'm2001-wall',
   'i2025-wall', 'i2027-wall', 'i2017-wall', 'i2013-wall', 'i2007-earth', 'p2023-wall', 'p2014-wall', 'p2011-wall', 'p2009-wall'];
 const GRADS = {
@@ -58,6 +58,15 @@ const LOOK = {
   i2017: { lay: 'ios', wall: 'url(eras/i2017-wall.webp)', bar: 'rgba(255,255,255,.3)', barS: '#d7dce4', fg: '#fff', r: 14, ic: 23, acc: '#007aff' },
   i2025: { lay: 'ios', wall: 'url(eras/i2025-wall.webp)', bar: 'rgba(255,255,255,.28)', barS: '#d9dbe6', fg: '#fff', r: 26, ic: 23, acc: '#0a84ff' },
   i2027: { lay: 'ios', wall: 'url(eras/i2027-wall.webp)', bar: 'rgba(255,255,255,.22)', barS: '#2a2440', fg: '#fff', r: 28, ic: 23, acc: '#7f7bff' },
+  l2008: { lay: 'win', wall: 'url(eras/l2008-wall.webp)', bar: 'linear-gradient(#e8e4dc,#cfc9bd)', barS: '#d8d2c6', fg: '#222', win: '#efebe7', title: 'linear-gradient(#f0ece6,#d6d0c4)', tfg: '#222', r: 6, acc: '#e07b39' },
+  l2026g: { lay: 'mac', noDock: true, wall: 'url(eras/l2026g-wall.webp)', bar: '#000', barS: '#000', fg: '#fff', win: '#fafafa', title: '#ebebeb', tfg: '#222', r: 12, acc: '#3584e4' },
+  l2026k: { lay: 'win', wall: 'url(eras/l2026k-wall.webp)', bar: 'rgba(32,35,40,.9)', barS: '#202328', fg: '#fff', win: '#fcfcfc', title: '#dee0e2', tfg: '#232629', r: 6, acc: '#3daee9' },
+  s2026: { lay: 'droid', wall: 'url(eras/s2026-wall.webp)', bar: 'rgba(255,255,255,.22)', barS: '#1d2433', fg: '#fff', r: 26, ic: 30, acc: '#4b7bff' },
+  n2026: { lay: 'droid', wall: 'url(eras/n2026-wall.webp)', bar: 'rgba(0,0,0,.5)', barS: '#111', fg: '#fff', r: 18, ic: 50, acc: '#d71921', font: 'ui-monospace, monospace' },
+  g2026: { lay: 'droid', wall: 'url(eras/g2026-wall.webp)', bar: 'rgba(255,255,255,.3)', barS: '#e3e8f5', fg: '#fff', r: 28, ic: 50, acc: '#4f6bed' },
+  o2026: { lay: 'droid', wall: 'url(eras/o2026-wall.webp)', bar: 'rgba(255,255,255,.25)', barS: '#e7f0ec', fg: '#fff', r: 24, ic: 28, acc: '#16a37a' },
+  v2026: { lay: 'droid', wall: 'url(eras/v2026-wall.webp)', bar: 'rgba(255,255,255,.25)', barS: '#e5ebff', fg: '#fff', r: 24, ic: 30, acc: '#415fff' },
+  x2026: { lay: 'droid', wall: 'url(eras/x2026-wall.webp)', bar: 'rgba(255,255,255,.22)', barS: '#f3ece6', fg: '#fff', r: 24, ic: 28, acc: '#ff6900' },
 };
 const PRESETS = [
   { key: 'bottom', label: 'Bottom taskbar', kind: 'desk', base: '2021', bar: 'bottom' },
@@ -96,7 +105,7 @@ const graphemes = (s, n) => {
   if (window.Intl && Intl.Segmenter) return [...new Intl.Segmenter().segment(s)].slice(0, n).map(x => x.segment).join('');
   return [...s].slice(0, n).join('');
 };
-const baseIds = kind => (kind === 'phone' ? PHONE_BASES : DESK_BASES);
+const baseIds = kind => (kind === 'phone' ? PHONE_BASES : DESK_BASES).filter(id => LOOK[id] && (!ERAS || baseEra(id)));
 const baseEra = id => (ERAS || []).find(e => e.id === id && !e.custom);
 const barOptions = base => (LOOK[base].lay === 'win' ? ['bottom', 'top'] : LOOK[base].lay === 'mac' ? (LOOK[base].noDock ? ['bottom'] : ['bottom', 'left']) : []);
 

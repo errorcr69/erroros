@@ -495,7 +495,12 @@ body.no-motion *, body.no-motion *::before, body.no-motion *::after { animation-
 .t-p2009 { background: linear-gradient(135deg, #1c2a2a, #3c4a3a); } .t-p2009 b { background: linear-gradient(160deg, #133 0%, #0a1 120%); }
 .t-p2011 { background: #05070c; } .t-p2011 b { background: radial-gradient(circle at 50% 30%, #33b5e5 0, #0b2a3a 40%, #000 80%); border-color: #333 !important; }
 .t-p2014 { background: linear-gradient(135deg, #00897b, #3f51b5); } .t-p2014 b { background: linear-gradient(160deg, #26a69a 0 50%, #5c6bc0 50%); }
+.t-v2026 { background: linear-gradient(135deg, #cfdcff, #f6d9ea); } .t-v2026 b { background: url(eras/v2026-wall.webp) center / cover, #e3e9ff; border-radius: 9px; border-color: #26272c !important; }
+.t-x2026 { background: linear-gradient(135deg, #070a24, #1b3f7a 60%, #0f6fb3); } .t-x2026 b { background: url(eras/x2026-wall.webp) center / cover, #06102a; border-radius: 9px; border-color: #3b3d44 !important; }
 .t-p2023 { background: linear-gradient(135deg, #f6e3ff, #d9f1ff); } .t-p2023 b { background: radial-gradient(circle at 30% 30%, #f2c8ff, #c9e6ff 70%); border-radius: 10px; }
+.t-n2026 { background: radial-gradient(circle, #3a3a3c 1.2px, transparent 1.6px) 0 0 / 6px 6px, #0b0b0c; } .t-n2026 b { background: url(eras/n2026-wall.webp) center / cover, #111; border-radius: 10px; border-color: #d8d8d8 !important; }
+.t-s2026 { background: linear-gradient(135deg, #0c1530, #3b4a7a); } .t-s2026 b { background: url(eras/s2026-wall.webp) center / cover, #12204a; border-radius: 6px; border-color: #8e9099 !important; }
+.t-g2026 { background: linear-gradient(135deg, #ffd9c6, #d6dcff 60%, #e9f6cf); } .t-g2026 b { background: url(eras/g2026-wall.webp) center / cover, #efeafb; border-radius: 9px; border-color: #c9cdd6 !important; }
 
 .sparks { position: fixed; inset: 0; z-index: 100; pointer-events: none; width: 100%; height: 100%; }
 

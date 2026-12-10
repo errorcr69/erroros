@@ -98,6 +98,14 @@
     'startup-ios'(t) { tone(hz(84), t, 1.2, { gain: .12, verb: .6 }); tone(hz(91), t + .06, 1.1, { gain: .08, verb: .6 }); tone(hz(96), t + .12, .9, { gain: .05, verb: .6 }); },
     // playful plucky three-note rise
     'startup-droid'(t) { [74, 78, 81, 86].forEach((m, i) => tone(hz(m), t + i * .085, .3, { type: 'square', gain: .05, lp: 2600, verb: .35 })); tone(hz(62), t + .34, .7, { type: 'triangle', gain: .1, verb: .5 }); },
+    // Edge Ultra (s2026): an airy upward sweep that blooms into a bright, open chord (original)
+    'startup-s2026'(t) { noise(t, .55, { f: 400, to: 5200, q: 1.6, gain: .05, attack: .25, verb: .6 }); [69, 76, 81, 85, 88].forEach((m, i) => { tone(hz(m), t + .32 + i * .06, 1.3 - i * .12, { gain: .085, verb: .75 }); tone(hz(m + 12), t + .32 + i * .06, .35, { gain: .02 }); }); pad(57, t + .3, 1.9, { gain: .04, attack: .2, verb: .9 }); pad(64, t + .3, 1.9, { gain: .03, attack: .25, verb: .9 }); },
+    // Open · Twin Panels (l2008): a warm wooden mallet figure over a soft drone, with a low thump (original)
+    'startup-l2008'(t) { tone(hz(38), t, .5, { gain: .16, lp: 260, to: hz(33), glide: .4 }); [[62, 0], [66, .14], [69, .28], [74, .42], [73, .62], [69, .76], [74, .9]].forEach(([m, d]) => { tone(hz(m), t + d, .55, { type: 'triangle', gain: .09, verb: .45, lp: 3000 }); tone(hz(m + 19), t + d, .08, { gain: .02 }); }); pad(50, t + .1, 2.2, { gain: .035, attack: .5, verb: .8 }); pad(57, t + .1, 2.2, { gain: .03, attack: .6, verb: .8 }); },
+    // Open · Activities (l2026g): a calm two-chord bloom of soft sines (original)
+    'startup-l2026g'(t) { [[64, 0], [71, .02], [76, .04], [80, .06]].forEach(([m, d]) => tone(hz(m), t + d, 1.4, { gain: .06, attack: .18, verb: .8 })); [[66, .55], [73, .57], [78, .59], [81, .61]].forEach(([m, d]) => tone(hz(m), t + d, 1.8, { gain: .055, attack: .2, verb: .9 })); tone(hz(88), t + .6, .9, { gain: .02, verb: .7 }); },
+    // Open · Floating Panel (l2026k): a bright glassy sweep that lands on ringing bells (original)
+    'startup-l2026k'(t) { noise(t, .7, { f: 600, to: 6400, q: 2, gain: .045, attack: .35, verb: .7 }); [[72, .38], [79, .46], [84, .54], [88, .62], [91, .7]].forEach(([m, d]) => { tone(hz(m), t + d, 1.4, { gain: .07, verb: .8 }); tone(hz(m + 12), t + d, .5, { gain: .018 }); }); pad(60, t + .4, 2, { gain: .035, attack: .3, verb: .9 }); pad(67, t + .4, 2, { gain: .03, attack: .35, verb: .9 }); },
   };
 
   /* ---------- phone calls (calls.js). One cycle each; calls.js repeats them. All original. ---------- */
@@ -117,6 +125,24 @@
   S['vm-beep'] = t => tone(1000, t, .5, { gain: .12, attack: .01, hold: .42 });
   // the dual tones of a keypad: dtmf-0 … dtmf-9, dtmf-star, dtmf-hash
   '123456789*0#'.split('').forEach((k, i) => { S['dtmf-' + (k === '*' ? 'star' : k === '#' ? 'hash' : k)] = t => { tone([697, 770, 852, 941][(i / 3) | 0], t, .18, { gain: .07, hold: .12 }); tone([1209, 1336, 1477][i % 3], t, .18, { gain: .07, hold: .12 }); }; });
+
+  /* ---------- Clear · 2026 (n2026): dry, glitchy, analog-feeling blips. All original. ---------- */
+  const blip = (f, t, d, g = .05, lp = 4200) => tone(f, t, d, { type: 'square', gain: g, lp });
+  S['n26-tap'] = t => { blip(1900, t, .016, .04, 5200); noise(t, .01, { type: 'highpass', f: 6500, gain: .05 }); };
+  S['n26-open'] = t => { noise(t, .035, { type: 'highpass', f: 5200, gain: .05 }); tone(1100, t, .05, { type: 'triangle', to: 1700, gain: .05 }); };
+  S['n26-close'] = t => { noise(t, .03, { type: 'highpass', f: 4200, gain: .045 }); tone(1500, t, .05, { type: 'triangle', to: 900, gain: .045 }); };
+  S['n26-notify'] = t => { [[1568, 0], [1568, .07], [2093, .14]].forEach(([f, d]) => blip(f, t + d, .045, .055)); noise(t + .2, .07, { f: 3200, q: 7, gain: .07 }); tone(523, t + .2, .4, { type: 'triangle', gain: .08, verb: .45 }); };
+  S['n26-ring'] = t => [0, .12, .24, .36, .72, .84, .96, 1.2].forEach((d, i) => { blip([880, 880, 1320, 880, 660, 660, 990, 1320][i], t + d, .08, .05, 3200); noise(t + d, .018, { type: 'highpass', f: 5200, gain: .045 }); });
+  S['n26-unlock'] = t => { blip(660, t, .035, .045, 3600); blip(990, t + .05, .055, .045, 3600); noise(t + .05, .025, { f: 4200, q: 3, gain: .05 }); };
+  S['n26-lock'] = t => { blip(990, t, .035, .045, 3600); blip(495, t + .05, .07, .05, 2400); };
+  S['n26-scan'] = t => { tone(180, t, .32, { type: 'sawtooth', gain: .028, lp: 900, attack: .04 }); noise(t, .3, { f: 2400, to: 900, q: 4, gain: .02, attack: .05 }); };
+  S['n26-charge'] = t => { tone(220, t, .5, { type: 'sawtooth', to: 880, glide: .45, gain: .045, lp: 1600, attack: .05 }); [0, .07, .14, .21].forEach((d, i) => blip(880 * (1 + i * .25), t + .5 + d, .045, .04)); };
+  S['n26-shutter'] = t => { noise(t, .028, { type: 'highpass', f: 3000, gain: .2 }); for (let i = 0; i < 5; i++) noise(t + .04 + i * .018, .012, { f: 1500 + i * 900, q: 8, gain: .07 }); tone(140, t, .05, { gain: .1 }); };
+  S['n26-rec'] = t => { blip(1320, t, .05, .05); blip(1320, t + .1, .05, .05); };
+  S['n26-flip'] = t => { noise(t, .2, { f: 400, to: 3200, q: 1.5, gain: .055, attack: .07 }); tone(80, t + .2, .08, { gain: .12 }); noise(t + .2, .018, { type: 'highpass', f: 5000, gain: .06 }); };
+  S['n26-timer'] = t => { for (let r = 0; r < 3; r++) [0, .08, .16].forEach(d => blip(1760, t + r * .42 + d, .045, .055)); };
+  S['n26-glitch'] = t => { for (let i = 0; i < 7; i++) blip(300 + ((i * 7919) % 23) * 100, t + i * .022, .018, .03, 5200); };
+  S['n26-boot'] = t => { [0, .05, .1, .15, .2, .25].forEach((d, i) => blip([523, 1046, 784, 1568, 1046, 2093][i], t + d, .03, .035, 5200)); [48, 55, 60, 67].forEach(m => tone(hz(m), t + .32, 1.3, { type: 'triangle', gain: .045, attack: .02, lp: 1800, verb: .5 })); noise(t + .32, .04, { type: 'highpass', f: 4000, gain: .06 }); };
 
   const last = {};
   function play(name, o) { // o.gain scales this one sound (the call speaker toggle uses it)

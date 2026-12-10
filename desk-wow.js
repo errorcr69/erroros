@@ -22,7 +22,11 @@
     winKeys: WIN, taskThumbs: ['2015', '2021', '2027'], lock: ['2015', '2021'], signinUnder: ['2027'], balloons: ['2001', '2007'],
     deskIcons: WIN, shake: ['2007', '2015'],
   };
-  const eraId = () => { const m = /\bera-(\d{4})\b/.exec(document.body.className); return m && !$('#desktop').hidden ? m[1] : null; };
+  /* Linux-style eras (linux.js draws their shells; they share these window-manager features) */
+  const LX = ['l2008', 'l2026g', 'l2026k'];
+  [['snapCorners', 'l2026k'], ['quarters', 'l2026k'], ['winArrows', 'l2026g', 'l2026k'], ['altTab', ...LX], ['desks', ...LX], ['winKeys', ...LX], ['taskThumbs', 'l2026k'], ['deskIcons', 'l2008', 'l2026k']]
+    .forEach(([f, ...ids]) => { FEAT[f] = [...FEAT[f], ...ids]; });
+  const eraId = () => { const m = /\bera-(\d{4}|l20\d\d[a-z]?)\b/.exec(document.body.className); return m && !$('#desktop').hidden ? m[1] : null; };
   const has = f => { const id = eraId(); return !!id && FEAT[f].includes(id); };
   const calm = () => A.reduced() || document.body.classList.contains('no-motion') || document.documentElement.classList.contains('perf-lite');
   const sfx = n => { try { window.ErrorOSSfx && window.ErrorOSSfx.play(n); } catch { /* sound is optional */ } };

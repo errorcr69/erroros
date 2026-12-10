@@ -470,6 +470,8 @@
       <g fill="#fff"><rect x="40" y="200" width="200" height="56" rx="28"/><rect x="90" y="170" width="110" height="60" rx="30"/><rect x="230" y="330" width="150" height="44" rx="22"/></g>
       <path d="M0 600c120-90 250-70 412-10v326H0z" fill="#8eaef0"/><path d="M0 700c140-50 260-10 412-50v266H0z" fill="#5b7fd6"/><path d="M0 810c150-40 280 0 412-20v126H0z" fill="#3c5bb4"/>`) },
   ];
+  /* the shared ErrorOS gallery (walls.js) joins the list */
+  if (window.ErrorOSWalls) ErrorOSWalls.list('phone').forEach(w => { if (!WALLS.some(x => x.id === w.id) && w.id !== 'p2023-wall') WALLS.push({ id: w.id, name: w.name, src: new URL(w.phone || w.src, document.baseURI).href, thumb: w.phoneThumb || w.thumb, seeds: [260, 200, 320, 30] }); });
   const BASIC = [255, 195, 145, 95, 55, 25, 350, 300];
   const styleState = api => Object.assign({ wall: 'bloom', src: 'wall', idx: 0, basic: 0, themed: false, dark: false }, api.store.get('p23style', {}));
   const wallSeeds = {};
@@ -547,7 +549,7 @@
     let tab = st.src;
     const reth = (fromEl) => { applyStyle(api, st); save(); wash(screen, fromEl, YOU.scheme(hueOf(st), st.dark).k['primary-container']); paint(); };
     function paint() {
-      walls.replaceChildren(...WALLS.map(w => h('button', { type: 'button', class: 'p23-wt' + (w.id === st.wall ? ' on' : ''), role: 'option', 'aria-selected': String(w.id === st.wall), 'aria-label': w.name + ' wallpaper', style: { backgroundImage: `url("${w.src}")` },
+      walls.replaceChildren(...WALLS.map(w => h('button', { type: 'button', class: 'p23-wt' + (w.id === st.wall ? ' on' : ''), role: 'option', 'aria-selected': String(w.id === st.wall), 'aria-label': w.name + ' wallpaper', style: { backgroundImage: `url("${w.thumb || w.src}")` },
         onclick: async e => { if (st.wall === w.id) return; const b = e.currentTarget; sfx('tap'); st.wall = w.id; st.src = 'wall'; st.idx = 0; tab = 'wall'; await seedsFor(w); setWall(screen); reth(b); } })));
       tabs.replaceChildren(...[['wall', 'Wallpaper colours'], ['basic', 'Basic colours']].map(([k, n]) => h('button', { type: 'button', role: 'tab', class: tab === k ? 'on' : '', 'aria-selected': String(tab === k), onclick: () => { tab = k; sfx('tap'); paint(); } }, n)));
       const hues = tab === 'basic' ? BASIC : (wallSeeds[st.wall] || wallOf(st.wall).seeds);
