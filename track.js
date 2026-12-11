@@ -4,7 +4,7 @@
 (function () {
   try {
     var host = location.hostname || '';
-    if (!/github\.io$/.test(host)) return;            // skip localhost / previews
+    if (!/(github\.io|erroros\.pages\.dev)$/.test(host)) return;           // skip localhost / previews
     if (sessionStorage.getItem('eos_pinged')) return; // one ping per visit
     sessionStorage.setItem('eos_pinged', '1');
 
