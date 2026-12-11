@@ -9,7 +9,7 @@ case "$GH" in
   github_pat_*|ghp_*) ;;
   *) echo "That doesn't look like a token (it should start with github_pat_). Run: bash s   to try again."; exit 1;;
 esac
-printf 'GH_TOKEN=%s\nNTFY_TOPIC=erroros-282f7b41b5273235\nCF_TUNNEL_TOKEN=\nPUBLIC_URL=\n' "$GH" > ~/.errordownloads.env
+printf 'GH_TOKEN=%s\nNTFY_TOPIC=\nCF_TUNNEL_TOKEN=\nPUBLIC_URL=\n' "$GH" > ~/.errordownloads.env
 chmod 600 ~/.errordownloads.env
 unset GH
 clear
