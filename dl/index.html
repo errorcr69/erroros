@@ -5,17 +5,4 @@
 .c{padding:24px;max-width:360px}.s{width:34px;height:34px;margin:0 auto 18px;border:3px solid #333;border-top-color:#6c8cff;border-radius:50%;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}a{color:#8fa6ff}</style></head>
 <body><div class="c"><div class="s" id="s"></div><h2 id="t">Opening ErrorDownloads…</h2><p id="m">Finding the server.</p></div>
-<script>
-(async function(){
-  var t=document.getElementById('t'),m=document.getElementById('m'),s=document.getElementById('s');
-  function off(){s.remove();t.textContent='ErrorDownloads is offline';m.innerHTML='The server is resting right now. Please try again later.<br><br><a href="../">Back to ErrorOS</a>';}
-  try{
-    var r=await fetch('https://raw.githubusercontent.com/errorcr69/errordownloads/tunnel/tunnel.txt?t='+Date.now(),{cache:'no-store'});
-    var u=(await r.text()).trim();
-    if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/?$/.test(u)) return off();
-    var ok=await Promise.race([fetch(u.replace(/\/$/,'')+'/health',{mode:'no-cors',cache:'no-store'}).then(function(){return 1},function(){return 0}),new Promise(function(r){setTimeout(function(){r(0)},8000)})]);
-    if(!ok) return off();
-    location.replace(u.replace(/\/$/,'')+'/'+location.search+location.hash);
-  }catch(e){off();}
-})();
-</script></body></html>
+<script>location.replace('https://errordownloads.uhackederror.workers.dev/'+location.search+location.hash);</script></body></html>
