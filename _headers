@@ -1,0 +1,12 @@
+# Security headers for the Cloudflare Pages copy (erroros.pages.dev). GitHub Pages ignores this file.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: geolocation=(self), payment=(), usb=(), serial=(), hid=()
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+
+/os/reactos/*
+  Cache-Control: public, max-age=31536000, immutable
