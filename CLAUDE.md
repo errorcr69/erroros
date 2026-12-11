@@ -37,3 +37,26 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   key and the private alert topic) lives only in Cloudflare: edit it in the dashboard, never commit it.
 - Security: yt-dlp traffic goes through a built-in egress proxy that blocks LAN/private addresses; the server only
   trusts X-ED-Client and /api/visit with the Worker's X-ED-Key.
+
+## History and current state (handoff from the first Claude session, Dec 2026)
+- Built: all 27 eras with original art, intro/opening animations, window animations, Windows-style
+  behaviour (edge resize, Alt+F4, Alt+Space system menu, Win+X, shut-down dialogs), Linux/phone eras, the
+  v86 "ErrorOS PC" page with KolibriOS, FreeDOS, Tiny Core Linux and ReactOS, the install guide and the iDroid
+  guide (iDroid is a separate open-source Android app that runs real iOS; ErrorOS only links to it).
+- Declined on purpose (legal): shipping real Windows/macOS/iOS/Android copies under other names. Offer the
+  open-source routes (ReactOS etc.) and original look-alikes instead.
+- ErrorDownloads moved from Render (suspended) to the owner's old Android phone: Termux + Termux:Boot,
+  `~/errordownloads/phone/run.sh`, settings in `~/.errordownloads.env` (GH_TOKEN = fine-grained token with
+  Contents read/write on errordownloads only; it expires, so remake it and run `bash s` on the phone).
+  Speed tuning via env in run.sh: WORK_SLOTS=3 STREAM_SLOTS=3 LONG_MINUTES=10 FRAGMENTS=8.
+- Security review done (SSRF to home LAN, Worker auth, download size/time limits, slow clients, public
+  alert topics) and fixed. Owner should keep 2FA on GitHub, Cloudflare and Google.
+- Owner's alerts: ntfy app, one private topic (not written here). Visitor pings and "server online" go there.
+
+## Open to-dos / ideas
+- Owner may isolate the server phone on a spare router (spare router WAN -> main router LAN, phone on spare Wi-Fi).
+- A stable own domain would need a paid domain + Cloudflare named tunnel (run.sh already supports
+  CF_TUNNEL_TOKEN/PUBLIC_URL; the Worker's OK regex then needs that host too).
+- Search Console / Bing: submit erroros.pages.dev when asked.
+- Talk to the owner simply, step by step, with exact commands; they use a phone a lot. Never ask them to paste
+  tokens or keys into chat.
