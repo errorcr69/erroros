@@ -18,6 +18,11 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   warp.js picker-fx.js ring.js startfx.js phonefx.js walls.js animfx.js intro.js linux.js track.js.
 - `run.html`/`run.js`: v86 emulator booting real free OSes from `os/` (catalog in `os/catalog.json`; ReactOS is
   streamed in 1 MB zstd parts from `os/reactos/`). `install.html`, `ios-on-android.html`: guides.
+- Store (`store.js`): 22 original apps/games, each lazy-loaded from `games/<id>.js` (kit API in store.js). Dec 2026
+  added hollow (first-person survival horror), turbo, starsiege, bricks, leap, bastion, sudoku, fiveletters, cueclub,
+  beatpad. Real commercial games (e.g. the owner asked for a famous horror series) are never added: original
+  games in the same genre instead. Test one with a Playwright script that calls `ErrorOSStore.install(id)` then
+  `ErrorOSStore.openApp(id)` on `index.html?era=2021` (desktop) and `?era=s2026` (phone).
 - `dl/`: redirect to ErrorDownloads (https://errordownloads.uhackederror.workers.dev/).
 - `track.js`: one visitor ping per session, sent to the front-door Worker (`/__v`), which forwards it to the
   owner's private ntfy topic. Never put ntfy topic names, tokens or keys in this public repo.
