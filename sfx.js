@@ -90,6 +90,10 @@
     lock(t) { tone(420, t, .05, { gain: .16 }); noise(t, .02, { f: 3000, gain: .08 }); tone(260, t + .06, .08, { gain: .16 }); },
     unlock(t) { tone(300, t, .05, { gain: .14 }); noise(t + .05, .02, { f: 3000, gain: .07 }); tone(540, t + .06, .1, { gain: .14, to: 620 }); },
     boot(t) { [60, 67, 72, 76].forEach((m, i) => pad(m, t + i * .04, 1.6, { gain: .05, attack: .25 })); },
+    // desktop system sounds for message boxes (all original): an information ding, an error chord, a warning call
+    ding(t) { tone(hz(83), t, .45, { gain: .13, verb: .35 }); tone(hz(79), t + .08, .6, { gain: .11, verb: .45 }); tone(hz(95), t, .12, { gain: .025 }); },
+    chord(t) { [57, 61, 64, 69].forEach((m, i) => tone(hz(m), t + i * .006, .55, { type: 'triangle', gain: .09, lp: 2200, verb: .3 })); tone(hz(45), t, .3, { gain: .1, lp: 400 }); },
+    exclaim(t) { tone(hz(76), t, .16, { type: 'triangle', gain: .13, lp: 3000 }); tone(hz(83), t + .11, .42, { type: 'triangle', gain: .13, lp: 3000, verb: .4 }); },
     // warm, slow chord with a soft swell: Db major add9, wide voicing
     'startup-mac'(t) { [37, 44, 49, 53, 56, 63].forEach((m, i) => pad(m, t + i * .012, 2.8, { type: 'sawtooth', gain: .045, attack: .04, lp: 1500, verb: .8 })); tone(hz(25), t, 2.6, { gain: .1, attack: .05, lp: 300 }); },
     // bright rising arpeggio that lands on a shimmering chord (E major 9 flavour)

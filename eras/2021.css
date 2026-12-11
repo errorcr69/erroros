@@ -953,3 +953,11 @@ html.perf-lite body.era-2021 .boot-bar::before, html.perf-lite body.era-2021 .bo
 /* ======================= realism pass 3 ======================= */
 /* desktop labels: the real desktop draws a firm dark shadow so white names read on the pale bloom */
 body.era-2021 .d-icon { text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 1px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.35); }
+
+/* Files: the floating upload/save/share/delete bar uses the era's accent and 4 px controls */
+body.era-2021 .dv-fxbar.dv-float { border-radius: 8px; padding: 4px; gap: 2px; background: #f9f9f9; color: #1b1b1b; font: 13px var(--font, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 8px 16px rgba(0,0,0,.14); }
+body.era-2021 .dv-fxbar.dv-float .btn { border-radius: 4px !important; }
+body.era-2021 .dv-fxbar.dv-float .btn:hover { background: rgba(0,0,0,.05) !important; }
+body.era-2021 .dv-fxbar.dv-float .btn.dv-up { background: #005fb8 !important; color: #fff !important; font-weight: 400; }
+body.era-2021 .dv-fxbar.dv-float .btn.dv-up:hover { background: #196ebf !important; }

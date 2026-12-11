@@ -52,5 +52,19 @@
     "license": "GPL-2.0",
     "home": "http://tinycorelinux.net/",
     "source": "http://tinycorelinux.net/15.x/x86/release/src/"
+  },
+  "reactos": {
+    "name": "ReactOS 0.4.15",
+    "desc": "Free, open-source system built to run Windows programs and drivers. Live CD: loads parts as it needs them. Takes a few minutes to reach the desktop; give it 512 MB RAM or more.",
+    "file": "reactos/live.iso.zst",
+    "chunked": true,
+    "chunk": 1048576,
+    "size": 300941312,
+    "sha256_iso": "ed048117879a9651c5a721d04a94447f37704fdb82770ce20936468c2cf9a56e",
+    "drive": "cdrom",
+    "memory": 512,
+    "license": "GPL-2.0 and others",
+    "home": "https://reactos.org/",
+    "source": "https://github.com/reactos/reactos"
   }
 }

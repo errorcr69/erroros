@@ -210,7 +210,7 @@
         ]),
         el('p', { cls: 'os-desc', text: e.desc }),
         el('div', { cls: 'chips' }, [
-          el('span', { cls: 'chip', text: fmtSize(e.size) + (e.gzip ? ' download' : '') }),
+          el('span', { cls: 'chip', text: e.chunked ? 'Streams ' + fmtSize(e.size) : fmtSize(e.size) + (e.gzip ? ' download' : '') }),
           el('span', { cls: 'chip', text: DRIVE_LABEL[e.drive] || e.drive }),
           el('span', { cls: 'chip', text: mem + ' MB RAM' }),
           el('span', { cls: 'chip', text: e.license }),
@@ -291,6 +291,10 @@
     await stopEmulator(true);
     enterMachineView(entry.name);
     loaderAction('Cancel', function () { cancelBoot(); });
+    if (entry.chunked) { // big images: v86 fetches 1 MB zstd parts on demand, no full download
+      startEmulator({ name: entry.name, drive: entry.drive, chunked: entry, memory: ramFor(entry.memory), id: id }, seq);
+      return;
+    }
     try {
       var ab = await cacheGet(id, entry);
       if (seq !== bootSeq) return;
@@ -389,7 +393,9 @@
       autostart: true,
       acpi: acpiFor(drive)
     };
-    cfg[drive] = { buffer: opts.buffer };
+    cfg[drive] = opts.chunked
+      ? { url: 'os/' + opts.chunked.file, size: opts.chunked.size, fixed_chunk_size: opts.chunked.chunk, use_parts: true, async: true }
+      : { buffer: opts.buffer };
     var mb = blankDiskMB();
     var blankDrive = null;
     if (mb) {

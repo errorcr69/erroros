@@ -1626,3 +1626,9 @@ body.no-motion.era-2027 .qs-slider input.x27-lensing::-webkit-slider-thumb, html
   body.era-2027 .x27-lens { display: none; }
 }
 @media (max-width: 760px) { body.era-2027 .x27-note { display: none; } body.era-2027 .x27-hyb-m { grid-template-columns: 1fr; } }
+
+/* Files: the floating upload/save/share/delete bar follows the era's violet accent and soft radii */
+body.era-2027 .dv-fxbar.dv-float { border-radius: 14px; padding: 4px; background: var(--x-s1, #fbfaff); color: var(--x-text, #1c1733); box-shadow: 0 0 0 1px rgba(28,22,52,.08), 0 10px 24px rgba(40,20,90,.16); }
+body.era-2027 .dv-fxbar.dv-float .btn { border-radius: 10px !important; }
+body.era-2027 .dv-fxbar.dv-float .btn.dv-up { background: #6b5cff !important; color: #fff !important; }
+body.era-2027 .dv-fxbar.dv-float .btn.dv-up:hover { background: #5a4af0 !important; }

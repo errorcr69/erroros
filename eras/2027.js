@@ -191,7 +191,7 @@
     const small = innerWidth <= 700;
     API.Menu.open([
       { label: 'Restore', disabled: !(max || snap) || small, act: () => { if (max) toggleMaxSmart(el); else API.Desk.toggleMax(w.id); } },
-      { label: 'Move', disabled: true }, { label: 'Size', disabled: true },
+      { label: 'Move', disabled: max || small || !window.ErrorOSWow, act: () => window.ErrorOSWow.kbMove(w, 'move') }, { label: 'Size', disabled: max || small || !window.ErrorOSWow, act: () => window.ErrorOSWow.kbMove(w, 'size') },
       { label: 'Minimize', act: () => API.Desk.minimize(w.id) },
       { label: 'Maximize', disabled: max || small, act: () => toggleMaxSmart(el) },
       { sep: true },

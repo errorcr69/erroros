@@ -1010,3 +1010,13 @@ body.era-2001 .task.xp-tgroup span { flex: 1; min-width: 0; overflow: hidden; te
   body.era-2001 .sm-foot-btn { height: 34px; }
 }
 html.perf-lite body.era-2001 #desktop { transition: none; }
+
+/* Files: the floating upload/save/share/delete bar looks like a small toolbar of the era, not a modern pill */
+body.era-2001 .dv-fxbar.dv-float { gap: 1px; padding: 2px; border-radius: 3px; color: #000; font: 11px Tahoma, "Noto Sans", "DejaVu Sans", sans-serif;
+  background: linear-gradient(#fbfbf8, #efede4 60%, #e3e0d2); box-shadow: 0 0 0 1px #b9b5a4, 1px 2px 3px rgba(0,0,0,.18); }
+body.era-2001 .dv-fxbar.dv-float .btn { min-height: 24px; min-width: 26px; padding: 0 6px; border: 1px solid transparent !important; border-radius: 3px !important; background: none !important; color: #000 !important; font: inherit; }
+body.era-2001 .dv-fxbar.dv-float .btn:hover { border-color: #cecec3 !important; background: linear-gradient(#fff, #f3f2ec 60%, #e5e3d8) !important; }
+body.era-2001 .dv-fxbar.dv-float .btn:active { background: #e2e0d6 !important; box-shadow: inset 1px 1px 1px rgba(0,0,0,.15) !important; }
+body.era-2001 .dv-fxbar.dv-float .btn.dv-up { font-weight: 400; }
+body.era-2001 .dv-fxbar.dv-float .btn.dv-up span { font-size: 11px; }
+body.era-2001 .dv-fxbar.dv-float svg.ln { width: 15px; height: 15px; color: #2f5fb4; }

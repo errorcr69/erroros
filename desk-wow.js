@@ -21,6 +21,8 @@
     quarters: ['2015', '2021', '2027'], altTab: WIN, taskView: ['2015', '2021', '2027'], desks: ['2015', '2021', '2027'], flip3d: ['2007'],
     winKeys: WIN, taskThumbs: ['2015', '2021', '2027'], lock: ['2015', '2021'], signinUnder: ['2027'], balloons: ['2001', '2007'],
     deskIcons: WIN, shake: ['2007', '2015'],
+    // title-bar system menu drawn here (1995, 2001 and 2027 draw their own); Alt+F4 / Alt+Space; edge resize; Win+X; Shut Down dialog
+    sysMenu: ['2007', '2015', '2021'], altKeys: WIN, edgeResize: WIN, winX: ['2015', '2021', '2027'], sdDialog: ['2007', '2015', '2021', '2027'],
   };
   /* Linux-style eras (linux.js draws their shells; they share these window-manager features) */
   const LX = ['l2008', 'l2026g', 'l2026k'];
@@ -630,6 +632,7 @@
     else if (lk === 'n' && $('#clock')) { D().toggleFly('#cal-panel', $('#clock')); }
     else if (lk === 'Tab') { if (has('flip3d')) { if (!flip) flipOpen(false); } else if (has('taskView')) $('#tb-taskview').click(); else done = false; }
     else if (/^Arrow/.test(lk) && has('winArrows') && !typing(e.target)) { arrowSnap(lk); }
+    else if (lk === 'x' && has('winX')) { winX(); }
     else if (/^[1-9]$/.test(lk)) { const p = $$('#dock-pins .pin')[+lk - 1]; if (p) p.click(); }
     else done = false;
     if (done) { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -650,6 +653,263 @@
     if (document.fullscreenElement && eraId() && FEAT.winKeys.includes(eraId())) kb.lock(['MetaLeft', 'MetaRight', 'Tab', 'KeyD', 'KeyE', 'KeyL', 'KeyM', 'KeyI', 'KeyA', 'KeyN', 'KeyS', 'KeyR', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backquote', 'F4']).catch(() => {});
     else if (kb.unlock) kb.unlock();
   });
+  /* ---------------------------------------------------------------- window manager details
+     Resize from every edge and corner; the title-bar system menu (right-click the caption or click its icon, Alt+Space)
+     with keyboard Move and Size; Alt+F4 closes the active window, or offers to shut down when the desktop has the focus;
+     Win+X (and right-click on Start) opens the quick-link menu in 2015, 2021 and 2027. */
+  const locked = () => !!$('.wow-lock, .wow-signin, #x27-lock');
+  const zOf = w => parseInt(w.el.style.zIndex, 10) || 0;
+  const liveWins = () => winsHere().filter(w => !w.min && !w.el.hidden && w.el.isConnected).sort((a, b) => zOf(b) - zOf(a));
+  const activeWin = () => liveWins().find(w => w.el.classList.contains('active')) || null;
+  const closeBtn = w => $('.titlebar .wbtn.close', w.el) || $('.wbtn.close', w.el);
+
+  // edge resize: [band inside the frame, band outside it] in px, as each era's frame had it
+  const RZ = { 1995: [4, 0], 2001: [4, 1], 2007: [6, 2], 2015: [3, 7], 2021: [3, 7], 2027: [3, 7] };
+  const RZ_CUR = { n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', ne: 'nesw-resize', sw: 'nesw-resize', nw: 'nwse-resize', se: 'nwse-resize' };
+  const NOT_DESK = '#taskbar, .start-menu, .flyout, .menubar, .menu-list, #snap-flyout, .wow-assist, .wow-switch, .wow-sd, .xp-dlg, .w95-dlg, .xp-off-layer, .toast';
+  function edgeAt(x, y, target) {
+    const id = eraId(); if (!id || !FEAT.edgeResize.includes(id) || innerWidth <= 700) return null;
+    const [inn, out] = RZ[id] || [3, 6], C = 14;
+    for (const w of liveWins()) {
+      if (w.el.classList.contains('maximized')) { const r = w.el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return null; continue; }
+      const r = w.el.getBoundingClientRect();
+      if (x < r.left - out || x > r.right + out || y < r.top - out || y > r.bottom + out) continue;
+      if (x > r.left + inn && x < r.right - inn && y > r.top + inn && y < r.bottom - inn) return null; // inside: the window owns the point
+      const inWin = target && target.closest && target.closest('.window');
+      if (inWin ? inWin !== w.el : target && target.closest && target.closest(NOT_DESK)) return null;
+      let v = y <= r.top + inn ? 'n' : y >= r.bottom - inn ? 's' : '', hz = x <= r.left + inn ? 'w' : x >= r.right - inn ? 'e' : '';
+      if (!v && (y < r.top + C)) v = hz ? 'n' : ''; else if (!v && y > r.bottom - C) v = hz ? 's' : '';
+      if (!hz && x < r.left + C) hz = v ? 'w' : ''; else if (!hz && x > r.right - C) hz = v ? 'e' : '';
+      const dir = v + hz; return dir ? { w, dir } : null;
+    }
+    return null;
+  }
+  let rzCur = '', rzRaf = 0, rzEv = null;
+  const setRzCursor = c => { if (c === rzCur) return; rzCur = c; document.body.classList.toggle('wow-rz', !!c); if (c) document.body.style.setProperty('--wow-rz', c); else document.body.style.removeProperty('--wow-rz'); };
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || e.buttons) { if (rzCur && !e.buttons) setRzCursor(''); return; }
+    rzEv = e; if (rzRaf) return;
+    rzRaf = requestAnimationFrame(() => { rzRaf = 0; const ev = rzEv; const hit = ev && edgeAt(ev.clientX, ev.clientY, ev.target); setRzCursor(hit ? RZ_CUR[hit.dir] : ''); });
+  }, { passive: true });
+  addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.pointerType === 'touch') return;
+    const hit = edgeAt(e.clientX, e.clientY, e.target); if (!hit) return;
+    e.preventDefault(); e.stopPropagation();
+    const { w, dir } = hit, el = w.el, L = layer();
+    A.Menu.closeAll(); D().closeFlyouts(); D().focus(w.id);
+    const st = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+    const minW = 240, minH = 160, LW = L.clientWidth, LH = L.clientHeight;
+    if (el.classList.contains('snapped')) { el.classList.remove('snapped'); w.prev = null; delete el.dataset.wowSnap; }
+    el.classList.add('wow-resizing'); setRzCursor(RZ_CUR[dir]);
+    const tgt = e.target; try { tgt.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ }
+    let pend = null, raf = 0;
+    const apply = () => {
+      raf = 0; const ev = pend; if (!ev) return;
+      const dx = ev.clientX - st.x, dy = ev.clientY - st.y; let { l, t, w: ww, h: hh } = st;
+      if (dir.includes('e')) ww = Math.max(minW, Math.min(LW - l, st.w + dx));
+      if (dir.includes('s')) hh = Math.max(minH, Math.min(LH - t, st.h + dy));
+      if (dir.includes('w')) { ww = Math.max(minW, st.w - dx); l = st.l + st.w - ww; }
+      if (dir.includes('n')) { const nt = Math.max(0, Math.min(st.t + st.h - minH, st.t + dy)); hh = st.h + st.t - nt; t = nt; }
+      Object.assign(el.style, { left: l + 'px', top: t + 'px', width: ww + 'px', height: hh + 'px' });
+    };
+    const move = ev => { pend = ev; if (!raf) raf = requestAnimationFrame(apply); };
+    const up = () => {
+      if (raf) { cancelAnimationFrame(raf); apply(); }
+      tgt.removeEventListener('pointermove', move); tgt.removeEventListener('pointerup', up); tgt.removeEventListener('pointercancel', up);
+      el.classList.remove('wow-resizing'); setRzCursor('');
+    };
+    tgt.addEventListener('pointermove', move); tgt.addEventListener('pointerup', up); tgt.addEventListener('pointercancel', up);
+  }, true);
+
+  // keyboard Move / Size from the system menu: arrows move or size, Enter keeps it, Esc puts it back
+  let kbm = null;
+  function kbMove(w, mode) {
+    const el = w.el; if (kbm) kbm.end(true);
+    const was = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height };
+    setRzCursor(mode === 'move' ? 'move' : 'nwse-resize');
+    const key = e => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const s = e.ctrlKey ? 1 : 10, dx = e.key === 'ArrowLeft' ? -s : e.key === 'ArrowRight' ? s : 0, dy = e.key === 'ArrowUp' ? -s : e.key === 'ArrowDown' ? s : 0;
+      if (e.key === 'Enter') return end(true);
+      if (e.key === 'Escape') return end(false);
+      if (!dx && !dy) return;
+      if (mode === 'move') { el.style.left = (el.offsetLeft + dx) + 'px'; el.style.top = Math.max(0, el.offsetTop + dy) + 'px'; }
+      else { el.style.width = Math.max(240, el.offsetWidth + dx) + 'px'; el.style.height = Math.max(160, el.offsetHeight + dy) + 'px'; }
+    };
+    const click = () => end(true);
+    function end(keep) {
+      removeEventListener('keydown', key, true); removeEventListener('pointerdown', click, true);
+      if (!keep) Object.assign(el.style, was);
+      setRzCursor(''); kbm = null;
+    }
+    addEventListener('keydown', key, true); setTimeout(() => addEventListener('pointerdown', click, true), 0);
+    kbm = { end };
+  }
+
+  // the system menu (2007, 2015, 2021): Restore, Move, Size, Minimize, Maximize, Close
+  const SG = {
+    restore: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5h5v5h-5zM3.5 3.5v-2h5v5h-2" fill="none" stroke="currentColor"/></svg>',
+    min: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 7.5h7" stroke="currentColor"/></svg>',
+    max: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5h7v7h-7z" fill="none" stroke="currentColor"/></svg>',
+    close: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor"/></svg>',
+  };
+  function sysMenu(w, x, y, kb) {
+    const el = w.el, max = el.classList.contains('maximized'), snap = el.classList.contains('snapped'), small = innerWidth <= 700;
+    D().focus(w.id);
+    const m = A.Menu.open([
+      { label: 'Restore', icon: SG.restore, disabled: !(max || snap) || small, act: () => D().toggleMax(w.id) },
+      { label: 'Move', icon: ' ', disabled: max || small, act: () => kbMove(w, 'move') },
+      { label: 'Size', icon: ' ', disabled: max || small, act: () => kbMove(w, 'size') },
+      { label: 'Minimize', icon: SG.min, act: () => D().minimize(w.id) },
+      { label: 'Maximize', icon: SG.max, disabled: max || small, act: () => { if (snap) D().toggleMax(w.id); D().toggleMax(w.id); } },
+      { sep: true },
+      { label: 'Close', icon: SG.close, key: 'Alt+F4', act: () => { const c = closeBtn(w); if (c) c.click(); } },
+    ], x, y, { cls: 'ctx wow-sys' });
+    if (kb) { const first = $('.menu-item:not(:disabled)', m); if (first) first.focus({ preventScroll: true }); }
+    return m;
+  }
+  const winFor = el => [...D().wins.values()].find(w => w.el === el);
+  addEventListener('contextmenu', e => {
+    if (!has('sysMenu') || !e.target.closest) return;
+    const bar = e.target.closest('#windows .window > .titlebar');
+    if (!bar || e.target.closest('button, input, a, [role="tab"], .wbtns')) return;
+    const w = winFor(bar.parentElement); if (!w) return;
+    e.preventDefault(); e.stopImmediatePropagation(); D().closeFlyouts();
+    sysMenu(w, e.clientX, e.clientY);
+  }, true);
+  // a click on the caption icon opens the same menu under it; a double-click closes the window
+  addEventListener('click', e => {
+    if (!has('sysMenu') || !e.target.closest) return;
+    const ic = e.target.closest('#windows .window > .titlebar > svg'); if (!ic) return;
+    const w = winFor(ic.closest('.window')); if (!w) return;
+    e.stopImmediatePropagation();
+    const r = $('.titlebar', w.el).getBoundingClientRect(), ir = ic.getBoundingClientRect();
+    sysMenu(w, ir.left, r.bottom);
+  }, true);
+  addEventListener('dblclick', e => {
+    if (!has('sysMenu') || !e.target.closest) return;
+    const ic = e.target.closest('#windows .window > .titlebar > svg'); if (!ic) return;
+    const w = winFor(ic.closest('.window')); if (!w) return;
+    e.preventDefault(); e.stopImmediatePropagation(); A.Menu.closeAll();
+    const c = closeBtn(w); if (c) c.click();
+  }, true);
+
+  // Shut Down dialog (Alt+F4 on the desktop) for 2007 to 2027; 1995 and 2001 open their own
+  const SD_OPTS = {
+    2007: [['switch', 'Switch user', 'Leaves your programs running and lets another person sign in.'], ['logoff', 'Log off', 'Closes your programs and logs you off.'],
+      ['lock', 'Lock', 'Locks the computer while you are away.'], ['restart', 'Restart', 'Closes all apps, turns off the computer, and then turns it on again.'],
+      ['sleep', 'Sleep', 'The computer stays on but uses low power. Apps stay open so when the computer wakes up, you are instantly back where you left off.'],
+      ['shut', 'Shut down', 'Closes all apps and turns off the computer.'], ['era', 'Change era', 'Restarts in another era of ErrorOS.']],
+    def: [['switch', 'Switch user', 'Leaves your apps running and lets another person sign in.'], ['logoff', 'Sign out', 'Closes all apps and signs you out.'],
+      ['sleep', 'Sleep', 'The PC stays on but uses low power. Apps stay open so when the PC wakes up, you are instantly back to where you left off.'],
+      ['shut', 'Shut down', 'Closes all apps and turns off the PC.'], ['restart', 'Restart', 'Closes all apps, turns off the PC, and then turns it on again.'],
+      ['era', 'Change era', 'Restarts in another era of ErrorOS.']],
+  };
+  const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="14" r="3.4" fill="currentColor"/><path d="M11 28h10M16 23v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const SD_IC = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2a6fd6"/><circle cx="16" cy="16" r="14" fill="url(#wowSdG)"/><defs><linearGradient id="wowSdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M11.2 10.6a7.6 7.6 0 1 0 9.6 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M16 7.5v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  function shutDownDialog() {
+    const id = eraId(); if (!id) return;
+    if (id === '1995') { const b = $('#sm-places .sm-place[data-place="shutdown"]'); if (b) b.click(); return; }
+    if (id === '2001') { const b = $('#start-menu .sm-foot [data-act="shutdown"]'); if (b) b.click(); return; }
+    const old = $('.wow-sd'); if (old) { $('select', old).focus(); return; }
+    A.Menu.closeAll(); D().menu(false); D().closeFlyouts();
+    const opts = SD_OPTS[id] || SD_OPTS.def;
+    const d = mk('div', 'wow-sd'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Shut Down ErrorOS');
+    d.innerHTML = `<header class="wow-sd-tb"><span class="wow-sd-t">Shut Down ErrorOS</span><button type="button" class="wow-sd-x" aria-label="Close">${X}</button></header>
+      <div class="wow-sd-band"><span class="wow-sd-mark">${MARK}</span><b>ErrorOS</b></div>
+      <div class="wow-sd-body"><span class="wow-sd-ic">${SD_IC}</span><div class="wow-sd-main"><label for="wow-sd-sel">What do you want the computer to do?</label>
+      <select id="wow-sd-sel">${opts.map(([v, l]) => `<option value="${v}"${v === 'shut' ? ' selected' : ''}>${l}</option>`).join('')}</select><p class="wow-sd-desc"></p></div></div>
+      <footer class="wow-sd-foot"><button type="button" class="wow-sd-ok">OK</button><button type="button" class="wow-sd-no">Cancel</button><button type="button" class="wow-sd-help">Help</button></footer>`;
+    const sel = $('select', d), desc = $('.wow-sd-desc', d);
+    const sync = () => { const o = opts.find(x => x[0] === sel.value); desc.textContent = o ? o[2] : ''; };
+    sel.addEventListener('change', sync); sync();
+    const close = () => { d.remove(); };
+    const go = () => {
+      const v = sel.value; close();
+      if (v === 'shut') D().powerOff();
+      else if (v === 'restart') A.start(id);
+      else if (v === 'sleep') D().sleep();
+      else if (v === 'era') A.showPicker();
+      else lockAny();
+    };
+    $('.wow-sd-ok', d).onclick = go; $('.wow-sd-no', d).onclick = close; $('.wow-sd-x', d).onclick = close;
+    $('.wow-sd-help', d).onclick = () => { close(); D().open('about'); };
+    d.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Enter' && !e.target.closest('.wow-sd-no, .wow-sd-help, .wow-sd-x')) { e.preventDefault(); e.stopPropagation(); go(); }
+    });
+    // move it by its caption
+    $('.wow-sd-tb', d).addEventListener('pointerdown', e => {
+      if (e.button || e.target.closest('button')) return;
+      const r = d.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+      const mv = ev => { d.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - sx)) + 'px'; d.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - sy)) + 'px'; };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    });
+    document.body.append(d);
+    const r = d.getBoundingClientRect();
+    d.style.left = Math.round((innerWidth - r.width) / 2) + 'px'; d.style.top = Math.round((innerHeight - r.height) / 2 - 40) + 'px';
+    setTimeout(() => sel.focus(), 20);
+  }
+
+  // Win+X / right-click on Start: the quick-link menu
+  function winX() {
+    const id = eraId(), sb = $('#start-btn'); if (!id || !sb) return;
+    D().menu(false); D().closeFlyouts(); A.Menu.closeAll();
+    const o = a => () => D().open(A.APPS[a] ? a : 'settings');
+    const items = [
+      { label: id === '2015' ? 'Apps and Features' : 'Installed apps', act: o('settings') },
+      ...(id === '2015' ? [{ label: 'Mobility Center', act: o('settings') }] : []),
+      { label: 'Power Options', act: o('settings') }, { label: 'Event Viewer', act: o('terminal') }, { label: 'System', act: o('about') },
+      { label: 'Device Manager', act: o('computer') }, { label: 'Network Connections', act: o('settings') }, { label: 'Disk Management', act: o('computer') },
+      { label: 'Computer Management', act: o('computer') },
+      { label: id === '2015' ? 'Command Prompt' : 'Terminal', act: o('terminal') }, { label: id === '2015' ? 'Command Prompt (Admin)' : 'Terminal (Admin)', act: o('terminal') },
+      { sep: true },
+      { label: 'Task Manager', act: o('terminal') }, { label: 'Settings', act: o('settings') }, { label: 'File Explorer', act: o('files') },
+      { label: 'Search', act: () => { D().menu(true); setTimeout(() => { const s = $('#sm-search'); if (s) s.focus(); }, 30); } },
+      { label: 'Run', act: o('terminal') },
+      { sep: true },
+      { label: 'Shut down or sign out', sub: [{ label: 'Sign out', act: lockAny }, { label: 'Sleep', act: () => D().sleep() }, { label: 'Shut down', act: () => D().powerOff() }, { label: 'Restart', act: () => A.start(id) }] },
+      { label: 'Desktop', act: () => D().showDesktop() },
+    ];
+    const m = A.Menu.open(items, 0, 0, { cls: 'ctx wow-winx', from: sb });
+    const br = sb.getBoundingClientRect(), mr = m.getBoundingClientRect();
+    const tb = $('#taskbar'), top = (tb ? tb.getBoundingClientRect().top : br.top) - mr.height - (id === '2015' ? 0 : 8);
+    m.style.left = Math.max(id === '2015' ? 0 : 4, Math.min(innerWidth - mr.width - 4, id === '2015' ? 0 : br.left)) + 'px';
+    m.style.top = Math.max(4, top) + 'px';
+    sfx('tap');
+  }
+  addEventListener('contextmenu', e => {
+    if (!has('winX') || !e.target.closest || !e.target.closest('#start-btn')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); winX();
+  }, true);
+
+  // Alt+F4 and Alt+Space in every Windows-style era
+  addEventListener('keydown', e => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || !has('altKeys') || locked()) return;
+    const k = e.key;
+    if (k === 'F4') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (kbm) kbm.end(false);
+      const sd = $('.wow-sd'); if (sd) { sd.remove(); return; }
+      if ($('.w95-dlg, .xp-dlg:not(.off), .xp-off-layer')) return; // the era's own dialogs keep their own keys
+      if (A.Menu.isOpen) { A.Menu.closeAll(); return; }
+      const sm = $('#start-menu'); if (sm && !sm.hidden) { D().menu(false); return; }
+      const w = activeWin();
+      if (w) { const c = closeBtn(w); if (c) c.click(); return; }
+      shutDownDialog();
+      return;
+    }
+    if (k === ' ' || e.code === 'Space') {
+      const w = activeWin(); if (!w) return;
+      e.preventDefault(); // not stopped: classic eras track a lone Alt press and must see this key
+      const bar = $('.titlebar', w.el); if (!bar) return;
+      const r = bar.getBoundingClientRect(), ic = $(':scope > svg', bar), x = ic ? ic.getBoundingClientRect().left : r.left + 4;
+      if (has('sysMenu')) sysMenu(w, x, r.bottom, true);
+      else bar.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: r.bottom, button: 2 }));
+    }
+  }, true);
+
   // public bits for era files and tests
-  window.ErrorOSWow = { lock: lockAny, switcher: () => { if (swOpen(false)) { clearTimeout(swT); swRender(); } }, flip: () => flipOpen(true), desks: VD, switchDesk, addDesk, arrowSnap, FEAT };
+  window.ErrorOSWow = { kbMove, sysMenu, shutDownDialog, winX, lock: lockAny, switcher: () => { if (swOpen(false)) { clearTimeout(swT); swRender(); } }, flip: () => flipOpen(true), desks: VD, switchDesk, addDesk, arrowSnap, FEAT };
 })();

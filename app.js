@@ -1310,7 +1310,7 @@ const Desk = (() => {
     if (an) { const s = d.getSeconds(), m = d.getMinutes() + s / 60, hh = d.getHours() % 12 + m / 60; $('.hh', an).setAttribute('transform', `rotate(${hh * 30} 50 50)`); $('.mh', an).setAttribute('transform', `rotate(${m * 6} 50 50)`); $('.sh', an).setAttribute('transform', `rotate(${s * 6} 50 50)`); }
   }
   setInterval(tickClock, 1000);
-  return { open, closeAll, build, menu, focus, minimize, restore, toggleMax, setRect, wins, closeFlyouts, toggleFly, Menu, showDesktop, get cfg() { return cfg; } };
+  return { open, closeAll, build, menu, focus, minimize, restore, toggleMax, setRect, wins, closeFlyouts, toggleFly, Menu, showDesktop, powerOff, sleep, get cfg() { return cfg; } };
 })();
 
 /* =====================================================================

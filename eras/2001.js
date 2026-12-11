@@ -195,6 +195,7 @@
     return { dlg, close };
   }
   function msgBox(title, text, kind = 'info') {
+    try { window.ErrorOSSfx && window.ErrorOSSfx.play(kind === 'err' ? 'chord' : 'ding'); } catch { /* sound is optional */ }
     const box = makeDlg('xp-msgbox', ic('about'), title, close => {
       const ok = xpBtn('OK', close, true);
       setTimeout(() => ok.focus(), 30);
@@ -376,7 +377,7 @@
     const max = w.el.classList.contains('maximized');
     openMenu([
       { label: 'Restore', icon: I.sysRes, disabled: !max && !w.min, act: () => (w.min ? Desk().restore(wid) : Desk().toggleMax(wid)) },
-      { label: 'Move', disabled: true }, { label: 'Size', disabled: true },
+      { label: 'Move', disabled: max || w.min || !window.ErrorOSWow, act: () => window.ErrorOSWow.kbMove(w, 'move') }, { label: 'Size', disabled: max || w.min || !window.ErrorOSWow, act: () => window.ErrorOSWow.kbMove(w, 'size') },
       { label: 'Minimize', icon: I.sysMin, disabled: w.min, act: () => Desk().minimize(wid) },
       { label: 'Maximize', icon: I.sysMax, disabled: max && !w.min, act: () => { if (w.min) Desk().restore(wid); if (!w.el.classList.contains('maximized')) Desk().toggleMax(wid); } },
       { sep: true },

@@ -896,3 +896,12 @@ body.era-2007 .start-menu[data-view="search"] .sm-all-sec { flex-direction: colu
 @media (max-height: 640px) {
   body.era-2007 .sm-freq-sec, body.era-2007 .start-menu[data-view] .sm-all-sec { min-height: 0; }
 }
+
+/* Files: the floating upload/save/share/delete bar takes the look of the era's pale-blue command bar */
+body.era-2007 .dv-fxbar.dv-float { gap: 2px; padding: 3px; border-radius: 3px; color: #1e395b; font: 12px var(--font);
+  background: linear-gradient(#fafcfe, #eaf1fa 50%, #dde8f6 50%, #e7eff9); box-shadow: 0 0 0 1px #a9bdd6, 0 2px 6px rgba(0,0,0,.14); }
+body.era-2007 .dv-fxbar.dv-float .btn { min-height: 24px; min-width: 26px; padding: 0 7px; border: 1px solid transparent !important; border-radius: 3px !important; background: none !important; color: #1e395b !important; font: inherit; }
+body.era-2007 .dv-fxbar.dv-float .btn:hover { border-color: #a8c8ea !important; background: linear-gradient(#fbfdff, #ecf5fd 50%, #dcecfb 50%, #e4f1fd) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7) !important; }
+body.era-2007 .dv-fxbar.dv-float .btn:active { background: linear-gradient(#d7e8f9, #c4dcf6) !important; }
+body.era-2007 .dv-fxbar.dv-float .btn.dv-up { font-weight: 400; }
+body.era-2007 .dv-fxbar.dv-float .btn.dv-up span { font-size: 12px; }

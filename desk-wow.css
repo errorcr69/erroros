@@ -284,3 +284,88 @@ body.era-2015 .toast::before { content: "ErrorOS"; position: absolute; left: 16p
 @keyframes wowToast10 { from { transform: translateX(110%); } }
 body.no-motion.era-2015 .toast { animation: none; }
 @media (prefers-reduced-motion: reduce) { body.era-2015 .toast { animation: none; } }
+
+/* ---------- edge and corner resizing, keyboard Move / Size ---------- */
+body.wow-rz, body.wow-rz * { cursor: var(--wow-rz, default) !important; }
+#windows .window.wow-resizing { transition: none !important; }
+#windows .window.wow-resizing iframe { pointer-events: none; }
+
+/* ---------- title-bar system menu and the Win+X quick-link menu ---------- */
+.menu-list.wow-sys .menu-item:last-of-type .mi-label { font-weight: 700; }
+.menu-list.wow-sys .mi-ic svg { width: 10px; height: 10px; fill: none; stroke-width: 1; }
+.menu-list.wow-sys .menu-item:disabled .mi-ic svg { opacity: .45; }
+.menu-list.wow-winx { min-width: 232px; }
+body.era-2015 .menu-list.wow-winx { min-width: 250px; padding: 4px 0; }
+body.era-2015 .menu-list.wow-winx .mi-ic { width: 12px; }
+
+/* ---------- Shut Down dialog (Alt+F4 on the desktop) ---------- */
+.wow-sd { position: fixed; z-index: 4500; width: 410px; max-width: calc(100vw - 16px); box-sizing: border-box; color: #000; background: #f0f0f0; font: 12px/1.4 var(--font, system-ui, sans-serif);
+  user-select: none; box-shadow: 0 10px 34px rgba(0,0,0,.36); animation: wowSdIn .16s ease-out; }
+@keyframes wowSdIn { from { opacity: 0; transform: scale(.97); } }
+.wow-sd-tb { display: flex; align-items: center; height: 30px; padding-left: 10px; cursor: default; }
+.wow-sd-t { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wow-sd-x { display: grid; place-items: center; align-self: stretch; width: 46px; padding: 0; border: 0; background: transparent; color: inherit; }
+.wow-sd-x svg { width: 10px; height: 10px; }
+.wow-sd-x:hover { background: #e81123; color: #fff; }
+.wow-sd-band { display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; color: #fff; font: 300 26px/1 var(--font, system-ui, sans-serif); letter-spacing: .3px;
+  background: linear-gradient(100deg, #0b3a7e, #1f6fd1 60%, #2f8be6); }
+.wow-sd-band b { font-weight: 300; }
+.wow-sd-mark svg { display: block; width: 34px; height: 34px; }
+.wow-sd-body { display: flex; gap: 14px; padding: 18px 22px 6px; }
+.wow-sd-ic svg { display: block; width: 32px; height: 32px; }
+.wow-sd-main { display: grid; flex: 1; gap: 7px; align-content: start; }
+.wow-sd-main label { font: inherit; }
+.wow-sd select { width: 100%; height: 24px; box-sizing: border-box; font: inherit; color: #000; background: #fff; border: 1px solid #7a7a7a; border-radius: 0; }
+.wow-sd-desc { min-height: 50px; margin: 4px 0 0; color: #333; }
+.wow-sd-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 12px 12px; }
+.wow-sd-foot button { min-width: 75px; height: 23px; padding: 0 10px; font: inherit; color: #000; border: 1px solid #adadad; background: #e1e1e1; }
+.wow-sd-foot button:hover { border-color: #0078d7; background: #e5f1fb; }
+.wow-sd-foot .wow-sd-ok { border-color: #0078d7; box-shadow: inset 0 0 0 1px #0078d7; }
+
+/* 2007: glass frame, glossy buttons */
+body.era-2007 .wow-sd { padding: 0 7px 7px; border: 1px solid rgba(20,40,70,.6); border-radius: 7px 7px 4px 4px; background: linear-gradient(180deg, rgba(185,209,234,.97), rgba(160,190,225,.97));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 26px rgba(0,0,0,.45); }
+body.era-2007 .wow-sd-tb { height: 28px; padding-left: 2px; color: #000; text-shadow: 0 0 8px rgba(255,255,255,.9); }
+body.era-2007 .wow-sd-x { width: 43px; height: 18px; align-self: flex-start; border: 1px solid rgba(60,20,20,.6); border-top: 0; border-radius: 0 0 4px 4px; color: #fff;
+  background: linear-gradient(180deg, #e9a99c, #d1705e 45%, #c4462a 50%, #d66b4a); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+body.era-2007 .wow-sd-x:hover { background: linear-gradient(180deg, #f5b9a8, #e8826b 45%, #e0482a 50%, #f08359); }
+body.era-2007 .wow-sd-band, body.era-2007 .wow-sd-body, body.era-2007 .wow-sd-foot { border-left: 1px solid rgba(40,70,110,.55); border-right: 1px solid rgba(40,70,110,.55); }
+body.era-2007 .wow-sd-band { border-top: 1px solid rgba(40,70,110,.55); background: radial-gradient(120% 140% at 50% 120%, #2a8be2, #0f4ea6 55%, #062d6b); font-size: 24px; }
+body.era-2007 .wow-sd-body { background: #fff; }
+body.era-2007 .wow-sd-foot { border-bottom: 1px solid rgba(40,70,110,.55); background: #f0f0f0; border-top: 1px solid #dfdfdf; }
+body.era-2007 .wow-sd-foot button { border: 1px solid #707070; border-radius: 3px; background: linear-gradient(#f2f2f2, #ebebeb 50%, #dddddd 50%, #cfcfcf); }
+body.era-2007 .wow-sd-foot button:hover { border-color: #3c7fb1; background: linear-gradient(#eaf6fd, #d9f0fc 50%, #bee6fd 50%, #a7d9f5); }
+body.era-2007 .wow-sd-foot .wow-sd-ok { border-color: #3c7fb1; box-shadow: inset 0 0 0 1px #48d0f9; }
+
+/* 2015: flat white caption, a one-pixel accent frame */
+body.era-2015 .wow-sd { border: 1px solid #1883d7; box-shadow: 0 0 0 0 transparent, 0 7px 24px rgba(0,0,0,.35); }
+body.era-2015 .wow-sd-tb { height: 31px; background: #fff; }
+body.era-2015 .wow-sd-band { background: linear-gradient(90deg, #0063b1, #0078d7); }
+
+/* 2021: rounded, light material, accent button */
+body.era-2021 .wow-sd { border-radius: 8px; overflow: hidden; background: #f3f3f3; border: 1px solid rgba(0,0,0,.12); box-shadow: 0 32px 64px rgba(0,0,0,.28), 0 2px 21px rgba(0,0,0,.22); font-size: 13px; }
+body.era-2021 .wow-sd-tb { height: 32px; padding-left: 14px; background: #f3f3f3; }
+body.era-2021 .wow-sd-x:hover { background: #c42b1c; }
+body.era-2021 .wow-sd-band { height: 64px; background: linear-gradient(115deg, #0b4fa8, #2a7de1 55%, #8fc1f5); }
+body.era-2021 .wow-sd-body { background: #fff; padding: 20px 22px 8px; }
+body.era-2021 .wow-sd select { height: 32px; padding: 0 8px; border: 1px solid #e5e5e5; border-bottom-color: #8a8a8a; border-radius: 4px; }
+body.era-2021 .wow-sd-foot { gap: 8px; padding: 18px 22px; background: #f3f3f3; border-top: 1px solid #e5e5e5; }
+body.era-2021 .wow-sd-foot button { min-width: 96px; height: 32px; border: 1px solid #e5e5e5; border-bottom-color: #ccc; border-radius: 4px; background: #fbfbfb; }
+body.era-2021 .wow-sd-foot button:hover { background: #f6f6f6; border-color: #e5e5e5; }
+body.era-2021 .wow-sd-foot .wow-sd-ok { color: #fff; border-color: #0067c0; background: #005fb8; box-shadow: none; }
+body.era-2021 .wow-sd-foot .wow-sd-ok:hover { background: #196ebf; }
+
+/* 2027: soft card, violet accent */
+body.era-2027 .wow-sd { border-radius: 16px; overflow: hidden; color: var(--x-text, #1c1733); background: var(--x-s1, #fbfaff); border: 1px solid rgba(28,22,52,.1); box-shadow: 0 30px 70px rgba(40,20,90,.28); font-size: 13px; }
+body.era-2027 .wow-sd-tb { height: 36px; padding-left: 16px; }
+body.era-2027 .wow-sd-x { width: 40px; margin: 4px; border-radius: 10px; }
+body.era-2027 .wow-sd-band { height: 64px; margin: 0 12px; border-radius: 12px; background: linear-gradient(120deg, #4b2bd6, #7b5cff 55%, #c7a6ff); }
+body.era-2027 .wow-sd select { height: 34px; padding: 0 10px; border: 1px solid rgba(28,22,52,.16); border-radius: 10px; background: #fff; }
+body.era-2027 .wow-sd-foot { padding: 16px; }
+body.era-2027 .wow-sd-foot button { min-width: 92px; height: 34px; border: 1px solid rgba(28,22,52,.14); border-radius: 10px; background: #fff; color: inherit; }
+body.era-2027 .wow-sd-foot .wow-sd-ok { color: #fff; border-color: #6b5cff; background: #6b5cff; box-shadow: none; }
+body.era-2027.x27-dark .wow-sd { background: #1e1c30; color: #f2f0ff; }
+body.era-2027.x27-dark .wow-sd :is(select, .wow-sd-foot button:not(.wow-sd-ok)) { background: #2a2840; color: #f2f0ff; border-color: rgba(255,255,255,.14); }
+body.era-2027.x27-dark .wow-sd-desc { color: #c9c6dc; }
+@media (prefers-reduced-motion: reduce) { .wow-sd { animation: none; } }
+body.no-motion .wow-sd, html.perf-lite .wow-sd { animation: none; }

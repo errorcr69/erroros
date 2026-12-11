@@ -18,3 +18,10 @@ The two big images are split into 3 MB parts (`.000`, `.001`, ...). The page dow
 - From http://tinycorelinux.net/15.x/x86/release/TinyCore-current.iso
 - License: GPL v2 (kernel, BusyBox and others)
 - Source: http://tinycorelinux.net/15.x/x86/release/src/
+
+## ReactOS 0.4.15 Live CD (`reactos/`, 300 MB CD in 287 parts)
+- From the official ReactOS-0.4.15-release-1-gdbb43bbaeb2-x86-live.zip: https://sourceforge.net/projects/reactos/files/ReactOS/0.4.15/
+- Split into 1 MB parts (last one zero-padded), each compressed with zstd, named `live-<start>-<end>.iso.zst` so the v86 emulator fetches only the parts it reads.
+- SHA-256 of the original ISO: ed048117879a9651c5a721d04a94447f37704fdb82770ce20936468c2cf9a56e
+- License: GPL v2 and others
+- Source: https://github.com/reactos/reactos

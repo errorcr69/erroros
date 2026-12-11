@@ -407,6 +407,7 @@ function dialog(title, content, buttons, opts = {}) {
   return { el: d, close };
 }
 function msgbox(title, text, icon = 'info', buttons = [{ label: 'OK', def: true }], cls = '') {
+  try { window.ErrorOSSfx && window.ErrorOSSfx.play(icon === 'error' ? 'chord' : icon === 'question' || icon === 'warn' ? 'exclaim' : 'ding'); } catch { /* sound is optional */ }
   return dialog(title, h('div', { class: 'w95-msg' }, h('span', { class: 'w95-bigic', html: XTRA[icon] || '' }), h('p', {}, text)), buttons, { cls: 'w95-msgbox ' + cls });
 }
 
@@ -637,7 +638,7 @@ const helpItems = name => [{ label: '&Help Topics', act: () => A.Desk.open('abou
 function sysItems(el) {
   const w = winOf(el); const max = el.classList.contains('maximized');
   return [{ label: '&Restore', disabled: !max && !(w && w.min), act: () => (w && w.min ? A.Desk.restore(w.id) : A.Desk.toggleMax(w.id)) },
-    { label: '&Move', disabled: true }, { label: '&Size', disabled: true }, { label: 'Mi&nimize', disabled: !!(w && w.min), act: () => A.Desk.minimize(w.id) },
+    { label: '&Move', disabled: max || !window.ErrorOSWow, act: () => window.ErrorOSWow.kbMove(w, 'move') }, { label: '&Size', disabled: max || el.dataset.w95fixed === '1' || !window.ErrorOSWow, act: () => window.ErrorOSWow.kbMove(w, 'size') }, { label: 'Mi&nimize', disabled: !!(w && w.min), act: () => A.Desk.minimize(w.id) },
     { label: 'Ma&ximize', disabled: max || el.dataset.w95fixed === '1', act: () => { if (w.min) A.Desk.restore(w.id); A.Desk.toggleMax(w.id); } }, { sep: true },
     { label: '\u200b&Close', key: 'Alt+F4', act: () => closeWin(el) }];
 }
