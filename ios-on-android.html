@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<title>Real iOS on your Android phone · ErrorOS</title>
+<meta name="description" content="An ErrorOS guide to iDroid, a free open-source Android app that runs real iOS 27 on some Android phones. What you need, how to set it up, and what to expect.">
+<link rel="canonical" href="https://errorcr69.github.io/erroros/ios-on-android.html">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="install.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="wordmark" href="./">Error<span>OS</span></a>
+    <nav aria-label="Page sections">
+      <a href="#need">Requirements</a>
+      <a href="#steps">Setup</a>
+      <a href="./?era=i2027">Phone demo</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><i></i>ErrorOS guide · works with iDroid</span>
+      <h1>Real iOS <span class="grad">on your Android phone</span></h1>
+      <p class="lede">ErrorOS's phone eras are look-alikes that run in your browser. To get the <b>real</b> iOS 27 on Android, use <b>iDroid</b>, a free open-source app by tiann. It runs Apple's own system, which it downloads straight from Apple's servers, natively on your phone's chip. ErrorOS doesn't make iDroid and isn't part of it.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/tiann/iDroid/releases/latest" rel="noopener" target="_blank">Download iDroid (GitHub)</a>
+        <a class="btn" href="https://idroid.run/" rel="noopener" target="_blank">iDroid website</a>
+        <a class="btn" href="./">Back to ErrorOS</a>
+      </div>
+      <div class="hero-meta">
+        <span>Free (GPL-3.0)</span>
+        <span>No root, no flashing</span>
+        <span>Work in progress</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="warning" aria-labelledby="warn-h">
+    <div class="wrap">
+      <div class="warning" role="note">
+        <div class="ico" aria-hidden="true">!</div>
+        <div>
+          <h2 id="warn-h">Read this before you start</h2>
+          <ul>
+            <li>It <b>can't</b> run inside a website. It's an Android app (APK) and only works on strong phones.</li>
+            <li>It downloads about <b>11 GB</b> and needs <b>50 GB free</b>. Use Wi-Fi.</li>
+            <li>iOS is Apple's software under Apple's licence. Following that licence is up to you.</li>
+            <li>Only download the APK from the official GitHub releases page. Ignore "iOS 27 APK" sites: those are fakes or launchers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="need" aria-labelledby="need-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">01</span><h2 id="need-h">What your phone needs</h2><p>The app checks all of this for you on first launch.</p></div>
+      <div class="tbl-wrap"><table>
+        <tr><th>Processor</th><td>arm64 with LSE atomics (most phones from about 2020 on)</td></tr>
+        <tr><th>Kernel</th><td>Linux 5.13 or newer (5.10 on some phones)</td></tr>
+        <tr><th>Memory</th><td>8 GB RAM</td></tr>
+        <tr><th>Storage</th><td>50 GB free</td></tr>
+        <tr><th>Graphics</th><td>Optional. Snapdragon (Adreno) GPUs get fast graphics; other phones use slower CPU drawing.</td></tr>
+        <tr><th>System</th><td>iOS 27.2.1 (iPhone 14 build), downloaded from Apple during setup</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="steps" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="num">02</span><h2 id="steps-h">Set it up</h2><p>About 20–60 minutes, mostly waiting for the download.</p></div>
+      <ol class="steps">
+        <li>Open the <a href="https://github.com/tiann/iDroid/releases/latest" rel="noopener" target="_blank">latest release</a> on your phone and download the <code>iDroid-….apk</code> file. Install it, allowing installs from your browser if asked.</li>
+        <li>Open iDroid. <b>Check device</b> tests your phone. If it fails, your phone isn't supported yet.</li>
+        <li><b>Allow processes:</b> follow its prompt to lift Android's child-process limit (Developer options on Android 13+) and allow background running.</li>
+        <li><b>Get firmware:</b> it downloads about 11 GB from Apple. The download resumes if it's interrupted.</li>
+        <li><b>Prepare</b> takes about two minutes. Then tap <b>Boot</b>. The first boot waits a few minutes at the logo. Later boots reach the Home Screen in under a minute.</li>
+      </ol>
+      <p class="note">Problems? Check the project's <a href="https://github.com/tiann/iDroid/blob/main/KNOWN-ISSUES.md" rel="noopener" target="_blank">known issues</a>. App Store apps won't run there (they're encrypted). Only unencrypted <code>.ipa</code> files install.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
