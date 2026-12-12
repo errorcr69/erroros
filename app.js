@@ -690,7 +690,8 @@ function appSettings(el, ctx) {
       h('button', { class: 'btn', onclick: () => { if (confirm('Delete all saved files and settings?')) { Object.keys(localStorage).filter(k => k.startsWith('deskera.')).forEach(k => localStorage.removeItem(k)); Promise.resolve(window.ErrorOSDevice && ErrorOSDevice.clearAll()).then(() => location.reload()); } } }, 'Reset everything'),
       window.ErrorOSDevice ? ErrorOSDevice.storageBlock() : null),
     window.ErrorOSWalls ? h('section', {}, h('h3', {}, 'Background'),
-      h('button', { class: 'btn', onclick: () => ErrorOSWalls.open() }, 'Choose wallpaper…')) : null));
+      h('button', { class: 'btn', onclick: () => ErrorOSWalls.open() }, 'Choose wallpaper…'),
+      window.ErrorOSSetup && ErrorOSSetup.supported() ? h('button', { class: 'btn', style: { marginLeft: '8px' }, onclick: () => ErrorOSSetup.open() }, 'Setup Studio…') : null) : null));
   void ctx;
 }
 
@@ -2111,7 +2112,10 @@ function loadEra(id) {
   return (eraFiles[id] = new Promise(res => {
     let n = 2; const done = () => { if (--n === 0) res(); };
     const l = h('link', { rel: 'stylesheet', href: `eras/${id}.css` }); l.onload = l.onerror = done; document.head.append(l);
-    const s = h('script', { src: `eras/${id}.js` }); s.onload = s.onerror = done; document.body.append(s);
+    const s = h('script', { src: `eras/${id}.js` }); s.onload = s.onerror = done;
+    // Linux era files need linux.js, which is parsed after this file: a cached era file could otherwise run first and bail out
+    if (/^l20/.test(id) && !window.ErrorOSLinux && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => document.body.append(s), { once: true });
+    else document.body.append(s);
     setTimeout(res, 3000);
   }));
 }
