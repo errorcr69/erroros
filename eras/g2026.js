@@ -392,6 +392,13 @@
   /* =====================================================================
      WALLPAPER & STYLE: wallpapers, colours, icon shape (the icons morph live), themed icons, lock clock, dark theme
      ===================================================================== */
+  /* Glass effects (glassfx.js), saved for this era: a segmented row and its one-line meaning, kept in step */
+  function glassBlock(h) {
+    const G = window.ErrorOSGlassFx; if (!G) return [];
+    const note = h('p', { class: 'gfx-pnote' });
+    const box = h('div', { class: 'gfx-prow' }, G.segment({ cls: 'gfx-m3', short: true }), note);
+    return [h('h2', {}, 'Glass effects'), G.control(box, () => { note.textContent = G.describe().note || G.HINT[G.level()]; })];
+  }
   function openStyle(api, from) {
     const { h, Phone } = api;
     const stage = stageOn(); if (!stage) return;
@@ -425,7 +432,8 @@
           onclick: () => { if (st.clock === k) return; tap(); st.clock = k; save(); paint(); } }, h('b', {}, '10'), h('b', {}, '24'), h('small', {}, n)))),
         h('div', { class: 'g26-tlist' },
           ...[['themed', 'Themed icons', 'App icons take on your colours'], ['dark', 'Dark theme', 'Easier on the eyes at night']].map(([key, n, s]) =>
-            h('label', { class: 'g26-trow' }, h('span', {}, h('b', {}, n), h('small', {}, s)), h('input', { type: 'checkbox', checked: !!st[key], 'aria-label': n, onchange: e => { st[key] = e.target.checked; tap(); save(); } })))));
+            h('label', { class: 'g26-trow' }, h('span', {}, h('b', {}, n), h('small', {}, s)), h('input', { type: 'checkbox', checked: !!st[key], 'aria-label': n, onchange: e => { st[key] = e.target.checked; tap(); save(); } })))),
+        ...glassBlock(h));
     };
     paint();
     const close = () => { panel.classList.add('out'); setTimeout(() => panel.remove(), 260); };

@@ -31,6 +31,10 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
 - Aurora sign-in (`aurora.js`/`aurora.css`, lazy-loaded by desk-wow.js): animated lock/sign-in for 2015, 2021, 2027.
   Settings > Sign-in: Aurora or Classic (`deskera.signinStyle`), optional password stored only as SHA-256
   (`deskera.signinPass`). `?aurora=1` opens it on demand.
+- Glass effects (`glassfx.js`, `glassfx.css`, `glassfx-phone.css`, reusing liquidglass.js lensing): per-era level
+  Off / Blur / Liquid glass (`deskera.glass.<era>`, html class glass-off|blur|liquid, glass-lens when lensing).
+  Every era registers `{def, lens, native}`; defaults keep each era's own look. Chosen in Settings, phone Settings
+  rows and Setup Studio (share key `g`). perf-lite removes all backdrop-filter. The Aurora card is liquid glass.
 - `dl/`: redirect to ErrorDownloads (https://errordownloads.uhackederror.workers.dev/).
 - `track.js`: one visitor ping per session, sent to the front-door Worker (`/__v`), which forwards it to the
   owner's private ntfy topic. Never put ntfy topic names, tokens or keys in this public repo.

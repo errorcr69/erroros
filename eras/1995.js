@@ -1037,7 +1037,8 @@ function dressSettings(el, body) {
   };
   const pages = [
     ['Background', h('div', { class: 'w95-tabpage w95-disp-page' }, mon, list(desk, 'Desktop era:'))],
-    ['Appearance', h('div', { class: 'w95-tabpage w95-disp-page', hidden: '' }, list(phone, 'Phone era:'))],
+    ['Appearance', h('div', { class: 'w95-tabpage w95-disp-page', hidden: '' }, list(phone, 'Phone era:'),
+      window.ErrorOSGlassFx ? h('fieldset', { class: 'w95-group w95-gfx' }, h('legend', {}, h('u', {}, 'G'), 'lass effects'), ErrorOSGlassFx.settingsRow()) : null)],
     ['Settings', h('div', { class: 'w95-tabpage w95-disp-page', hidden: '' }, ...rest)],
   ];
   const tabs = h('div', { class: 'w95-tabs', role: 'tablist' }, pages.map(([n, pg], i) => h('button', { class: 'w95-tab' + (i ? '' : ' on'), type: 'button', role: 'tab',

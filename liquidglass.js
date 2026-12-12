@@ -9,7 +9,8 @@
       the finger; it shrinks to a small capsule while content scrolls down and grows back on scroll up.
    5. Pressing glass makes it glow from the touch point and swell like a droplet, then spring back.
    6. Scroll-edge fades under floating controls, menus that grow out of their button, a glass lock-screen clock,
-      and a Home Screen icon style switch (Default, Clear, Tinted) in Settings. */
+      and a Home Screen icon style switch (Default, Clear, Tinted) in Settings.
+   The desktop "Glass effects" engine (glassfx.js) and the Aurora sign-in reuse apply()/remove() for their surfaces. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -39,17 +40,21 @@
     made.clear();
     return defs;
   }
+  /* big surfaces (desktop Start menus, the sign-in card) get a half-resolution map: the feImage scales it up smoothly,
+     and building it costs a quarter of the main-thread time */
   function mapURL(w, h, r, band) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+    const q = w * h > 160000 ? 2 : 1, mw = Math.ceil(w / q), mh = Math.ceil(h / q);
+    const c = document.createElement('canvas'); c.width = mw; c.height = mh;
+    const g = c.getContext('2d'), im = g.createImageData(mw, mh), d = im.data;
     const hx = w / 2, hy = h / 2;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let my = 0; my < mh; my++) for (let mx = 0; mx < mw; mx++) {
+      const x = mx * q + (q - 1) / 2, y = my * q + (q - 1) / 2;
       const px = x + .5 - hx, py = y + .5 - hy, ax = Math.abs(px), ay = Math.abs(py);
       const qx = ax - (hx - r), qy = ay - (hy - r);
       let dist, nx, ny;
       if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; dist = l - r; nx = qx / l; ny = qy / l; }
       else if (qx > qy) { dist = qx - r; nx = 1; ny = 0; } else { dist = qy - r; nx = 0; ny = 1; }
-      const e = -dist, i = (y * w + x) * 4;
+      const e = -dist, i = (my * mw + mx) * 4;
       let s = 0;
       if (e >= 0 && e < band) { const t = 1 - e / band; s = t * t * (3 - 2 * t) * .92 + t * t * t * .08; }
       /* sample from further in: the rim magnifies and bends what is behind it */
@@ -59,12 +64,14 @@
     g.putImageData(im, 0, 0);
     return c.toDataURL();
   }
-  function filterFor(w, h, r) {
+  /* k > 1 widens the bending rim and deepens it (big surfaces such as the Aurora sign-in card); 1 is the phone look */
+  function filterFor(w, h, r, k = 1) {
     w = Math.max(8, Math.round(w / 2) * 2); h = Math.max(8, Math.round(h / 2) * 2); r = Math.min(Math.round(r), w / 2, h / 2);
-    const key = `${w}x${h}r${r}d${window.devicePixelRatio || 1}`;
+    k = Math.max(.5, Math.min(3, +k || 1));
+    const key = `${w}x${h}r${r}d${window.devicePixelRatio || 1}` + (k !== 1 ? `k${k}` : '');
     if (made.has(key)) return made.get(key);
-    const band = Math.max(6, Math.min(26, Math.min(w, h) * .34)), S = Math.round(Math.min(34, band * 1.35));
-    const fid = 'lg-' + key.replace('.', '_');
+    const band = Math.max(6, Math.min(26 * k, Math.min(w, h) * .34)), S = Math.round(Math.min(34 * k, band * 1.35));
+    const fid = 'lg-' + key.replace(/\./g, '_');
     const el = document.createElementNS(NS, 'filter');
     el.setAttribute('id', fid);
     el.setAttribute('x', '0'); el.setAttribute('y', '0'); el.setAttribute('width', w); el.setAttribute('height', h);
@@ -82,15 +89,30 @@
     if (!OK || !el.isConnected) return;
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return;
     const cs = getComputedStyle(el); let r = parseFloat(cs.borderTopLeftRadius) || 0; if (/%/.test(cs.borderTopLeftRadius)) r = Math.min(w, h) / 2;
-    el.style.setProperty('--lg-f', `url(#${filterFor(w, h, r)})`);
+    el.style.setProperty('--lg-f', `url(#${filterFor(w, h, r, el.dataset.lgk || 1)})`);
   }
-  /* make an element glass: lens + specular rims + droplet press */
+  /* make an element glass: lens + specular rims + droplet press.
+     o.kind tags the surface (data-lg); o.spec === false skips the rim element (for elements that cannot hold children,
+     or that draw their own rim); o.cls adds a class (the desktop glass engine marks its surfaces with it). */
   function apply(el, o = {}) {
     if (!el || el.dataset.lg) return el;
     el.dataset.lg = o.kind || '1';
     el.classList.add('lg');
-    if (!el.querySelector(':scope > .lg-spec')) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' }));
+    if (o.cls) el.classList.add(o.cls);
+    if (o.k && o.k !== 1) el.dataset.lgk = o.k;
+    if (o.spec !== false && !el.querySelector(':scope > .lg-spec')) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' }));
     if (OK) { lens(el); if (ro) ro.observe(el); }
+    return el;
+  }
+  /* undo apply(): used when a glass level is switched off (desktop eras, the Aurora card) */
+  function remove(el, o = {}) {
+    if (!el || !el.dataset.lg) return el;
+    if (ro) ro.unobserve(el);
+    delete el.dataset.lg; delete el.dataset.lgk;
+    el.classList.remove('lg', 'lg-press');
+    if (o.cls) el.classList.remove(o.cls);
+    el.style.removeProperty('--lg-f');
+    const sp = el.querySelector(':scope > .lg-spec'); if (sp) sp.remove();
     return el;
   }
 
@@ -281,5 +303,7 @@
     screen.querySelectorAll('.p-appview').forEach(v => dressApp({ el: v, app: v.dataset.app }));
     if (!window.__lgOnce) { window.__lgOnce = true; document.addEventListener('deskera:phone-app', e => { if (live()) dressApp(e.detail); }); }
   }
-  window.ErrorOSGlass = { attach, apply, supported: OK };
+  /* re-measure a glass surface now (after a layout change the ResizeObserver cannot see, e.g. a new border radius) */
+  const relens = el => { if (el && el.dataset.lg) lens(el); };
+  window.ErrorOSGlass = { attach, apply, remove, relens, filterFor, supported: OK };
 })();

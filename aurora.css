@@ -120,6 +120,45 @@
 /* under the 2027 lock (which already showed the time) the Aurora sky has no second clock */
 .aur-under .aur-clock { display: none; }
 
+/* ---------- glass (aurora.js + glassfx.js): aur-g-liquid | aur-g-blur | aur-g-off from the era's Glass effects level ---------- */
+.aur-card { isolation: isolate; }
+/* the inner glow, tinted by the sky: idle teal, typing violet, storm orange-red, flood rainbow (opacity crossfades only) */
+.aur-glow { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.aur-gi { position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .6s ease; }
+.aur-gi-idle { box-shadow: inset 0 0 36px -6px rgba(70,255,200,.42), inset 0 -30px 44px -26px rgba(90,255,210,.6); }
+.aur-gi-type { box-shadow: inset 0 0 40px -6px rgba(165,115,255,.6), inset 0 -30px 46px -24px rgba(195,140,255,.62); }
+.aur-gi-storm { box-shadow: inset 0 0 42px -4px rgba(255,96,44,.72), inset 0 -30px 46px -22px rgba(255,58,38,.66); transition-duration: .25s; }
+.aur-gi-flood { box-shadow: inset 24px 0 36px -20px rgba(60,255,170,.85), inset 0 24px 36px -20px rgba(80,170,255,.85), inset -24px 0 36px -20px rgba(255,110,190,.85), inset 0 -24px 36px -20px rgba(255,210,110,.85); transition-duration: 1s; }
+.eos-aurora:not(.aur-s-focus):not(.aur-s-type):not(.aur-s-storm):not(.aur-s-flood) .aur-gi-idle { opacity: 1; }
+.aur-s-focus:not(.aur-s-type):not(.aur-s-storm):not(.aur-s-flood) :is(.aur-gi-idle, .aur-gi-type) { opacity: .55; }
+.aur-s-type:not(.aur-s-storm):not(.aur-s-flood) .aur-gi-type, .aur-s-storm .aur-gi-storm, .aur-s-flood .aur-gi-flood { opacity: 1; }
+.eos-aurora:is(.aur-g-blur, .aur-g-liquid) .aur-card { box-shadow: 0 40px 90px -24px rgba(0,4,16,.75), 0 0 0 .5px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.3); }
+.eos-aurora .aur-enter { position: relative; isolation: isolate; }
+.aur-glow-pill { opacity: .9; }
+.aur-g-off .aur-glow { display: none; }
+
+/* Liquid (Chromium): the rim of each glass piece bends the aurora behind it with a slight colour fringe; the middle stays
+   lightly frosted so the white text keeps its contrast. Other browsers keep the frosted card above. */
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .gl-on {
+  -webkit-backdrop-filter: var(--lg-f, blur(0)) blur(var(--gl-blur, 10px)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
+  backdrop-filter: var(--lg-f, blur(0)) blur(var(--gl-blur, 10px)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important; }
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .aur-card.gl-on { --gl-blur: 9px; --gl-sat: 1.7; --gl-bri: 1.02; --gl-sheen: .1;
+  border-color: rgba(255,255,255,.12);
+  background: linear-gradient(165deg, rgba(255,255,255,.12), rgba(255,255,255,.025) 42%, rgba(255,255,255,.05)), rgba(4,10,26,.12); }
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .aur-card.gl-on::before { opacity: .45; }
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .aur-field.gl-on { border-radius: 14px; --gl-blur: 2px; --gl-sat: 1.5; --gl-k: .55; }
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .aur-field.gl-on .aur-pw:not(:focus) { background: rgba(3,9,24,.3); border-color: rgba(255,255,255,.14); }
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .aur-go.gl-on { --gl-blur: 2px; --gl-sat: 1.6; --gl-sheen: .2;
+  background: linear-gradient(100deg, rgba(94,245,198,.78), rgba(91,200,255,.74) 52%, rgba(169,145,255,.78)); }
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .aur-enter.gl-on { --gl-blur: 3px; --gl-sat: 1.8; --gl-sheen: .2; border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.1); }
+html.lg-ok:not(.perf-lite) .eos-aurora.aur-g-liquid .aur-enter.gl-on:hover { background: rgba(255,255,255,.18); }
+/* Off: a solid card (as in Smooth graphics) */
+.eos-aurora.aur-g-off .aur-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(165deg, rgba(36,48,78,.96), rgba(14,22,44,.96)); }
+.eos-aurora.aur-g-off .aur-enter { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(30,44,80,.92); }
+/* calm motion: the glow changes at once */
+body.no-motion .aur-gi { transition-duration: .15s; }
+@media (prefers-reduced-motion: reduce) { .aur-gi { transition-duration: .15s; } }
+
 /* Smooth graphics: no live blur */
 html.perf-lite .aur-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(165deg, rgba(36,48,78,.9), rgba(14,22,44,.9)); }
 html.perf-lite .aur-enter { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(30,44,80,.8); }

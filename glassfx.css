@@ -1,0 +1,289 @@
+/* ErrorOS "Glass effects" (glassfx.js): html.glass-off | glass-blur | glass-liquid per era, html.glass-lens while the
+   Liquid Glass lens really runs (Chromium, not Smooth graphics). Smooth graphics (html.perf-lite) drops every
+   backdrop-filter in style.css, so nothing here may bring one back under perf-lite.
+   Only transform and opacity animate; the moving light is two CSS variables (--gl-x, --gl-y) set by one rAF. */
+
+/* ===================================================================== 1. the shared engine */
+/* the lens: refraction at the rim (url(#lg-…) from liquidglass.js), then a little frost so text stays crisp.
+   Each surface tunes --gl-blur / --gl-sat / --gl-bri; the fallback keeps plain frost until the map is made. */
+html.glass-lens:not(.perf-lite) .gl-on {
+  -webkit-backdrop-filter: var(--lg-f, blur(0)) blur(var(--gl-blur, 10px)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
+  backdrop-filter: var(--lg-f, blur(0)) blur(var(--gl-blur, 10px)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
+}
+/* the specular rim: bright where the light is (pointer or tilt), a softer echo on the far side, a hair-line all round */
+html:not(.perf-lite) .gl-on > .lg-spec { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; }
+html:not(.perf-lite) .gl-on > .lg-spec::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px;
+  background:
+    radial-gradient(55% 75% at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,255,255,calc(.98 * var(--gl-k, .7))), rgba(255,255,255,calc(.2 * var(--gl-k, .7))) 55%, transparent 74%),
+    radial-gradient(45% 65% at calc(100% - var(--gl-x, 18%)) calc(100% - var(--gl-y, 0%)), rgba(255,255,255,calc(.5 * var(--gl-k, .7))), transparent 70%),
+    linear-gradient(rgba(255,255,255,var(--gl-hair, .16)), rgba(255,255,255,var(--gl-hair, .16)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* a soft sheen inside, under the light (very faint over text) */
+html:not(.perf-lite) .gl-on > .lg-spec::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(320px circle at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,255,255,calc(var(--gl-sheen, .12) * var(--gl-k, .7))), transparent 70%); }
+html.perf-lite .gl-on > .lg-spec { display: none; }
+
+/* Off, once picked: no live blur on the desktop, its menus and the Setup Studio (each era below makes its surfaces opaque).
+   An era whose own look is solid (default Off) keeps its glass Setup widgets until Off is picked on purpose. */
+html.glass-off:not(.glass-def) body:not(.mode-phone) #desktop *, html.glass-off:not(.glass-def) body:not(.mode-phone) #desktop *::before, html.glass-off:not(.glass-def) body:not(.mode-phone) #desktop *::after,
+html.glass-off:not(.glass-def) body:not(.mode-phone) > :is(.menu-list, .su-panel, .su-ask, .toast), html.glass-off:not(.glass-def) body:not(.mode-phone) .su-ask-in {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ===================================================================== 2. controls */
+.gfx-glass { margin-top: 10px; }
+.gfx-glass .switch { margin-bottom: 2px; }
+.gfx-glass-note { margin: 2px 0 0; font-size: 12px; }
+.gfx-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(127,127,140,.16); }
+.gfx-seg button { min-width: 64px; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.gfx-seg button:hover { background: rgba(127,127,140,.16); }
+.gfx-seg button.on { background: var(--accent, #3584e4); color: #fff; }
+.gfx-seg button:focus-visible { outline: 2px solid var(--accent, #3584e4); outline-offset: 1px; }
+
+/* ===================================================================== 3. Setup Studio widgets and panel (every desktop era) */
+/* Off: the frosted card made opaque (a neutral slate, the colour the glass tint gives over a mid wallpaper; white text keeps its contrast) */
+html.glass-off:not(.glass-def) .su-layer:is([data-skin="glass"], :not([data-skin])) .su-card { background: linear-gradient(155deg, #7b8796, #56616f); }
+html.glass-off:not(.glass-def) .su-layer[data-skin="flat"] .su-card { background: #1f1f1f; }
+html.glass-off:not(.glass-def) .su-panel:not([data-skin]), html.glass-off:not(.glass-def) .su-panel:is([data-skin="glass"], [data-skin="gadget"]), html.glass-off:not(.glass-def) .su-ask:is([data-skin="glass"], [data-skin="gadget"]) .su-ask-in { background: #1a2134; }
+/* liquid widgets: a clearer glass whose rim bends the wallpaper; the tint stays dark enough for white text */
+html.glass-lens:not(.perf-lite) .su-layer[data-skin="glass"] .su-card.gl-on { --gl-blur: 7px; --gl-sat: 1.8;
+  background: linear-gradient(155deg, rgba(255,255,255,.14), rgba(255,255,255,.02) 55%, rgba(255,255,255,.05)), rgba(14,28,50,.58);
+  text-shadow: 0 1px 2px rgba(0,16,36,.45);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.35), 0 18px 44px rgba(8,24,48,.28), 0 2px 8px rgba(8,24,48,.12); }
+html.glass-lens:not(.perf-lite) .su-layer[data-skin="flat"] .su-card.gl-on { --gl-blur: 12px; background: rgba(24,24,24,.72); }
+html.glass-lens:not(.perf-lite) .su-panel.gl-on { --gl-blur: 18px; }
+html.glass-lens:not(.perf-lite) .su-panel[data-skin="glass"].gl-on { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 50%), rgba(14,20,36,.66); }
+html.glass-lens:not(.perf-lite) .su-panel[data-skin="flat"].gl-on { background: rgba(31,31,31,.84); }
+
+/* Setup Studio: the Glass effects previews */
+.su-glpv { position: relative; height: 62px; border-radius: 12px; overflow: hidden;
+  background: repeating-linear-gradient(115deg, #1b2a44 0 9px, #f0f3f8 9px 13px, #5fd4e6 13px 17px, #1b2a44 17px 26px); }
+.su-glpv i { position: absolute; left: 18%; right: 18%; top: 22%; bottom: 22%; border-radius: 10px; }
+.su-glpv[data-l="off"] i { background: #2a3a55; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.su-glpv[data-l="blur"] i { background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.su-glpv[data-l="liquid"] i { background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(1.5px) saturate(1.8); backdrop-filter: blur(1.5px) saturate(1.8);
+  box-shadow: inset 2px 2px 1px -1px rgba(255,255,255,.95), inset -2px -2px 1px -1px rgba(255,255,255,.6), inset 0 0 10px rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.25); }
+html.perf-lite .su-glpv i { background: #2a3a55 !important; }
+
+/* ===================================================================== 4. eras: 2021 "Rounded" (default Blur) */
+html.glass-off body.era-2021 { --task-bg: #f3f3f3; --menu-bg: #f9f9f9; --acrylic: #eeeeee; }
+html.glass-off body.era-2021 :is(.w21-widgets, .w21-overflow) { background: #f3f3f3; }
+html.glass-off body.era-2021 .snap-preview { background: rgba(255,255,255,.6); }
+html.glass-off body.era-2021 .taskview { background: rgba(232,236,242,.96); }
+/* liquid: lens on the taskbar, Start, flyouts and menus; clearer tints so the bend shows */
+html.glass-lens:not(.perf-lite) body.era-2021 #taskbar.gl-on { --gl-blur: 5px; --gl-sat: 1.6; background: rgba(243,243,243,.52); }
+html.glass-lens:not(.perf-lite) body.era-2021 #start-menu.gl-on { --gl-blur: 14px; background: linear-gradient(170deg, rgba(255,255,255,.4), rgba(238,238,238,.5) 40%, rgba(238,238,238,.62)); }
+html.glass-lens:not(.perf-lite) body.era-2021 .flyout.gl-on { --gl-blur: 14px; background: rgba(238,238,238,.62); }
+html.glass-lens:not(.perf-lite) body.era-2021 :is(.menu-list, .w21-overflow, .snap-flyout).gl-on { --gl-blur: 12px; background: rgba(249,249,249,.64); }
+/* liquid: title bars and the Files navigation pane turn to frosted glass (no lens on windows); maximised stays solid */
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window:not(.maximized) { --title-bg: transparent; --title-inactive: transparent;
+  background: rgba(236,240,247,.68); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window:not(.maximized):not(.active) { background: rgba(243,243,243,.7); }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window:not(.maximized) > .body { background: var(--win-bg); }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window.w21-fx:not(.maximized) > .body { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window.w21-fx:not(.maximized) .explorer { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window.w21-fx:not(.maximized) .fx-main { background: #fff; }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window:not(.maximized) .w21-tab { background: rgba(255,255,255,.6); }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window:not(.maximized) :is(.w21-snav, .w21-spage) { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-2021 #windows .window:not(.maximized) .w21-spage { background: var(--win-bg); }
+
+/* ===================================================================== 2027 "Aura" (default Liquid: its own lens, see eras/2027.js) */
+/* Off: solid surfaces (the same tints Smooth graphics uses) */
+html.glass-off body.era-2027 .window, html.glass-off body.era-2027 .start-menu { background-color: rgba(22,24,50,.97) !important; }
+html.glass-off body.era-2027:not(.x27-dark) .window, html.glass-off body.era-2027:not(.x27-dark) .start-menu { background-color: #f3f1fa !important; }
+html.glass-off body.era-2027 #taskbar::after { background: #f1eff8 !important; }
+html.glass-off body.era-2027.x27-dark #taskbar::after { background: #24253a !important; }
+html.glass-off body.era-2027 :is(.flyout, .menu-list, .x27-top .x27-pill, #tb-search) { background-color: #f6f4fb !important; }
+html.glass-off body.era-2027.x27-dark :is(.flyout, .menu-list, .x27-top .x27-pill, #tb-search) { background-color: #26283c !important; }
+/* liquid, picked on purpose: menus join the lens with a light tint */
+html.glass-lens:not(.perf-lite) body.era-2027 .menu-list.gl-on { --gl-blur: 12px; }
+
+/* ===================================================================== 2015 "Tiles" (default Blur) */
+html.glass-off body.era-2015 :is(.taskbar) { background: #101010; }
+html.glass-off body.era-2015 :is(.start-menu, #qs-panel, #cal-panel, .w10-trayfly) { background: #1f1f1f; }
+html.glass-off body.era-2015 .menu-list:is(.w10-jump, .power-menu, .tray-pop) { background: #2b2b2b; }
+html.glass-off body.era-2015 .taskview { background: rgba(0,0,0,.86); }
+html.glass-lens:not(.perf-lite) body.era-2015 #taskbar.gl-on { --gl-blur: 6px; --gl-sat: 1.4; background: rgba(16,16,16,.62); }
+html.glass-lens:not(.perf-lite) body.era-2015 #start-menu.gl-on { --gl-blur: 16px; --gl-sat: 1.4; --gl-hair: .1; background: rgba(28,28,28,.8); }
+html.glass-lens:not(.perf-lite) body.era-2015 :is(#qs-panel, #cal-panel, .w10-trayfly).gl-on { --gl-blur: 16px; --gl-sat: 1.4; background: rgba(28,28,28,.8); }
+html.glass-lens:not(.perf-lite) body.era-2015 .menu-list.gl-on { --gl-blur: 10px; background: rgba(242,242,242,.72); }
+html.glass-lens:not(.perf-lite) body.era-2015 .menu-list.gl-on:is(.w10-jump, .power-menu, .tray-pop) { background: rgba(43,43,43,.72); }
+/* liquid: white title bars become frosted; File Explorer's navigation pane too */
+html.glass-liquid:not(.perf-lite) body.era-2015 #windows .window:not(.maximized) { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4); }
+html.glass-liquid:not(.perf-lite) body.era-2015 #windows .window:not(.maximized) .titlebar { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-2015 #windows .window:not(.maximized) > .body { background: #fff; }
+html.glass-liquid:not(.perf-lite) body.era-2015 #windows .window:not(.maximized) > .body:has(> .explorer) { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-2015 #windows .window:not(.maximized) > .body:has(> .explorer) :is(.toolbar, .w10-ribbon, .fx-main) { background: #fff; }
+html.glass-liquid:not(.perf-lite) body.era-2015 #windows .window:not(.maximized) .explorer aside { background: rgba(255,255,255,.42); }
+
+/* ===================================================================== m2020 "Big Sur" style (default Blur) */
+html.glass-off body.era-m2020 .menubar { background: #f1eef6 !important; }
+html.glass-off body.era-m2020 .taskbar { background: #e9e7ee; }
+html.glass-off body.era-m2020 { --menu-bg: #f2f1f4; --glass: #f2f1f4; }
+html.glass-off body.era-m2020 :is(.qs-panel, .m20-spot-box) { background: #ecebef; }
+html.glass-off body.era-m2020 .m20-fx .explorer aside { background: #ebe8ef; }
+html.glass-lens:not(.perf-lite) body.era-m2020 #taskbar.gl-on { --gl-blur: 4px; --gl-sat: 1.8; background: rgba(255,255,255,.18); }
+html.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gl-on { --gl-blur: 14px; --gl-sat: 1.9; --gl-hair: 0; background: rgba(255,255,255,.4); }
+html.glass-lens:not(.perf-lite) body.era-m2020 :is(.menu-list, .qs-panel, .m20-spot-box).gl-on { --gl-blur: 14px; --gl-sat: 1.8; }
+/* liquid: title bars and the Finder sidebar see through to the desktop */
+html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window:not(.maximized) { --title-bg: transparent; --title-inactive: transparent;
+  background: rgba(246,245,248,.66); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); }
+html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window:not(.maximized) > .body { background: #fff; }
+html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window.m20-fx:not(.maximized) > .body { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window.m20-fx:not(.maximized) .explorer aside { background: rgba(232,230,236,.4); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window.m20-fx:not(.maximized) .fx-main { background: #fff; }
+
+/* ===================================================================== l2026k "Floating Panel" (default Off: solid) */
+/* Blur: the floating panel, launcher, menus and flyouts turn to frosted glass */
+html.glass-blur:not(.perf-lite) body.era-l2026k, html.glass-liquid:not(.perf-lite) body.era-l2026k { --task-bg: rgba(239,240,241,.62); --menu-bg: rgba(252,252,252,.78); }
+html.glass-blur:not(.perf-lite) body.era-l2026k.lx-dark, html.glass-liquid:not(.perf-lite) body.era-l2026k.lx-dark { --task-bg: rgba(32,35,38,.62); --menu-bg: rgba(41,44,48,.8); }
+html.glass-blur:not(.perf-lite) body.era-l2026k :is(.taskbar, .start-menu, .lxk-launch, .flyout, .lxk-run),
+html.glass-blur:not(.perf-lite) body.era-l2026k ~ .menu-list, html.glass-blur:not(.perf-lite) body.era-l2026k .menu-list {
+  -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); }
+html.glass-lens:not(.perf-lite) body.era-l2026k #taskbar.gl-on { --gl-blur: 6px; --gl-sat: 1.6; background: rgba(239,240,241,.46); }
+html.glass-lens:not(.perf-lite) body.era-l2026k.lx-dark #taskbar.gl-on { background: rgba(32,35,38,.5); }
+html.glass-lens:not(.perf-lite) body.era-l2026k :is(#start-menu, .lxk-launch, .flyout, .lxk-run, .menu-list).gl-on { --gl-blur: 16px; }
+html.glass-liquid:not(.perf-lite) body.era-l2026k #windows .window:not(.maximized) { --hdr: rgba(222,224,226,.5); --hdr-off: rgba(239,240,241,.5);
+  background: rgba(239,240,241,.55); -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5); }
+html.glass-liquid:not(.perf-lite) body.era-l2026k.lx-dark #windows .window:not(.maximized) { --hdr: rgba(42,46,50,.55); --hdr-off: rgba(32,35,38,.55); background: rgba(32,35,38,.6); }
+html.glass-liquid:not(.perf-lite) body.era-l2026k #windows .window:not(.maximized) > .body:has(> .explorer) { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-l2026k #windows .window:not(.maximized) > .body:has(> .explorer) .fx-main { background: var(--bg); }
+html.glass-liquid:not(.perf-lite) body.era-l2026k #windows .window:not(.maximized) .explorer aside { background: transparent; }
+
+/* ===================================================================== l2026g "Activities" (default Off: solid) */
+html.glass-blur:not(.perf-lite) body.era-l2026g, html.glass-liquid:not(.perf-lite) body.era-l2026g { --menu-bg: rgba(255,255,255,.72); }
+html.glass-blur:not(.perf-lite) body.era-l2026g.lx-dark, html.glass-liquid:not(.perf-lite) body.era-l2026g.lx-dark { --menu-bg: rgba(54,54,58,.74); }
+html.glass-blur:not(.perf-lite) body.era-l2026g .lxg-top, html.glass-liquid:not(.perf-lite) body.era-l2026g .lxg-top { background: rgba(0,0,0,.5); }
+html.glass-blur:not(.perf-lite) body.era-l2026g :is(.lxg-top, .flyout, .lxg-dash, .lxg-search, .menu-list) {
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+html.glass-blur:not(.perf-lite) body.era-l2026g .lxg-ov, html.glass-liquid:not(.perf-lite) body.era-l2026g .lxg-ov { background: rgba(20,20,24,.46);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+html.glass-lens:not(.perf-lite) body.era-l2026g .lxg-top.gl-on { --gl-blur: 10px; --gl-hair: 0; background: rgba(0,0,0,.42); border-radius: 0; }
+html.glass-lens:not(.perf-lite) body.era-l2026g :is(.flyout, .menu-list).gl-on { --gl-blur: 14px; }
+html.glass-lens:not(.perf-lite) body.era-l2026g .lxg-dash.gl-on { --gl-blur: 4px; --gl-sat: 1.8; background: rgba(255,255,255,.12); }
+html.glass-lens:not(.perf-lite) body.era-l2026g .lxg-search.gl-on { --gl-blur: 6px; background: rgba(255,255,255,.12); }
+html.glass-liquid:not(.perf-lite) body.era-l2026g #windows .window:not(.maximized) { --hdr: rgba(235,235,237,.5); --hdr-off: rgba(250,250,251,.5);
+  background: rgba(250,250,251,.56); -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5); }
+html.glass-liquid:not(.perf-lite) body.era-l2026g.lx-dark #windows .window:not(.maximized) { --hdr: rgba(46,46,50,.55); --hdr-off: rgba(36,36,40,.55); background: rgba(36,36,40,.6); }
+html.glass-liquid:not(.perf-lite) body.era-l2026g #windows .window:not(.maximized) > .body:has(> .explorer) { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-l2026g #windows .window:not(.maximized) > .body:has(> .explorer) .fx-main { background: var(--bg); }
+html.glass-liquid:not(.perf-lite) body.era-l2026g #windows .window:not(.maximized) .explorer aside { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-l2026g #windows .window:not(.maximized) > .body.lxg-set { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-l2026g #windows .window:not(.maximized) .lxg-spage { background: var(--bg); }
+
+/* ===================================================================== part B: the older desktops
+   Blur adds frost and see-through to each era's own colours (bevels, gloss and stripes kept); Liquid adds the lens on
+   the bars, Start, menus and Setup widgets, and frosted window frames and title bars (never on maximised windows). */
+/* ---------- 1995 "Classic" (default Off): grey bars become smoked glass, the bevels stay ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-1995 :is(.taskbar, .start-menu, .menu-list) {
+  -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-1995 .taskbar { background: rgba(192,192,192,.58); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-1995 :is(.start-menu, .menu-list:not(.w95-list)) { background: rgba(200,200,200,.84); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-1995 :is(.start-btn, .task:not(.active)) { background: rgba(214,214,214,.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-1995 .sm-side { background: rgba(128,128,128,.8); }
+html.glass-lens:not(.perf-lite) body.era-1995 #taskbar.gl-on { --gl-blur: 8px; --gl-sat: 1.2; --gl-hair: .3; background: rgba(192,192,192,.5); }
+html.glass-lens:not(.perf-lite) body.era-1995 :is(#start-menu, .menu-list).gl-on { --gl-blur: 12px; --gl-sat: 1.2; }
+html.glass-liquid:not(.perf-lite) body.era-1995 #windows .window:not(.maximized):not(.minimizing):not(.restoring) { background: rgba(192,192,192,.74);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); }
+html.glass-liquid:not(.perf-lite) body.era-1995 #windows .window:not(.maximized) .titlebar { background: linear-gradient(90deg, rgba(0,0,128,.84), rgba(16,96,200,.66)); }
+html.glass-liquid:not(.perf-lite) body.era-1995 #windows .window:not(.maximized):not(.active) .titlebar { background: rgba(128,128,128,.62); color: #e4e4e4; }
+/* Setup Studio (1995 and 2001 share the bevel look) */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body:is(.era-1995, .era-2001) .su-layer[data-skin="bevel"] .su-card { background: rgba(192,192,192,.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body:is(.era-1995, .era-2001) .su-layer[data-skin="bevel"] :is(.su-m-pp, .su-m-btn) { background: rgba(214,214,214,.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body:is(.era-1995, .era-2001) :is(.su-panel[data-skin="bevel"], .su-ask[data-skin="bevel"] .su-ask-in) { background: rgba(200,200,200,.82);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+html.glass-lens:not(.perf-lite) body:is(.era-1995, .era-2001) .su-layer[data-skin="bevel"] .su-card.gl-on { --gl-blur: 8px; --gl-sat: 1.25; background: rgba(192,192,192,.5); }
+
+/* ---------- 2001 "Hills" (default Off): the blue bar and Start menu keep their gloss, now see-through ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 :is(.taskbar, .start-menu, .menu-list) {
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .taskbar { background: linear-gradient(180deg, rgba(63,140,243,.74) 0%, rgba(36,94,219,.66) 9%, rgba(34,87,213,.6) 50%, rgba(25,65,165,.74) 100%); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .tray { background: linear-gradient(180deg, rgba(12,89,185,.7) 1%, rgba(24,181,242,.6) 10%, rgba(13,141,234,.56) 63%, rgba(9,91,201,.7) 100%); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .task:not(.active):not(:hover) { background: rgba(60,129,243,.62); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .start-menu { background: rgba(66,130,214,.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .sm-user { background: linear-gradient(180deg, rgba(24,104,206,.8), rgba(30,112,217,.72) 54%, rgba(71,145,235,.66)); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .sm-main { background: rgba(255,255,255,.8); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .sm-places { background: rgba(211,229,250,.72); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .sm-foot { background: linear-gradient(180deg, rgba(66,130,214,.78), rgba(35,116,223,.74) 49%, rgba(15,97,203,.82)); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-2001 .menu-list { background: rgba(255,255,255,.82); }
+html.glass-lens:not(.perf-lite) body.era-2001 #taskbar.gl-on { --gl-blur: 7px; --gl-hair: .22; }
+html.glass-lens:not(.perf-lite) body.era-2001 #start-menu.gl-on { --gl-blur: 14px; }
+html.glass-lens:not(.perf-lite) body.era-2001 .menu-list.gl-on { --gl-blur: 12px; --gl-sat: 1.3; }
+html.glass-liquid:not(.perf-lite) body.era-2001 #windows .window:not(.maximized):not(.minimizing):not(.restoring) { background: rgba(8,85,221,.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+html.glass-liquid:not(.perf-lite) body.era-2001 #windows .window:not(.maximized):not(.active) { background: rgba(123,152,225,.6); }
+html.glass-liquid:not(.perf-lite) body.era-2001 #windows .window:not(.maximized) .titlebar { background: linear-gradient(180deg, rgba(61,149,255,.82) 0%, rgba(10,90,230,.66) 12%, rgba(4,83,216,.58) 60%, rgba(10,63,191,.7) 100%); }
+html.glass-liquid:not(.perf-lite) body.era-2001 #windows .window:not(.maximized):not(.active) .titlebar { background: linear-gradient(180deg, rgba(168,195,245,.7), rgba(122,159,228,.6)); }
+
+/* ---------- 2007 "Glass" (default Blur: its own frosted taskbar and Start) ---------- */
+/* Off: the solid colours Smooth graphics uses */
+html.glass-off body.era-2007 .taskbar { background: linear-gradient(#3e5672, #1d3048 50%, #142538); }
+html.glass-off body.era-2007 .start-menu { background: linear-gradient(#3d5d82, #24405f 40%, #1d3654); }
+html.glass-off body.era-2007 #windows .window { background: linear-gradient(#a9c6e6, #7ba6d3 30px, #82acd8); }
+html.glass-off body.era-2007 #windows .window:not(.active) { background: linear-gradient(#d3e0ee, #bccfe3 30px, #c4d5e7); }
+/* Liquid: the lens on the bar, Start, menus and gadgets, and real live blur behind window frames */
+html.glass-lens:not(.perf-lite) body.era-2007 #taskbar.gl-on { --gl-blur: 7px; --gl-sat: 1.5; --gl-hair: .2;
+  background: linear-gradient(rgba(255,255,255,.17), rgba(255,255,255,.05) 48%, rgba(0,0,0,.05) 52%, rgba(0,0,0,.12)), rgba(18,38,60,.44); }
+html.glass-lens:not(.perf-lite) body.era-2007 #start-menu.gl-on { --gl-blur: 12px; --gl-sat: 1.5; }
+html.glass-lens:not(.perf-lite) body.era-2007 .menu-list.gl-on { --gl-blur: 10px; --gl-sat: 1.2;
+  background: linear-gradient(90deg, rgba(241,241,241,.84) 0 26px, rgba(226,227,227,.84) 26px 27px, rgba(255,255,255,.84) 27px 28px, rgba(240,240,240,.84) 28px); }
+html.glass-liquid:not(.perf-lite) body.era-2007 #windows .window:not(.maximized) { --glass: rgba(110,156,206,.6); --glass-in: rgba(190,208,229,.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+html.glass-lens:not(.perf-lite) body.era-2007 .su-layer[data-skin="gadget"] .su-card.gl-on { --gl-blur: 6px; --gl-sat: 1.5;
+  background: linear-gradient(rgba(60,79,99,.62), rgba(16,26,36,.66) 52%, rgba(24,40,54,.7)); }
+html.glass-liquid:not(.perf-lite) body.era-2007 .su-layer[data-skin="gadget"] .su-card:not(.gl-on) { background: linear-gradient(rgba(60,79,99,.7), rgba(16,26,36,.74) 52%, rgba(24,40,54,.78));
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
+
+/* ---------- m1988 "Mono" (default Off): one-bit menus become frosted white, the black lines stay ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 :is(.menubar, .menu-list, .start-menu) {
+  -webkit-backdrop-filter: blur(14px) saturate(.6); backdrop-filter: blur(14px) saturate(.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 .menubar { background: rgba(255,255,255,.66); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 :is(.menu-list, .start-menu) { background: rgba(255,255,255,.86); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 .mb-item:not(:hover):not(.menu-open):not(.open),
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 .menu-item:not(:hover):not(.open):not(.m88-hot) { background: transparent; }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 .su-layer[data-skin="mono"] :is(.su-card, .su-clock:not([data-style="card"])) { background: rgba(255,255,255,.66);
+  -webkit-backdrop-filter: blur(12px) saturate(.6); backdrop-filter: blur(12px) saturate(.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 :is(.su-panel[data-skin="mono"], .su-ask[data-skin="mono"] .su-ask-in) { background: rgba(255,255,255,.84);
+  -webkit-backdrop-filter: blur(16px) saturate(.6); backdrop-filter: blur(16px) saturate(.6); }
+html.glass-lens:not(.perf-lite) body.era-m1988 .gl-on { --gl-sat: .6; --gl-bri: 1.06; --gl-hair: .5; }
+html.glass-lens:not(.perf-lite) body.era-m1988 #menubar.gl-on { --gl-blur: 8px; }
+html.glass-lens:not(.perf-lite) body.era-m1988 :is(.menu-list, #start-menu, .su-card).gl-on { --gl-blur: 10px; }
+html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window:not(.maximized) { background: rgba(255,255,255,.6);
+  -webkit-backdrop-filter: blur(16px) saturate(.6); backdrop-filter: blur(16px) saturate(.6); }
+html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window:not(.maximized) .titlebar { background: transparent; }
+html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window.active:not(.maximized) .titlebar { background: var(--m88-stripes); }
+html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window:not(.maximized) > .body { background: #fff; }
+
+/* ---------- m2001 "Gel" (default Off): pinstripe menu bar and dock turn to frosted gel ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 :is(.menubar, .menu-list, .taskbar) {
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 .menubar { background: repeating-linear-gradient(rgba(255,255,255,0) 0 2px, rgba(0,0,0,.02) 2px 4px), linear-gradient(rgba(255,255,255,.74), rgba(240,240,240,.66)); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 .menu-list { background: repeating-linear-gradient(rgba(255,255,255,.8) 0 2px, rgba(242,242,242,.8) 2px 4px); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 .taskbar { background: repeating-linear-gradient(rgba(255,255,255,0) 0 2px, rgba(255,255,255,.14) 2px 4px), linear-gradient(rgba(255,255,255,.5), rgba(236,242,250,.36)); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 .su-layer[data-skin="aqua"] .su-card { background: repeating-linear-gradient(rgba(246,246,246,.72) 0 2px, rgba(235,235,235,.72) 2px 4px);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+html.glass-lens:not(.perf-lite) body.era-m2001 #taskbar.gl-on { --gl-blur: 6px; --gl-sat: 1.7; }
+html.glass-lens:not(.perf-lite) body.era-m2001 #menubar.gl-on { --gl-blur: 12px; --gl-hair: 0; }
+html.glass-lens:not(.perf-lite) body.era-m2001 :is(.menu-list, .su-card).gl-on { --gl-blur: 12px; }
+html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized) { background: repeating-linear-gradient(rgba(255,255,255,.34) 0 2px, rgba(236,236,236,.34) 2px 4px);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized) > .body { background: var(--stripes); }
+html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized) .titlebar { background: repeating-linear-gradient(rgba(255,255,255,.4) 0 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(rgba(242,242,242,.42), rgba(214,214,214,.42)); }
+html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized):not(.active) .titlebar { background: repeating-linear-gradient(rgba(255,255,255,.36) 0 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(rgba(248,248,248,.38), rgba(236,236,236,.38)); }
+
+/* ---------- l2008 "Twin Panels" (default Off): both panels and the menus become frosted ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-l2008 { --panel: linear-gradient(rgba(246,243,239,.66), rgba(221,214,204,.6)); --menu-bg: rgba(246,243,239,.8); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-l2008.l08-clear { --panel: linear-gradient(rgba(248,248,248,.66), rgba(217,217,217,.6)); --menu-bg: rgba(248,248,248,.8); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-l2008 :is(.lx08-panel, .taskbar, .menu-list) {
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-l2008 .su-layer[data-skin="gloss"] .su-card { background: linear-gradient(rgba(250,250,250,.7), rgba(222,222,222,.64));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+html.glass-lens:not(.perf-lite) body.era-l2008 :is(#lx08-top, #taskbar).gl-on { --gl-blur: 8px; --gl-hair: .3; }
+html.glass-lens:not(.perf-lite) body.era-l2008 :is(.menu-list, .su-card).gl-on { --gl-blur: 12px; }
+html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized) { background: rgba(237,233,227,.62);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
+html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized) .titlebar { background: linear-gradient(rgba(236,210,168,.7) 0%, rgba(220,178,122,.62) 48%, rgba(207,155,92,.62) 52%, rgba(197,140,76,.7) 100%); }
+html.glass-liquid:not(.perf-lite) body.era-l2008.l08-clear #windows .window:not(.maximized) .titlebar { background: linear-gradient(rgba(167,195,234,.7) 0%, rgba(135,171,221,.62) 48%, rgba(112,153,210,.62) 52%, rgba(95,137,198,.7) 100%); }
+html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized):not(.active) .titlebar { background: rgba(232,228,222,.6); }
+html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized) > .body { background: var(--bg); }

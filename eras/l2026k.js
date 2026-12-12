@@ -110,6 +110,11 @@
   /* ---------------------------------------------------------------- System Settings (small window) */
   APPS.lxkset = { eraOnly: true, name: 'System Settings', c: '#3daee9', size: [520, 400], menus: [], render: settings };
   ICON.lxkset = ICON.settings;
+  /* Glass effects (glassfx.js) with this era's own segmented look; redrawn when Setup Studio or Settings changes it */
+  function glassSeg(seg) {
+    const G = window.ErrorOSGlassFx, w = h('div', { class: 'lxk-gseg' });
+    return G.control(w, () => w.replaceChildren(seg('Glass effects', [['Off', 'off'], ['Blur', 'blur'], ['Liquid', 'liquid']], () => G.level(), v => G.set(v))));
+  }
   function settings(el) {
     el.classList.add('lxk-set');
     const sw = h('div', { class: 'lxk-sw', role: 'radiogroup', 'aria-label': 'Accent colour' });
@@ -125,6 +130,7 @@
       h('h2', {}, 'Appearance'),
       row('Accent colour', 'Used for highlights and selections', sw),
       row('Colours', 'Light or dark look', seg('Colours', [['Light', false], ['Dark', true]], () => !!store.get('lxk.dark', false), v => dark(v))),
+      window.ErrorOSGlassFx ? row('Glass effects', 'Solid, frosted blur or liquid glass', glassSeg(seg)) : null,
       h('h2', {}, 'Panel'),
       row('Panel position', 'Where the panel sits on screen', seg('Panel position', [['Bottom', false], ['Top', true]], () => !!store.get('lxk.top', false), v => panelTop(v))),
     ]));

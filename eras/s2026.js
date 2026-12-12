@@ -1807,6 +1807,14 @@ contacts|contactos|contacts|kontakte;recent|recientes|récents|neueste;favourite
     $('.sr-t', r).append(small);
     return r;
   }
+  /* Glass effects (glassfx.js), saved for this era: Off, Blur or Liquid glass in the era's own choice sheet */
+  function glassCard(screen) {
+    const G = window.ErrorOSGlassFx; if (!G) return null;
+    const r = pickRow(screen, 'Glass effects', G.LEVELS.map(v => G.NAMES[v]), () => G.NAMES[G.level()], v => { const k = G.LEVELS.find(x => G.NAMES[x] === v); if (k) G.set(k); });
+    const val = $('.sr-val', r), note = h('small', { class: 'sr-gfx-note' });
+    $('.sr-t', r).append(note);
+    return card(G.control(r, () => { val.textContent = G.NAMES[G.level()]; note.textContent = G.describe().note || G.HINT[G.level()]; }));
+  }
   function sliderRow(title, min, max, val, onInput, icons) {
     const inp = h('input', { type: 'range', min, max, value: val, 'aria-label': title, class: 'sr-range' });
     inp.addEventListener('input', () => { onInput(+inp.value); inp.style.setProperty('--p', ((inp.value - min) / (max - min)).toFixed(3)); });
@@ -1906,7 +1914,8 @@ contacts|contactos|contacts|kontakte;recent|recientes|récents|neueste;favourite
           sliderRow('Font size', 85, 125, s.font, v => { save({ font: v }); applyTheme(stage); }, ['<b style="font-size:11px">A</b>', '<b style="font-size:17px">A</b>'])),
         card(pickRow(screen, 'Navigation bar', ['Swipe gestures', 'Buttons'], () => (st().nav === 'buttons' ? 'Buttons' : 'Swipe gestures'), v => { save({ nav: v === 'Buttons' ? 'buttons' : 'gesture' }); applyTheme(stage); }),
           swRow('Edge panels', 'Swipe the handle on the right edge', s.edge, v => { save({ edge: v }); applyTheme(stage); }),
-          pickRow(screen, 'Screen timeout', ['30 seconds', '1 minute', '2 minutes', '10 minutes'], () => A.store.get('s26.timeout', '30 seconds'), v => A.store.set('s26.timeout', v)))];
+          pickRow(screen, 'Screen timeout', ['30 seconds', '1 minute', '2 minutes', '10 minutes'], () => A.store.get('s26.timeout', '30 seconds'), v => A.store.set('s26.timeout', v))),
+        glassCard(screen)];
     },
     battery: ({ screen, stage }) => {
       const pct = parseInt((($('.batt-pct', screen) || {}).textContent || '86'), 10) || 86;

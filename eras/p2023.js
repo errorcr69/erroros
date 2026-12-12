@@ -527,6 +527,13 @@
   }
 
   /* Wallpaper & style: previews, wallpapers, wallpaper colours / basic colours, themed icons, dark theme */
+  /* Glass effects (glassfx.js), saved for this era: a segmented row and its one-line meaning, kept in step */
+  function glassBlock(h) {
+    const G = window.ErrorOSGlassFx; if (!G) return [];
+    const note = h('p', { class: 'gfx-pnote' });
+    const box = h('div', { class: 'gfx-prow' }, G.segment({ cls: 'gfx-m3', short: true }), note);
+    return [h('h2', {}, 'Glass effects'), G.control(box, () => { note.textContent = G.describe().note || G.HINT[G.level()]; })];
+  }
   async function openStyle(api, from) {
     const { h, Phone } = api;
     const stage = stageOn(); if (!stage) return;
@@ -573,7 +580,8 @@
       h('div', { class: 'p23-sbody' }, preview,
         h('h2', {}, 'Wallpaper'), walls,
         h('h2', {}, 'Colour'), tabs, sw,
-        h('div', { class: 'p23-tlist' }, toggle('themed', 'Themed icons', 'App icons follow your colours'), toggle('dark', 'Dark theme', 'Easier on the eyes at night'))));
+        h('div', { class: 'p23-tlist' }, toggle('themed', 'Themed icons', 'App icons follow your colours'), toggle('dark', 'Dark theme', 'Easier on the eyes at night')),
+        ...glassBlock(h)));
     panel._close = close;
     paint();
     v.append(panel);

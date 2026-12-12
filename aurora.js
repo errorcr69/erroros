@@ -339,9 +339,19 @@ void main(){
     const wel = mk('div', 'aur-wel'); wel.setAttribute('aria-live', 'polite');
     const wh = mk('h2'), wp = mk('p'), enter = mk('button', 'aur-enter'); enter.type = 'button'; enter.textContent = 'Enter';
     wel.append(wh, wp, enter);
+    /* glass: the card, the password field, Sign in and Enter are Liquid Glass (ErrorOSGlass lens + a light that follows the
+       pointer or tilt, through glassfx.js), with an inner glow tinted by the sky's mood. The era's Glass effects level
+       decides: Liquid (the default here), Blur = plain frost, Off = a solid card. Smooth graphics: solid, no lens (CSS). */
+    const GFX = window.ErrorOSGlassFx, glassLv = GFX ? GFX.auroraLevel() : 'liquid';
+    O.classList.add('aur-g-' + glassLv);
+    const glow = mk('span', 'aur-glow', '<i class="aur-gi aur-gi-idle"></i><i class="aur-gi aur-gi-type"></i><i class="aur-gi aur-gi-storm"></i><i class="aur-gi aur-gi-flood"></i>');
+    glow.setAttribute('aria-hidden', 'true'); card.prepend(glow);
+    const enterGlow = mk('span', 'aur-glow aur-glow-pill', '<i class="aur-gi aur-gi-flood"></i>'); enterGlow.setAttribute('aria-hidden', 'true'); enter.prepend(enterGlow);
+    const glassEls = [card, field, go, enter];
     O.append(sky, ...tints, veil, clock, card, foot, wel, fx);
     if (static2D) O.classList.add('aur-static');
     if (opts.under) opts.under.before(O); else doc.body.append(O);
+    if (glassLv === 'liquid' && GFX && !lite()) glassEls.forEach(el => GFX.glassify(el, { kind: 'aur', own: 'aurora', k: el === card ? 2 : 1.3 }));
 
     /* ---- sky state, eased each frame */
     const H = () => { const r = innerWidth / innerHeight; return r <= .75 && innerHeight >= 600 ? .25 : r < 1 ? .3 : .33; }; // lake height (lower on phones, see aurora.css)
@@ -569,6 +579,7 @@ void main(){
       if (fadeDone) fadeDone();
       if (gl) { gl.free(); gl = null; }
       parts = []; sky.width = sky.height = 1; fx.width = fx.height = 1;
+      if (GFX) glassEls.forEach(el => GFX.unglassify(el));
       O.remove();
       if (cur === I) cur = null;
       resolve({ signedIn: !!signed });

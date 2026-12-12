@@ -1137,11 +1137,13 @@
   /* dress each surface: rim + press glow children, its own lens filter */
   function dress() {
     if (!on()) return;
-    root.classList.toggle('x27-lg', !lite());
-    root.classList.toggle('x27-lg-refract', canRefract && !lite());
+    // Glass effects (glassfx.js): Liquid keeps this era's lens, Blur keeps the rims but no refraction, Off neither
+    const lv = window.ErrorOSGlassFx ? window.ErrorOSGlassFx.level('2027') : 'liquid';
+    root.classList.toggle('x27-lg', !lite() && lv !== 'off');
+    root.classList.toggle('x27-lg-refract', canRefract && !lite() && lv === 'liquid');
     $$(SEL).forEach(el => {
       if (!el.querySelector(':scope > x-lg')) { const rimEl = document.createElement('x-lg'); rimEl.setAttribute('aria-hidden', 'true'); el.append(rimEl); el.classList.add('x27-lgs'); }
-      if (!canRefract || lite()) return;
+      if (!canRefract || lite() || lv !== 'liquid') return;
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
       const sz = `${Math.round(r.width)}x${Math.round(r.height)}`; if (el.dataset.lgSz === sz) return;
       el.dataset.lgSz = sz;
@@ -1177,7 +1179,7 @@
   /* specular rim faces the pointer: one quantised angle per surface, read-all-then-write in a frame */
   let raf = 0, pe = null;
   addEventListener('pointermove', e => {
-    if (!on() || lite() || e.buttons || e.pointerType === 'touch') return;
+    if (!on() || lite() || e.buttons || e.pointerType === 'touch' || !root.classList.contains('x27-lg')) return;
     pe = e; if (raf) return;
     raf = requestAnimationFrame(() => {
       raf = 0; const els = $$('.x27-lgs'), rs = els.map(el => el.getBoundingClientRect());

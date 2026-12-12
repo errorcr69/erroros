@@ -975,7 +975,7 @@ a{color:#0000cc}a:visited{color:#800080}a:hover{color:#ff6600}ul{margin:4px 0;pa
     const panel = (title, kids, special) => h('section', { class: 'xp-panel' + (special ? ' special' : '') }, h('button', { class: 'xp-ph', type: 'button', onclick: e => e.currentTarget.parentNode.classList.toggle('shut') }, h('span', {}, title), h('i', { html: I.chev })), h('div', { class: 'xp-pb' }, kids));
     let classic = false;
     const cats = [
-      ['Appearance and Themes', 'paint', ['Desktop eras', 'Phone eras']],
+      ['Appearance and Themes', 'paint', ['Background', 'Desktop eras', 'Phone eras']],
       ['Network and Internet Connections', 'browser', () => openApp('browser')],
       ['Add or Remove Programs', 'folder', () => openApp('files', 'apps')],
       ['Sounds, Speech, and Audio Devices', 'music', () => Desk().toggleFly('#qs-panel', $('#tray-icons'))],

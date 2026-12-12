@@ -198,7 +198,9 @@
         const card = (t, d) => { const b = h('button', { class: 'lxg-style' + (dark() === d ? ' on' : ''), type: 'button', 'aria-pressed': String(dark() === d) }, [h('i', { class: d ? 'dk' : 'lt' }), h('b', {}, t)]); b.onclick = () => { dark(d); show('look'); }; return b; };
         const c = accent();
         const sws = h('div', { class: 'lxg-sws', role: 'radiogroup', 'aria-label': 'Accent colour' }, ACCENTS.map(([n, v]) => { const b = h('button', { class: 'lxg-swb' + (v === c ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': String(v === c), title: n, 'aria-label': n, style: { background: v } }); b.onclick = () => { accent(v); show('look'); }; return b; }));
-        return [group('Style', [h('div', { class: 'lxg-styles' }, [card('Default', false), card('Dark', true)])]), group('Accent Colour', [sws])];
+        const G = window.ErrorOSGlassFx;
+        return [group('Style', [h('div', { class: 'lxg-styles' }, [card('Default', false), card('Dark', true)])]), group('Accent Colour', [sws]),
+          G ? group('Glass Effects', [row('Glass effects', 'Solid, frosted blur or liquid glass that bends light at its edges', G.segment({ cls: 'lxg-gseg', short: true }))]) : ''];
       }],
       disp: ['Displays', G.screen, () => [group('', [row('Resolution', Math.round(innerWidth * (devicePixelRatio || 1)) + ' × ' + Math.round(innerHeight * (devicePixelRatio || 1))), row('Refresh Rate', '60 Hz'), row('Scale', Math.round((devicePixelRatio || 1) * 100) + ' %'),
         row('Night Light', 'Warmer colours in the evening', sw(() => !!store.get('lxg.night', false), v => { store.set('lxg.night', v); body.classList.toggle('lxg-night', v); }, 'Night Light'))])]],

@@ -1,0 +1,284 @@
+/* ErrorOS "Glass effects" for the phone eras (glassfx.js sets html.glass-off | glass-blur | glass-liquid, glass-def while
+   the era runs on its own look, glass-lens while the Liquid Glass lens really runs). Desktop eras: glassfx.css.
+     Off     no live blur anywhere on the phone, solid surfaces (the same colours Smooth graphics uses)
+     Blur    the lock-screen buttons and cards, dock, search pill, shade, quick settings, app drawer and menus turn to
+             frosted glass in each era's own tint
+     Liquid  Blur, plus the lens (rim refraction with a colour fringe) and a specular rim that follows the pointer or the
+             tilt on the small and medium surfaces (glassfx.js CFG lists them per era)
+   Smooth graphics (html.perf-lite) drops every backdrop-filter (style.css): nothing here brings one back under it.
+   Only transform and opacity animate; nothing here animates at all. */
+
+/* ===================================================================== 1. Off, once picked: no live blur on the phone */
+html.glass-off:not(.glass-def) #phonestage *, html.glass-off:not(.glass-def) #phonestage *::before, html.glass-off:not(.glass-def) #phonestage *::after,
+html.glass-off:not(.glass-def) body.mode-phone > .menu-list, html.glass-off:not(.glass-def) body.mode-phone > .toast {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* the native Liquid Glass phones (liquidglass.js): the lens rule carries !important, so this one has to outrank it */
+html.glass-off:not(.glass-def).lg-ok #phonestage.lg-stage:not(.zooming) .lg { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.glass-off:not(.glass-def) #phonestage.lg-stage .lg-spec { display: none; }
+/* the glass lock-screen clock becomes plain white digits (Off and Blur: it is part of the Liquid look) */
+html:is(.glass-off:not(.glass-def), .glass-blur) #phonestage.lg-stage .p-lock-time.lg-clock { background: none; -webkit-text-fill-color: currentColor; color: #fff;
+  -webkit-text-stroke: 0; filter: drop-shadow(0 2px 10px rgba(10,0,40,.25)); }
+html:is(.glass-off:not(.glass-def), .glass-blur) #phonestage.lg-stage .p-lock-time.lg-clock::after { display: none; }
+/* folders (phonefx.js) everywhere */
+html.glass-off:not(.glass-def) #phonestage .px-fbox { background: #4a4a5e; }
+
+/* ===================================================================== 2. Blur on the native Liquid Glass phones (i2025, i2027) */
+/* the lens gives way to plain frost; the moving rims go */
+html.glass-blur.lg-ok:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg {
+  -webkit-backdrop-filter: blur(18px) saturate(1.7) brightness(1.04) !important; backdrop-filter: blur(18px) saturate(1.7) brightness(1.04) !important; }
+html.glass-blur #phonestage.lg-stage .lg-spec { display: none; }
+
+/* ===================================================================== 3. the phones whose own look is solid: Blur and Liquid */
+/* ---------- i2007 "Slab" (default Off): the lock bars, the silver dock shelf and the status bar turn to smoked glass ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.i2007 :is(.e7-top, .p-lock-bottom) {
+  background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.07) 38%, rgba(255,255,255,0) 39%, rgba(0,0,0,.28));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.i2007:not(.on-app) .p-status { -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.i2007 .p-dock {
+  background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,0) 1px), linear-gradient(rgba(211,216,222,.6), rgba(174,181,191,.52) 30%, rgba(134,142,153,.46) 31%, rgba(85,93,104,.54) 62%, rgba(44,49,56,.66));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+html.glass-lens:not(.perf-lite) #phonestage.i2007 .p-dock.gl-on { --gl-blur: 9px; --gl-sat: 1.4; --gl-hair: .3; }
+html.glass-lens:not(.perf-lite) #phonestage.i2007 .p-lock-bottom.gl-on { --gl-blur: 10px; --gl-sat: 1.3; --gl-hair: .2; }
+
+/* ---------- p2009 "Robot" (default Off) ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 :is(.p-dock, .p-search) { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 .p-dock {
+  background: linear-gradient(rgba(120,124,128,.42), rgba(52,54,56,.46) 50%, rgba(20,20,22,.52) 51%, rgba(28,29,31,.5)); border-color: rgba(255,255,255,.34); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 .p-search { background: linear-gradient(rgba(236,241,244,.4), rgba(186,196,202,.26)); border-color: rgba(255,255,255,.5); }
+/* the lock-screen tabs: brushed silver turns to clear silver glass (the green and amber drag colours stay) */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 :is(.slide-unlock:not(.p9-dragL) .knob, .slide-unlock:not(.p9-dragR) .p9-tab-r) {
+  background: linear-gradient(rgba(255,255,255,.8), rgba(236,238,242,.58) 40%, rgba(204,208,214,.5) 60%, rgba(178,182,188,.6)); border-color: rgba(70,74,80,.7);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 .p-shade { background: rgba(0,0,0,.66);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 .p-shade .p-notif { background: linear-gradient(rgba(255,255,255,.88), rgba(244,244,244,.84) 60%, rgba(230,230,230,.84)); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 .p-drawer { background: rgba(0,0,0,.62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+html.glass-lens:not(.perf-lite) #phonestage.p2009 :is(.p-dock, .p-search).gl-on { --gl-blur: 7px; --gl-sat: 1.5; }
+html.glass-lens:not(.perf-lite) #phonestage.p2009 :is(.knob, .p9-tab-r).gl-on { --gl-blur: 6px; --gl-sat: 1.5; --gl-hair: .3; }
+
+/* ---------- p2011 "Holo" (default Off) ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2011 .p-shade { background: rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2011 .p-shade .p-notif { background: rgba(0,0,0,.34); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2011 .p-drawer { background: rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2011 .p-dock { background: rgba(0,0,0,.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+html.glass-lens:not(.perf-lite) #phonestage.p2011 .p-dock.gl-on { --gl-blur: 7px; --gl-hair: .08; }
+
+/* ---------- p2014 "Material" (default Off): white cards become milk glass ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-search { background: rgba(255,255,255,.7);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-lock-notifs { background: rgba(224,224,224,.3); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-notif { background: rgba(255,255,255,.78);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-shade { background: rgba(0,0,0,.46);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-shade .p-notif { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,.84); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-drawer { -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-drawer .dr-grid { background: rgba(255,255,255,.8); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2014 .p-dock { background: rgba(0,0,0,.14);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+html.glass-lens:not(.perf-lite) #phonestage.p2014 .p-search.gl-on { --gl-blur: 9px; background: rgba(255,255,255,.62); }
+html.glass-lens:not(.perf-lite) #phonestage.p2014 .p-notif.gl-on { --gl-blur: 12px; }
+html.glass-lens:not(.perf-lite) #phonestage.p2014 .p-dock.gl-on { --gl-blur: 7px; --gl-hair: .1; }
+
+/* ---------- p2023 "Tonal" (default Off): its pill, lock buttons and cards, and the glass dock it once had ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2023 .p-lock-act { background: rgba(239,236,244,.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2023 .p-lock .p-notif { background: rgba(253,251,255,.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2023 .p-search { background: rgba(238,230,250,.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2023 .p-dock { background: rgba(255,255,255,.3); border-radius: 30px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2023 .p-shade { background: rgba(243,237,247,.74) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2023 .p-shade :is(.p-notif, .p23-nfoot button, .pn-clear) { background: rgba(253,251,255,.72); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2023 .p-drawer { background: color-mix(in srgb, var(--md-surface, #fdf7ff) 78%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); }
+html.glass-lens:not(.perf-lite) #phonestage.p2023 :is(.p-lock-act, .p-search, .p-dock).gl-on { --gl-blur: 9px; --gl-sat: 1.7; }
+html.glass-lens:not(.perf-lite) #phonestage.p2023 .p-lock .p-notif.gl-on { --gl-blur: 14px; }
+
+/* ---------- s2026 "One" (default Off: its shade blur sat behind a solid sheet) ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.s2026 .p-shade { background: color-mix(in srgb, var(--s26-bg, #f2f2f5) 70%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.s2026 .p-shade .p-notif { background: rgba(255,255,255,.74); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.s2026 .p-lock .p-notif { background: rgba(250,250,252,.68);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.s2026 .p-dock { background: rgba(255,255,255,.2); border-radius: 30px;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.s2026 .p-lock-act { -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+html.glass-lens:not(.perf-lite) #phonestage.s2026 .p-dock.gl-on { --gl-blur: 8px; --gl-sat: 1.7; }
+html.glass-lens:not(.perf-lite) #phonestage.s2026 .p-lock .p-notif.gl-on { --gl-blur: 14px; }
+
+/* ---------- n2026 "Dot" (default Off): smoked black glass ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.n2026 .p-lock-act { background: rgba(20,20,20,.46);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.n2026 .p-notif { background: rgba(18,18,18,.58);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.n2026 .p-search { background: rgba(16,16,16,.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.n2026 .p-dock { background: rgba(16,16,16,.36); border-radius: 26px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.n2026 :is(.p-shade, .p-drawer) { background: rgba(0,0,0,.62);
+  -webkit-backdrop-filter: blur(26px) saturate(1.1); backdrop-filter: blur(26px) saturate(1.1); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.n2026 .p-shade .p-notif { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(22,22,22,.66); }
+html.glass-lens:not(.perf-lite) #phonestage.n2026 .gl-on { --gl-sat: 1.2; --gl-hair: .1; }
+html.glass-lens:not(.perf-lite) #phonestage.n2026 :is(.p-lock-act, .p-search, .p-dock).gl-on { --gl-blur: 8px; }
+html.glass-lens:not(.perf-lite) #phonestage.n2026 .p-notif.gl-on { --gl-blur: 14px; }
+
+/* ---------- o2026 and x2026 "Open" (default Off): a real frosted shade instead of the pre-blurred picture ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-lock-act:not(.on) { background: rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.05); backdrop-filter: blur(14px) saturate(1.05); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-lock .p-notif { background: rgba(16,20,36,.46);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-shade { background: linear-gradient(rgba(6,10,26,.46), rgba(6,10,26,.62));
+  -webkit-backdrop-filter: blur(32px) saturate(1.4); backdrop-filter: blur(32px) saturate(1.4); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-shade .p-notif { background: rgba(255,255,255,.82); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-drawer { background: rgba(8,12,30,.56);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-dock { background: rgba(255,255,255,.14); border-radius: 30px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+html.glass-lens:not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-dock.gl-on { --gl-blur: 8px; --gl-sat: 1.6; }
+html.glass-lens:not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-lock-act.gl-on { --gl-blur: 9px; --gl-sat: 1.05; }
+html.glass-lens:not(.perf-lite) #phonestage:is(.o2026, .x2026) .p-lock .p-notif.gl-on { --gl-blur: 14px; }
+
+/* ---------- v2026 "Vivid" (default Off) ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .p-lock-act { background: rgba(255,255,255,.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .p-lock .p-notif { background: rgba(255,255,255,.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .p-dock { background: rgba(255,255,255,.28);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .p-shade { background: linear-gradient(rgba(238,241,251,.64), rgba(238,241,251,.76));
+  -webkit-backdrop-filter: blur(32px) saturate(1.5); backdrop-filter: blur(32px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .p-shade .p-notif { background: rgba(255,255,255,.78); }
+html.glass-lens:not(.perf-lite) #phonestage.v2026 :is(.p-lock-act, .p-dock).gl-on { --gl-blur: 8px; --gl-sat: 1.7; }
+html.glass-lens:not(.perf-lite) #phonestage.v2026 .p-lock .p-notif.gl-on { --gl-blur: 14px; }
+
+/* ---------- o2026, x2026, v2026 control centre: live frost instead of the pre-blurred wallpaper picture ---------- */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.o2026 .ao-cc { background: linear-gradient(rgba(20,14,52,.4), rgba(12,10,36,.62));
+  -webkit-backdrop-filter: blur(34px) saturate(1.5); backdrop-filter: blur(34px) saturate(1.5); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.x2026 .xo-cc { background: linear-gradient(rgba(4,8,22,.5), rgba(4,8,22,.7));
+  -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .vo-cc { background: linear-gradient(rgba(232,236,250,.56), rgba(232,236,250,.7));
+  -webkit-backdrop-filter: blur(34px) saturate(1.6); backdrop-filter: blur(34px) saturate(1.6); }
+/* the tiles get a glass edge: a hair-line rim and a faint top sheen */
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage:is(.o2026, .x2026) :is(.ao-cc, .xo-cc) :is(.ao-big:not(.on), .xo-big:not(.on), .ao-media, .xo-media, .vx-slider, .ao-dic, .xo-dic, .ao-hb, .xo-hb) {
+  background-image: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,0) 60%); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3), inset 0 1px 0 rgba(255,255,255,.16); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .vo-cc :is(.vo-card:not(.vo-sl), .vx-slider, .sq-ic, .vo-hb) { background-color: rgba(255,255,255,.52);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.8), 0 4px 16px rgba(40,50,120,.07); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .vo-cc .vx-slider { background-color: rgba(22,25,58,.17); }
+html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.v2026 .vo-cc .vo-sq.on .sq-ic { background-color: var(--vo-acc); }
+/* Liquid: the tiles take the moving specular rim. They sit inside the frosted panel (a backdrop root), where a lens would
+   only see the panel's own tint and turn the tile dark, so the panel's frost is what shows through them */
+html.glass-lens:not(.perf-lite) #phonestage :is(.ao-cc, .xo-cc, .vo-cc) .gl-rim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; --gl-hair: .22; --gl-sheen: .16; }
+html.glass-lens:not(.perf-lite) #phonestage .vo-cc .gl-rim { --gl-hair: .5; }
+
+/* ===================================================================== 4. the phones that already blur: Liquid tints */
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-dock.gl-on { --gl-blur: 14px; --gl-sat: 1.9; --gl-hair: .3; background: rgba(232,232,236,.3); }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-ccp.gl-on { --gl-blur: 18px; --gl-sat: 1.8; }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-fold-ic.gl-on { --gl-blur: 8px; --gl-sat: 1.5; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-dock.gl-on { --gl-blur: 12px; --gl-sat: 1.8; background: rgba(255,255,255,.2); }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-lock-act.gl-on { --gl-blur: 9px; --gl-sat: 1.6; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-notif.gl-on { --gl-blur: 16px; --gl-sat: 1.6; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .cc-mod.gl-on { --gl-blur: 12px; }
+html.glass-lens:not(.perf-lite) #phonestage.g2026 :is(.p-lock-act, .p-search).gl-on { --gl-blur: 9px; --gl-sat: 1.6; background: rgba(246,249,255,.62); }
+html.glass-lens:not(.perf-lite) #phonestage.g2026 .p-lock .p-notif.gl-on { --gl-blur: 14px; background: rgba(246,249,255,.72); }
+html.glass-lens:not(.perf-lite) #phonestage.g2026 .p-dock.gl-on { --gl-blur: 8px; --gl-sat: 1.4; margin: 0 12px 12px; padding: 8px 0; border-radius: 30px;
+  background: rgba(246,249,255,.2); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+html.glass-lens:not(.perf-lite) #phonestage .px-fbox.gl-on { --gl-blur: 18px; --gl-sat: 1.6; }
+
+/* ===================================================================== 5. Off on the phones that blur on their own:
+   solid surfaces, the colours each era already uses for Smooth graphics */
+html.glass-off:not(.glass-def) #phonestage.i2013 .p-dock { background: rgba(214,218,232,.97) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013 .p-nc { background: rgba(22,22,26,.97) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013 .i13-ccp { background: rgb(240,240,243) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013 .p-appbar { background: rgb(248,248,248) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013 .p-recents { background: rgba(24,24,26,.97) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013 .p-app-ic .ic.i13-fold-ic { background: rgb(196,200,214) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013 :is(.i13-fview, .i13-spot) { background: rgba(40,40,50,.96) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013 .p-nav { background: rgba(0,0,0,.62) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2013.on-app .p-nav { background: rgb(246,246,247) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .p-dock { background: rgb(118,114,148) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 :is(.p-notif, .p-nc .p-notif) { background: rgb(246,246,248) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .cc-slider { background: rgb(70,70,78) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .p-lock-act:not(.on) { background: rgb(44,44,54) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .p-cc { background: rgba(16,16,22,.94) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .cc-mod { background: rgb(52,52,60) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .p-recents { background: rgba(6,6,16,.9) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .p-appbar { background: rgb(248,248,248) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .p-appview:is([data-app="calc"], [data-app="camera"]) .p-appbar { background: #000 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2017 .p-appview[data-app="terminal"] .p-appbar { background: #161618 !important; }
+html.glass-off:not(.glass-def) #phonestage.g2026 .p-shade { background: var(--md-sc) !important; }
+html.glass-off:not(.glass-def) #phonestage.g2026 :is(.p-lock-notifs .p-notif, .p-lock-act, .p-search) { background: var(--md-surface, #f6f9ff) !important; }
+/* i2025 and i2027 */
+html.glass-off:not(.glass-def) #phonestage.i2025 :is(.p-wx, .p-calw) { background: linear-gradient(180deg, #4a3aa8, #35278a) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .p-search { background: #5b3aa6 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .p-dock { background: linear-gradient(180deg, #8a3a8e, #6f2f86) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .p-notif { background: linear-gradient(180deg, #4b3b8f, #3a2c78) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 :is(.p-lock-act, .i25-nc-act) { background: #3a2c6e !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 :is(.p-lock-act, .i25-nc-act).on { background: #f4f4f6 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .p-cc { background: #0e0a1ef5 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 :is(.cc-mod, .i25-ccbtn) { background: #2e2a40 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .p-recents { background: #0e0a1ef5 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .p-appbar :is(.ab-back, .ab-more) { background: #fff !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025.i25-dark-app .p-appbar :is(.ab-back, .ab-more) { background: #2c2c2e !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .p-appbar { background: #f2f2f7 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025.i25-dark-app .p-appbar { background: #000 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 :is(.notepad, .browser) .toolbar { background: #fff !important; }
+html.glass-off:not(.glass-def) #phonestage.i2025 .toast, html.glass-off:not(.glass-def) body.phone-i2025 > .toast { background: #281e3cf5 !important; }
+html.glass-off:not(.glass-def) body.phone-i2025 > .menu-list { background: #fafafcfa !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 :is(.p-wx, .p-calw) { background: linear-gradient(180deg, #3a2f80, #2b2368) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .p-search { background: #3b3080 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .p-dock { background: linear-gradient(180deg, #3a2f7a, #2c2466) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .p-notif { background: linear-gradient(180deg, #3c3180, #2d2568) !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 :is(.p-lock-act, .i27-nc-act) { background: #3a2c6e !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 :is(.p-lock-act, .i27-nc-act).on { background: #f4f4f6 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 :is(.p-cc, .p-recents) { background: #0e0a1ef5 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 :is(.cc-mod, .i27-ccbtn) { background: #2b2840 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .cc-round:not(.on) { background: #3d3a55 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .p-appbar :is(.ab-back, .ab-more) { background: #2a2838 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .p-appbar { background: #0b0a14 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 :is(.notepad, .browser) .toolbar { background: #24223a !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .toast, html.glass-off:not(.glass-def) body.phone-i2027 > .toast { background: #281e3cf5 !important; }
+html.glass-off:not(.glass-def) body.phone-i2027 > .menu-list { background: #2a2838fa !important; }
+/* their Liquid Glass extras (liquidglass.css): app-bar buttons, the tab bar, glass icons */
+html.glass-off:not(.glass-def) #phonestage.lg-stage .p-appview .p-appbar .lg { background: #f2f2f6 !important; }
+html.glass-off:not(.glass-def) #phonestage.lg-stage .p-appview.lg-over-dark .p-appbar .lg { background: #2c2c33 !important; }
+html.glass-off:not(.glass-def) #phonestage.lg-stage .ap-phone .ap-tabs.lg { background: #f4f4f7 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027.lg-stage .ap-phone .ap-tabs.lg { background: #26243a !important; }
+html.glass-off:not(.glass-def) body:is(.lg-icons-clear, .lg-icons-tinted) #phonestage.lg-stage .p-app-ic .ic { background: rgba(120,120,140,.9) !important; }
+html.glass-off:not(.glass-def) body.lg-icons-tinted #phonestage.lg-stage .p-app-ic .ic { background: #241a10 !important; }
+/* the shared iOS extras (ioswow.js: menus behind a held icon, alerts, sheets) */
+html.glass-off:not(.glass-def) #phonestage.iw .iw-ht-bg { background: rgba(8,6,20,.62) !important; }
+html.glass-off:not(.glass-def) #phonestage.iw .iw-ht-menu { background: #f2f2f7 !important; }
+html.glass-off:not(.glass-def) #phonestage.i2027 .iw-ht-menu { background: #231f36 !important; }
+html.glass-off:not(.glass-def) #phonestage.iw .iw-alert-card { background: #f2f2f7 !important; }
+html.glass-off:not(.glass-def) #phonestage.iw .iw-sbg { background: #15122a !important; }
+html.glass-off:not(.glass-def) #phonestage.iw .iw-ccx-card { background: #2a2640 !important; }
+html.glass-off:not(.glass-def) #phonestage.iw .iw-catc { background: #3a3358 !important; }
+html.glass-off:not(.glass-def) #phonestage.ios .p-shade { background: rgba(22,22,30,.97) !important; }
+
+/* ===================================================================== 6. the Glass effects row in the phones' own Settings pages */
+#phonestage .gfx-prow { display: flex; flex-direction: column; gap: 8px; }
+#phonestage .gfx-prow .gfx-seg { display: flex; width: 100%; box-sizing: border-box; }
+#phonestage .gfx-prow .gfx-seg button { flex: 1; min-width: 0; height: 34px; padding: 0 6px; }
+#phonestage .gfx-prow .gfx-pnote { margin: 0; font-size: 12.5px; line-height: 1.35; opacity: .7; }
+#phonestage .gfx-prow .gfx-ptitle { font-size: 16px; }
+/* the shared Settings row on narrow phones: keep the select inside the screen */
+#phonestage .settings .gfx-glass .switch { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; }
+#phonestage .settings .gfx-glass .gfx-select { max-width: 60%; }
+/* p2023 and g2026 Wallpaper & style: a tonal segmented button */
+#phonestage .gfx-seg.gfx-m3 { gap: 0; padding: 0; border-radius: 20px; background: none; box-shadow: inset 0 0 0 1px var(--md-outline, #79747e); overflow: hidden; }
+#phonestage .gfx-seg.gfx-m3 button { height: 40px; border-radius: 0; font-weight: 500; font-size: 14px; color: var(--md-on-surface, #1d1b20); }
+#phonestage .gfx-seg.gfx-m3 button + button { box-shadow: inset 1px 0 0 var(--md-outline, #79747e); }
+#phonestage .gfx-seg.gfx-m3 button.on { background: var(--md-secondary-container, #e8def8); color: var(--md-on-secondary-container, #1d192b); }
+#phonestage .gfx-seg.gfx-m3 button:focus-visible { outline: 2px solid var(--md-primary, #6750a4); outline-offset: -3px; }
+#phonestage :is(.p23-style, .g26-style) .gfx-prow { margin: 0 0 24px; }
+/* the 2007 slab lays every settings row out sideways: stack the glass row (picker line, then its note) */
+#phonestage.i2007 .p-appbody .settings .gfx-glass { flex-direction: column; align-items: stretch; gap: 2px; }
+#phonestage.i2007 .p-appbody .settings .gfx-glass .switch { flex-wrap: nowrap; justify-content: space-between; }
+#phonestage.i2007 .p-appbody .settings .gfx-glass .gfx-glass-note { margin: 0; text-align: left; }

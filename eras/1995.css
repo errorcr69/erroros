@@ -869,3 +869,9 @@ body.era-1995 .window .ap.ap-weather .we-range i { background: #000080 !importan
 body.era-1995 .window .ap.ap-weather .we-temp { font: bold 28px/1 var(--font) !important; }
 body.era-1995 .window .ap .cam-shutter::after { content: "Capture"; }
 body.era-1995 .window .ap .mp-frame, body.era-1995 .window .ap .mp-wrap { box-shadow: var(--sunken); }
+/* Glass effects box on the Appearance tab (glassfx.js) */
+body.era-1995 .w95-gfx { margin: 8px 0 0; }
+body.era-1995 .w95-gfx .gfx-glass .switch { display: flex; align-items: center; gap: 6px; }
+body.era-1995 .w95-gfx .gfx-glass-note { margin: 4px 0 0; }
+/* the era lists scroll instead of squashing their rows (the phone list is longer than the box) */
+body.era-1995 .w95-disp .era-row .era-pick { flex: none; }

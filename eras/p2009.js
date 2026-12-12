@@ -553,6 +553,13 @@
     const tileSet = k => v => { const t = tile(k); if (t && t.classList.contains('on') !== v) t.click(); };
     const flag = (key, def) => [() => api.store.get(key, def), v => api.store.set(key, v)];
     const page = (name, nodes) => () => { sub.replaceChildren(...nodes()); show(sub, name); };
+    /* Glass effects (glassfx.js), saved for this era: the row shows the level, a tap opens the three choices */
+    const glassRow = () => {
+      const G = window.ErrorOSGlassFx; if (!G) return null;
+      const r = row('', 'Glass effects', ' ', e => { const b = e.currentTarget.getBoundingClientRect(); G.pick(b.left + 24, b.top + 12); });
+      const sm = r.querySelector('small');
+      return G.control(r, () => { sm.textContent = G.summary(); });
+    };
     const bright = () => scr.querySelector('.qs-bright input');
     const list = [
       ['eras', 'Eras', 'Pick another desktop or phone', () => show(set, 'Eras')],
@@ -574,7 +581,7 @@
         r.oninput = () => { const q = bright(); if (q) { q.value = r.value; q.dispatchEvent(new Event('input', { bubbles: true })); } if (S.power && S.power._paint) S.power._paint(); };
         return [h('label', { class: 'p9-row p9-range' }, h('span', { class: 'p9-row-txt' }, h('b', {}, 'Brightness')), r),
           chk('Animation', 'Show animation when opening & closing windows', () => !api.store.get('noMotion', false), v => { api.store.set('noMotion', !v); document.body.classList.toggle('no-motion', !v); }),
-          info('Screen timeout', 'Screen turns off after 1 minute')];
+          info('Screen timeout', 'Screen turns off after 1 minute'), glassRow()];
       })],
       ['location', 'Location & security', 'Set My Location, screen unlock, SIM card lock', page('Location & security', () => [
         head('My Location'), chk('Use wireless networks', 'Location seen in applications', ...flag('p9wnet', true)),

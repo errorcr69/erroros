@@ -555,7 +555,10 @@ const Bloom = (() => {
    ===================================================================== */
 const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4))));
-const SHARE_KEYS = ['v', 'e', 't', 'w', 'c', 'a', 'l', 'p', 'o'];
+const SHARE_KEYS = ['v', 'e', 't', 'w', 'c', 'a', 'l', 'p', 'o', 'g'];
+/* Glass effects (glassfx.js): saved per era by that module (deskera.glass.<era>); a share link carries it as g = 0..2 */
+const GL = () => window.ErrorOSGlassFx;
+const GLV = ['off', 'blur', 'liquid'];
 // only wallpapers the desktop picker offers (no phone-only art, never "photo")
 function wallOk(id) {
   const w = W(); if (id === '') return true;
@@ -565,6 +568,7 @@ function wallOk(id) {
 function encode() {
   const o = { v: 1, e: eraId(), t: TB.indexOf(cur.tb), w: WK.reduce((m, k, i) => m | (cur.w[k] ? 1 << i : 0), 0), c: CS.findIndex(c => c[0] === cur.cs), a: cur.ac, l: cur.live, p: wallId() };
   const pos = WK.map(k => cur.pos[k] || [-1, -1]).flat(); if (pos.some(n => n >= 0)) o.o = pos;
+  if (GL() && GL().saved()) o.g = GLV.indexOf(GL().level());
   return b64u(JSON.stringify(o));
 }
 function decode(str) {
@@ -579,7 +583,8 @@ function decode(str) {
   const era = typeof o.e === 'string' && /^[a-z0-9]{1,12}$/.test(o.e) && A.ERAS.some(e => e.id === o.e && e.kind === 'desk') ? o.e : '';
   const wall = typeof o.p === 'string' && wallOk(o.p) ? o.p : null;
   s.live = o.l === 1 && wall === LIVE_ID ? 1 : 0;   // live only goes with the Bloom Harbor wallpaper it animates
-  return { s, era, wall };
+  const glass = Number.isInteger(o.g) && o.g >= 0 && o.g <= 2 ? GLV[o.g] : null;
+  return { s, era, wall, glass };
 }
 const shareLink = () => location.origin + location.pathname + '?era=' + encodeURIComponent(eraId()) + '#setup=' + encode();
 function copyText(t) {
@@ -605,6 +610,7 @@ function sharePrompt(p) {
   if (s.w.clock) items.push('Clock style: ' + CS.find(c => c[0] === s.cs)[1]);
   if (p.wall !== null) { const w = W() && W().byId(p.wall); items.push('Wallpaper: ' + (p.wall === '' ? 'era default' : w ? w.name : p.wall) + (p.wall === LIVE_ID && s.live ? ' (live)' : '')); }
   items.push('Accent: ' + ACC_NAMES[s.ac]);
+  if (p.glass && GL()) items.push('Glass effects: ' + GL().NAMES[p.glass]);
   const ok = E('button', 'su-btn su-pri', { type: 'button', text: 'Apply' }), no = E('button', 'su-btn', { type: 'button', text: 'Not now' });
   const box = E('div', 'su-ask', { role: 'alertdialog', 'aria-modal': 'false', 'aria-labelledby': 'su-ask-t', 'data-skin': skin() },
     E('div', 'su-ask-in', null, E('div', 'su-ask-ic', null, icon('sliders')), E('h2', '', { id: 'su-ask-t', text: 'Apply this shared setup?' }),
@@ -614,10 +620,10 @@ function sharePrompt(p) {
   const done = () => { clearHash(); box.classList.remove('in'); setTimeout(() => box.remove(), 200); };
   ok.onclick = () => {
     if (other) {   // the link names another desktop era: save it there, then open that era
-      store.set('setup.' + other, s); if (p.wall !== null) setWall(p.wall, other);
+      store.set('setup.' + other, s); if (p.wall !== null) setWall(p.wall, other); if (p.glass && GL()) GL().set(p.glass, other);
       clearHash(); location.assign(location.pathname + '?era=' + encodeURIComponent(other)); return;
     }
-    cur = s; cur.look = ''; save(); if (p.wall !== null) setWall(p.wall); applyAll(true); done(); toast('Shared setup applied'); sfx('notify');
+    cur = s; cur.look = ''; save(); if (p.wall !== null) setWall(p.wall); if (p.glass && GL()) GL().set(p.glass); applyAll(true); done(); toast('Shared setup applied'); sfx('notify');
   };
   no.onclick = done;
   box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(); } });
@@ -638,6 +644,7 @@ const ITEMS = [
   ['look', 'Pick a look', 'Ready-made setups'],
   ['share', 'Share my setup', 'Copy a link to this desktop'],
   ['wall', 'New wallpaper', 'Bloom Harbor, still or live'],
+  ['glass', 'Glass effects', 'Off, Blur or Liquid glass'],
 ];
 let panel = null, sel = 'island', lastFocus = null;
 function isOn(k) {
@@ -646,6 +653,7 @@ function isOn(k) {
   if (k === 'look') return !!cur.look;
   if (k === 'share') return !!shared;
   if (k === 'wall') return wallId() === LIVE_ID;
+  if (k === 'glass') return !!GL() && GL().level() !== 'off';
   return false;
 }
 const disabled = k => (k === 'island' || k === 'side') && !modes().includes(k);
@@ -655,6 +663,7 @@ function toggleItem(k) {
   else if (WK.includes(k)) setWidget(k, !cur.w[k]);
   else if (k === 'wall') { if (wallId() === LIVE_ID) { cur.live = 0; setWall(''); } else { cur.live = still() ? 0 : 1; setWall(LIVE_ID); } cur.look = ''; save(); Bloom.sync(); }
   else if (k === 'share') { doShare(); }
+  else if (k === 'glass') { const G = GL(); if (G) G.set(G.level() !== 'off' ? 'off' : G.def() !== 'off' ? G.def() : 'blur'); } // on/off switch; the detail picks Blur or Liquid
   else if (k === 'look') { select(k); return; }
   sfx('tap'); select(k);
 }
@@ -666,7 +675,7 @@ function doShare() {
 function open(k) {
   if (!deskEra() || !isDesk()) { toast('Setup Studio works in the desktop eras'); return; }
   if (!uiCss) { need('setup-panel.css').then(() => { uiCss = 1; open(k); }, () => toast('Setup Studio could not load')); return; }
-  if (k) sel = k === 'clock' || WK.includes(k) || ITEMS.some(i => i[0] === k) ? k : sel;
+  if (k) sel = typeof k === 'string' && (k === 'clock' || WK.includes(k) || ITEMS.some(i => i[0] === k)) ? k : sel;
   if (panel) { refreshPanel(); return; }
   lastFocus = document.activeElement;
   A.Menu.closeAll && A.Menu.closeAll(); A.Desk && A.Desk.closeFlyouts && A.Desk.closeFlyouts();
@@ -708,11 +717,14 @@ function refreshPanel() {
     r.classList.toggle('on', on); r.classList.toggle('sel', k === sel); r.classList.toggle('dis', dis);
     const c = $('.su-chk', r); c.setAttribute('aria-checked', String(on)); c.setAttribute('aria-disabled', String(dis));
     $('.su-lab', r).setAttribute('aria-current', k === sel ? 'true' : 'false');
+    if (k === 'glass' && GL()) $('.su-lab small', r).textContent = 'Now: ' + GL().NAMES[GL().level()];
   });
   const pr = $('.su-prog', panel); pr.firstChild.style.transform = `scaleX(${n / ITEMS.length})`; pr.lastChild.textContent = `${n} of ${ITEMS.length} set up`;
   const d = $('.su-detail', panel); d.replaceChildren(...detail(sel).filter(Boolean));
 }
 const seg = (opts, val, on) => E('div', 'su-seg', { role: 'radiogroup' }, opts.map(([v, label, dis]) => E('button', 'su-segb' + (v === val ? ' on' : ''), { type: 'button', role: 'radio', 'aria-checked': String(v === val), disabled: dis || null, onclick: () => on(v) }, label)));
+// Settings and other tabs change the glass level too: keep the checklist and the options in step
+document.addEventListener('erroros:glass', () => refreshPanel());
 const sw = (label, on, act) => E('button', 'su-sw' + (on ? ' on' : ''), { type: 'button', role: 'switch', 'aria-checked': String(on), onclick: act }, E('i'), E('span', '', { text: label }));
 function tbPreview(m) { return E('div', 'su-tbpv', { 'data-tb': m }, E('i', 'su-tbpv-bar'), E('i', 'su-tbpv-w')); }
 function detail(k) {
@@ -746,9 +758,18 @@ function detail(k) {
   if (k === 'share') {
     const f = E('input', 'su-field', { type: 'text', readonly: true, 'aria-label': 'Share link', spellcheck: 'false' }); f.value = shareLink();
     f.addEventListener('focus', () => f.select());
-    return [...h('Share my setup', 'A link with your taskbar, widgets, clock style, accent and wallpaper. Your files and photos never go in it.'),
+    return [...h('Share my setup', 'A link with your taskbar, widgets, clock style, accent, wallpaper and glass level. Your files and photos never go in it.'),
       E('div', 'su-share', null, f, E('button', 'su-btn su-pri', { type: 'button', onclick: () => { f.value = doShare(); } }, icon('copy'), E('span', '', { text: 'Copy link' }))),
       shared ? E('p', 'su-ok', { text: 'Copied. Whoever opens it is asked before anything changes.' }) : null];
+  }
+  if (k === 'glass') {
+    const G = GL(); if (!G) return h('Glass effects', 'Glass effects are not available here.');
+    const lv = G.level(), info = G.describe();
+    return [...h('Glass effects', 'How see-through this desktop is: the taskbar, Start, menus, flyouts, these widgets and window title bars. Saved for this era, the same choice as in Settings.'),
+      E('div', 'su-cards su-gls', { role: 'radiogroup', 'aria-label': 'Glass effects' }, G.LEVELS.map(v => E('button', 'su-card-o' + (lv === v ? ' on' : ''),
+        { type: 'button', role: 'radio', 'aria-checked': String(lv === v), title: G.HINT[v], onclick: () => { G.set(v); sfx('tap'); } },
+        E('div', 'su-glpv', { 'data-l': v }, E('i')), E('span', '', { text: G.NAMES[v] })))),
+      E('p', 'su-muted su-tip', { text: info.note || (info.hint + '.' + (info.saved ? '' : ' This is the era\u2019s own look.')) })];
   }
   if (k === 'wall') {
     const on = wallId() === LIVE_ID, w = W() && W().byId(LIVE_ID);

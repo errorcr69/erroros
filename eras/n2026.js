@@ -1064,6 +1064,12 @@
     if (!page) return;
     let n = 0; const go = () => { const host = scr() && [...scr().querySelectorAll('.p-appview[data-app="settings"]:not(.closing) .n26-set')].pop(); if (host && host._go) host._go(page); else if (n++ < 10) setTimeout(go, 60); }; setTimeout(go, 60);
   }
+  /* Glass effects (glassfx.js), saved for this era: three radio rows, kept in step when the level changes elsewhere */
+  function glassGroup() {
+    const G = window.ErrorOSGlassFx; if (!G) return null;
+    const g = group('Glass effects', ...radio('n26-glass', G.LEVELS.map(k => [k, G.NAMES[k], G.HINT[k]]), G.level(), x => G.set(x)));
+    return G.control(g, () => { g.querySelectorAll('input[name="n26-glass"]').forEach(i => { i.checked = i.value === G.level(); }); });
+  }
   function dressSettings(v) {
     const { h, $, Phone } = A;
     const body = v.querySelector('.p-appbody'), old = body && body.querySelector('.settings');
@@ -1082,7 +1088,8 @@
       bt: ['Devices', () => { const dev = (n, sub) => { const s = h('small', {}, sub); return row(IC.bt, n, null, null, () => { s.textContent = s.textContent === 'Connected' ? 'Saved' : 'Connected'; fx('n26-tap', 'select'); }); }; return h('div', {}, group(null, tileSw('bt', 'Bluetooth', null, IC.bt)), group('Saved devices', dev('Bud · 3', 'Connected'), dev('Dot Watch', 'Saved'), dev('Car audio', 'Saved'))); }],
       display: ['Display', () => h('div', {},
         group('Brightness', dotSlider('Brightness', (A.store.get('pbright', 100) - 20) / 80, x => { const val = Math.round(20 + x * 80); A.store.set('pbright', val); const d = screen.querySelector('.p-dim'); if (d) d.style.opacity = ((100 - val) / 100 * .8).toFixed(2); const r = screen.querySelector('.qs-bright input'); if (r) { r.value = val; r.dispatchEvent(new Event('input')); } })),
-        group(null, row(IC.moon, 'Dark theme', 'Dot OS is always dark'), row(IC.phone, 'Always-on display', 'The power key shows the time on black', sw(P().aod, 'Always-on display', x => setP('aod', x)))))],
+        group(null, row(IC.moon, 'Dark theme', 'Dot OS is always dark'), row(IC.phone, 'Always-on display', 'The power key shows the time on black', sw(P().aod, 'Always-on display', x => setP('aod', x)))),
+        glassGroup())],
       sound: ['Sound', () => h('div', {},
         group('Volume', dotSlider('Volume', volLevel() / 100, x => setVol(x * 100, true))),
         group(null, row(IC.vol, 'System sounds', 'Taps, locks and alerts', sw(!window.ErrorOSSfx || ErrorOSSfx.enabled, 'System sounds', x => window.ErrorOSSfx && ErrorOSSfx.setEnabled(x))),

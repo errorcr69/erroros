@@ -695,7 +695,8 @@ function appSettings(el, ctx) {
       window.ErrorOSDevice ? ErrorOSDevice.storageBlock() : null),
     window.ErrorOSWalls ? h('section', {}, h('h3', {}, 'Background'),
       h('button', { class: 'btn', onclick: () => ErrorOSWalls.open() }, 'Choose wallpaper…'),
-      window.ErrorOSSetup && ErrorOSSetup.supported() ? h('button', { class: 'btn', style: { marginLeft: '8px' }, onclick: () => ErrorOSSetup.open() }, 'Setup Studio…') : null) : null));
+      window.ErrorOSSetup && ErrorOSSetup.supported() ? h('button', { class: 'btn', style: { marginLeft: '8px' }, onclick: () => ErrorOSSetup.open() }, 'Setup Studio…') : null,
+      window.ErrorOSGlassFx ? ErrorOSGlassFx.settingsRow() : null) : null)); // Glass effects (glassfx.js), saved for this era
   { const st = $('.settings', el); if (st) st.append(signinSection()); } // after Background
   void ctx;
 }
