@@ -20,16 +20,20 @@
     D('p2023-wall', 'Pastel Bloom', 'eras/p2023-wall.webp'),
   ];
   // the gallery: rendered for both shapes
-  const EXTRA = [['dawn-lake', 'Dawn Lake'], ['ocean', 'Ocean'], ['milky-way', 'Milky Way'], ['forest-fog', 'Forest Fog'],
+  const EXTRA = [['bloom-harbor', 'Bloom Harbor'], ['dawn-lake', 'Dawn Lake'], ['ocean', 'Ocean'], ['milky-way', 'Milky Way'], ['forest-fog', 'Forest Fog'],
     ['cloud-sea', 'Cloud Sea'], ['mesh', 'Gradient Mesh'], ['liquid-metal', 'Liquid Metal'], ['neon-city', 'Neon City']]
+    .map(([id, name]) => D(id, name, 'walls/' + id + '.webp', { phone: 'walls/' + id + '-phone.webp', phoneThumb: 'walls/thumbs/' + id + '-phone.webp' }));
+  // Ink collection: monochrome ink-anime art (AI-made with ImagineArt / Nano Banana, checked clean of watermarks)
+  const INK = [['ink-beats', 'Ink · Headphones'], ['ink-ponytail', 'Ink · Ponytail'], ['ink-visor', 'Ink · Visor'], ['ink-reader', 'Ink · Reader'],
+    ['ink-hood', 'Ink · Night Cat']]
     .map(([id, name]) => D(id, name, 'walls/' + id + '.webp', { phone: 'walls/' + id + '-phone.webp', phoneThumb: 'walls/thumbs/' + id + '-phone.webp' }));
   const TILES = [D('95-clouds', 'Clouds', 'walls/95-clouds.webp', { tile: true }), D('95-weave', 'Weave', 'walls/95-weave.webp', { tile: true }),
     D('95-bricks', 'Bricks', 'walls/95-bricks.webp', { tile: true })];
   const SOLIDS = [['#008080', 'Teal'], ['#0a246a', 'Navy'], ['#3a6ea5', 'Steel Blue'], ['#1f4d3a', 'Forest'], ['#4b2a5e', 'Plum'],
     ['#2b2d33', 'Graphite'], ['#000000', 'Black'], ['#d9c7a7', 'Sand'], ['#e9ecef', 'Cloud']].map(([c, name]) => ({ id: 'solid-' + c.slice(1), name, solid: c }));
-  const ALL = [...DESK, ...PHONE, ...EXTRA, ...TILES, ...SOLIDS];
-  const DEFAULT = { '1995': 'solid-008080', '2001': '2001-hills', '2007': '2007-wall', '2015': '2015-wall', '2021': '2021-wall', '2027': '2027-wall-light',
-    m1988: null, m2001: 'm2001-wall', m2020: 'm2020-wall', i2007: 'i2007-earth', i2013: 'i2013-wall', i2017: 'i2017-wall', i2025: 'i2025-wall',
+  const ALL = [...DESK, ...PHONE, ...INK, ...EXTRA, ...TILES, ...SOLIDS];
+  const DEFAULT = { '1995': 'solid-008080', '2001': '2001-hills', '2007': '2007-wall', '2015': 'ink-ponytail', '2021': 'ink-beats', '2027': 'ink-visor',
+    m1988: null, m2001: 'm2001-wall', m2020: 'ink-reader', i2007: 'i2007-earth', i2013: 'i2013-wall', i2017: 'i2017-wall', i2025: 'i2025-wall',
     i2027: 'i2027-wall', p2009: 'p2009-wall', p2011: 'p2011-wall', p2014: 'p2014-wall', p2023: 'p2023-wall' };
 
   const API = () => window.ErrorOS;
@@ -40,7 +44,7 @@
   const byId = id => ALL.find(w => w.id === id);
   const srcOf = (w, phone) => !w ? '' : w.solid ? '' : (phone && w.phone) || w.src;
   const thumbOf = (w, phone) => (phone && w.phoneThumb) || w.thumb;
-  const list = kind => kind === 'phone' ? [...PHONE, ...EXTRA] : kind === 'tile' ? TILES : kind === 'solid' ? SOLIDS : [...DESK, ...EXTRA];
+  const list = kind => kind === 'phone' ? [...PHONE, ...INK, ...EXTRA] : kind === 'tile' ? TILES : kind === 'solid' ? SOLIDS : [...DESK, ...INK, ...EXTRA];
   const current = (era = eraId()) => store.get('wall.' + era, null);   // null = the era's own default
   const photoKey = era => 'wall.photo.' + era;
 
@@ -55,14 +59,17 @@
       else { bg = `url("${srcOf(w, phone)}")`; if (w.tile || ch.fit === 'tile') { size = 'auto'; rep = 'repeat'; } col = w.solid || '#101418'; }
     }
     const v = `background:${col} ${bg} center / ${size} ${rep} !important;`;
-    if (!phone) return `body.era-${era} .wallpaper{${v}animation:none !important}body.era-${era} .wallpaper .wp-art,body.era-${era} .wallpaper .blob{display:none !important}` +
+    // light ink art: dark icon labels so they stay readable
+    const ink = /^ink-(?!hood)/.test(ch.id) ? `body.era-${era} .d-icon .di-label{color:#16161a !important;text-shadow:0 0 3px rgba(255,255,255,.85) !important}` : '';
+    if (!phone) return ink + `body.era-${era} .wallpaper{${v}animation:none !important}body.era-${era} .wallpaper .wp-art,body.era-${era} .wallpaper .blob{display:none !important}` +
       `body.era-${era} .tv-mini,body.era-${era} .w21-wpic{${v}}`;
     return `.phonestage.${era} .p-wall{${v}animation:none !important;filter:none}.phonestage.${era} .p-wall::after{display:none !important}` +
       `html body.phone-${era}{--x17-wall:${col} ${bg} center / ${size} ${rep} !important;--p23-wall:${bg} !important}` +
       (era === 'i2007' ? `.phonestage.i2007 .p-lock{${v}}` : '');
   }
   function apply(fade) {
-    const era = eraId(), ch = current(era);
+    // eras whose default is an Ink wallpaper (not the file in the era CSS) get it applied like a choice
+    const era = eraId(), ch = current(era) || (/^ink-/.test(DEFAULT[era] || '') ? { id: DEFAULT[era], fit: 'fill' } : null);
     let el = document.getElementById('eos-wall-css');
     const next = ch ? css(era, ch) : '';
     if (el && el.textContent === next) return;
