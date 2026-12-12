@@ -31,6 +31,9 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
 - Original names and art only: no real OS/brand names, logos, wallpapers, icons, sounds or proprietary fonts on screen.
 - Performance: animate only transform and opacity; no infinite animations; respect `html.perf-lite`,
   `body.no-motion` and `prefers-reduced-motion`.
+- AI-made images (wallpapers etc.): always inspect every generated image for watermarks, logos, signatures or
+  stray text before using it. Never edit out a generator's watermark (it breaks that service's terms): use or
+  regenerate with a generator that gives clean files instead (e.g. Nano Banana via Composio). Owner's standing ask.
 - Code Pad preview iframe stays `sandbox="allow-scripts"` only. Text from URLs/share links goes in as text, never HTML.
 
 ## ErrorDownloads (separate repo: errorcr69/errordownloads)
