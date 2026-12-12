@@ -9,6 +9,7 @@
      Keyboard Lock API keeps these keys inside the page where the browser allows it.
    - Taskbar thumbnail previews on hover (2015/2021/2027).
    - Lock screen and sign-in (avatar, password, Welcome spinner) on boot and Win+L (2015/2021; sign-in under the 2027 lock).
+     With the Aurora sign-in style (default) these open aurora.js instead (loaded on first use; classic is the fallback).
    - Toasts become balloon tips in 2001/2007.
    - Desktop: rubber-band selection, draggable icons (saved per era), Ctrl/Shift-click.
    - 2007: Flip 3D on Win+Tab (or Ctrl+Win+Tab), Aero Shake (also 2015). */
@@ -393,6 +394,8 @@
 
   /* ---------------------------------------------------------------- lock screen and sign-in */
   const userName = () => A.store.get('userName', 'User');
+  const passHash = () => { const v = String(A.store.get('signinPass', '') || ''); return /^[0-9a-f]{64}$/.test(v) ? v : ''; };
+  async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
   const AVATAR = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="11" fill="currentColor"/><path d="M11 56c2-11 10.5-17 21-17s19 6 21 17" fill="currentColor"/></svg>';
   function signIn(under) {
     const id = eraId();
@@ -401,21 +404,33 @@
     const av = mk('div', 'wow-si-av', AVATAR);
     const nm = mk('div', 'wow-si-name'); nm.textContent = userName();
     const form = mk('form', 'wow-si-form');
-    const pw = mk('input', 'wow-si-pw'); pw.type = 'password'; pw.placeholder = id === '2015' ? 'Password' : 'PIN or password'; pw.setAttribute('aria-label', 'Password (any password works, or just press Enter)'); pw.autocomplete = 'current-password';
+    // a sign-in password set in Settings (SHA-256 hex in deskera.signinPass) is checked here too
+    const want = passHash(), checks = !!want && !!(window.crypto && crypto.subtle);
+    const pw = mk('input', 'wow-si-pw'); pw.type = 'password'; pw.placeholder = id === '2015' ? 'Password' : 'PIN or password'; pw.setAttribute('aria-label', want ? 'Password' : 'Password (any password works, or just press Enter)'); pw.autocomplete = 'current-password';
     const go = mk('button', 'wow-si-go', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'); go.type = 'submit'; go.setAttribute('aria-label', 'Sign in');
     form.append(pw, go);
+    const err = mk('p', 'wow-si-err'); err.setAttribute('aria-live', 'assertive'); pw.setAttribute('aria-describedby', 'wow-si-err'); err.id = 'wow-si-err';
     const hint = mk('button', 'wow-si-hint'); hint.type = 'button'; hint.textContent = 'Sign-in options';
-    hint.onclick = () => { hint.textContent = 'Any password works. Press Enter to sign in.'; pw.focus(); };
+    hint.onclick = () => { hint.textContent = !want ? 'Any password works. Press Enter to sign in.' : checks ? 'Use the sign-in password you chose in Settings.' : 'This page cannot check your password (not a secure page), so any password works.'; pw.focus(); };
     const wel = mk('div', 'wow-si-wel', '<span class="wow-spin" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>Welcome</b>');
-    box.append(av, nm, form, hint, wel);
+    box.append(av, nm, form, err, hint, wel);
     const foot = mk('div', 'wow-si-foot');
     const acc = mk('button', 'wow-si-acc', AVATAR); acc.type = 'button'; acc.append(Object.assign(mk('span'), { textContent: userName() }));
     const pwr = mk('button', 'wow-si-pwr', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7 6.2a7.5 7.5 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'); pwr.type = 'button'; pwr.setAttribute('aria-label', 'Power');
     pwr.onclick = () => { const r = pwr.getBoundingClientRect(); A.Menu.open([{ label: 'Sleep', act: () => {} }, { label: 'Shut down', act: () => { S.remove(); A.Desk.closeAll(); $('#desktop').hidden = true; $('#shutdown').hidden = false; } }, { label: 'Restart', act: () => { S.remove(); A.start(id); } }], r.left - 120, r.top - 110, { cls: 'power-menu' }); };
     foot.append(acc, mk('span', 'wow-sp'), pwr);
     S.append(box, foot);
-    form.addEventListener('submit', ev => {
+    let checking = false;
+    pw.addEventListener('input', () => { err.textContent = ''; });
+    form.addEventListener('submit', async ev => {
       ev.preventDefault();
+      if (checking || S.classList.contains('wow-si-going')) return;
+      if (checks) {
+        checking = true; let ok = true;
+        try { ok = !!pw.value && (await sha256hex(pw.value)) === want; } catch { ok = true; }
+        checking = false;
+        if (!ok) { err.textContent = pw.value ? 'That password is not right' : 'Enter your password'; sfx('error'); pw.select(); return; }
+      }
       S.classList.add('wow-si-going'); pw.blur();
       setTimeout(() => { sfx('unlock'); S.classList.add('wow-si-out'); setTimeout(() => S.remove(), 420); }, calm() ? 300 : 1300);
     });
@@ -424,9 +439,10 @@
     S._focus = () => setTimeout(() => pw.focus({ preventScroll: true }), 30);
     return S;
   }
-  function lockScreen() {
-    if (!has('lock') || $('.wow-lock')) return;
+  function lockScreen(classic) {
+    if (!has('lock') || $('.wow-lock, .eos-aurora')) return;
     if (FEAT.signinUnder.includes(eraId())) return;
+    if (!classic && auroraOn()) return auroraLock(null);
     D().closeFlyouts(); A.Menu.closeAll(); D().menu(false);
     const id = eraId(), d = new Date();
     const L = mk('section', 'wow-lock wow-lk-' + id); L.tabIndex = 0; L.setAttribute('role', 'dialog'); L.setAttribute('aria-label', 'Lock screen. Click, press a key or swipe up to sign in');
@@ -458,24 +474,84 @@
     D().closeFlyouts(); const s = mk('div', 'sleep-screen'); s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', 'Wake up');
     const wake = () => s.remove(); s.onpointerdown = wake; s.onkeydown = wake; document.body.append(s); setTimeout(() => s.focus(), 50);
   }
+  /* Aurora sign-in (aurora.js + aurora.css, loaded on first use). Setting "Sign-in screen" = deskera.signinStyle:
+     'aurora' (default) or 'classic'. It replaces the boot / Win+L lock and sign-in of 2015 and 2021, and sits under
+     the 2027 lock screen so it is revealed as that slides away. If the files fail to load, the classic sign-in is used. */
+  const auroraOn = () => A.store.get('signinStyle', 'aurora') !== 'classic';
+  let auroraP = null;
+  function loadAurora() {
+    // ready only when both the script and its stylesheet are in (a failed stylesheet is fetched again next time)
+    const cssIn = () => { const l = $('link[data-aurora]'); return !!(l && l.sheet); };
+    if (window.ErrorOSAurora && cssIn()) return Promise.resolve(window.ErrorOSAurora);
+    if (auroraP) return auroraP;
+    const css = new Promise((res, rej) => {
+      const old = $('link[data-aurora]'); if (old && old.sheet) return res();
+      const l = old || Object.assign(mk('link'), { rel: 'stylesheet', href: 'aurora.css' }); l.dataset.aurora = '';
+      l.addEventListener('load', res); l.addEventListener('error', () => { l.remove(); rej(new Error('aurora.css')); });
+      if (!old) document.head.append(l);
+    });
+    const js = window.ErrorOSAurora ? Promise.resolve() : new Promise((res, rej) => {
+      const s = mk('script'); s.src = 'aurora.js'; s.async = true;
+      s.onload = () => (window.ErrorOSAurora ? res() : rej(new Error('aurora.js')));
+      s.onerror = () => { s.remove(); rej(new Error('aurora.js')); };
+      document.head.append(s);
+    });
+    auroraP = Promise.all([css, js]).then(() => window.ErrorOSAurora, e => { auroraP = null; throw e; });
+    return auroraP;
+  }
+  function auroraLock(under) {
+    if ($('.eos-aurora')) return;
+    D().closeFlyouts(); A.Menu.closeAll(); D().menu(false);
+    // a plain night-coloured cover keeps the desktop (and its hotkeys) locked while the files load
+    const wait = under ? null : mk('div', 'eos-aurora eos-aurora-wait');
+    if (wait) { wait.style.cssText = 'position:fixed;inset:0;z-index:1495;background:#030814'; $('#desktop').after(wait); }
+    // the era may restart (or change) while the files load: then this request is stale and must not open anything
+    const era0 = eraId(), n0 = eraStarts;
+    const stale = () => eraStarts !== n0 || eraId() !== era0 || (under && !under.isConnected && !under.classList.contains('x27-out'));
+    loadAurora().then(AU => {
+      if (wait) { if (!wait.isConnected) return; wait.remove(); } // the era restarted meanwhile
+      if (stale()) return;
+      const u = under && under.isConnected && !under.classList.contains('x27-out') ? under : null;
+      AU.open({ under: u, deferFocus: !!u, silent: !!u });
+      if (u) new MutationObserver((_, o) => { if (!u.isConnected || u.classList.contains('x27-out')) { o.disconnect(); AU.focus(); } }).observe(u, { attributes: true, attributeFilter: ['class'] });
+    }).catch(() => {
+      if (wait) { if (!wait.isConnected) return; wait.remove(); }
+      if (stale()) return;
+      if (under) { if (!$('.wow-signin')) classicUnder(under); } else if (has('lock')) lockScreen(true);
+    });
+  }
+  function classicUnder(n) {
+    const S = signIn(null); n.before(S);
+    if (!n.isConnected) return S._focus();
+    new MutationObserver((_, o) => { if (n.classList.contains('x27-out')) { o.disconnect(); S._focus(); } }).observe(n, { attributes: true, attributeFilter: ['class'] });
+  }
   // 2027 already draws its own lock screen: put the sign-in panel underneath so it is revealed as the lock slides away
   new MutationObserver(recs => {
     for (const r of recs) r.addedNodes.forEach(n => {
-      if (n.nodeType === 1 && n.id === 'x27-lock' && has('signinUnder') && !$('.wow-signin')) {
-        const S = signIn(null); n.before(S);
-        new MutationObserver((_, o) => { if (n.classList.contains('x27-out')) { o.disconnect(); S._focus(); } }).observe(n, { attributes: true, attributeFilter: ['class'] });
+      if (n.nodeType === 1 && n.id === 'x27-lock' && has('signinUnder') && !$('.wow-signin, .eos-aurora')) {
+        if (auroraOn()) auroraLock(n); else classicUnder(n);
       }
       if (n.nodeType === 1 && n.classList && n.classList.contains('toast')) balloon(n);
     });
-    for (const r of recs) r.removedNodes.forEach(n => { if (n.nodeType === 1 && n.id === 'x27-lock') { const S = $('.wow-signin'); if (S && !S.classList.contains('wow-si-going')) S._focus(); } });
+    for (const r of recs) r.removedNodes.forEach(n => { if (n.nodeType === 1 && n.id === 'x27-lock') { const S = $('.wow-signin'); if (S && !S.classList.contains('wow-si-going')) S._focus(); else if (window.ErrorOSAurora) ErrorOSAurora.focus(); } });
   }).observe(document.body, { childList: true });
+  let auroraAsked = false, eraStarts = 0;
+  // every era start (app.js start() sets html[data-era], even for the same era) ends any open lock or sign-in.
+  // The boot observer below does this too, but with reduced motion the boot screen is skipped.
+  new MutationObserver(() => {
+    eraStarts++;
+    $$('.wow-lock, .wow-signin, .eos-aurora-wait').forEach(x => x.remove());
+    if (window.ErrorOSAurora) ErrorOSAurora.close();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-era'] });
   // boot: show the lock screen when the era starts (skipped for automated screenshot runs, like 2027; ?lock=1 forces it)
   new MutationObserver(() => {
-    if (!$('#boot').hidden) { $$('.wow-lock, .wow-signin').forEach(x => x.remove()); endAssist(); swClose(); flipClose(); ttClose(); return; }
+    if (!$('#boot').hidden) { $$('.wow-lock, .wow-signin, .eos-aurora-wait').forEach(x => x.remove()); if (window.ErrorOSAurora) ErrorOSAurora.close(); endAssist(); swClose(); flipClose(); ttClose(); return; }
     setTimeout(() => {
       vdReset(); applyIcons();
-      const q = new URLSearchParams(location.search).get('lock');
+      const sp = new URLSearchParams(location.search), q = sp.get('lock');
       if (has('lock') && (q === '1' || (q !== '0' && !navigator.webdriver))) lockScreen();
+      // ?aurora=1 shows the Aurora sign-in once after boot on any desktop era (handy for trying it out)
+      if (sp.get('aurora') === '1' && !auroraAsked && !$('#desktop').hidden) { auroraAsked = true; setTimeout(() => { if (!$('.eos-aurora, .wow-lock, .wow-signin')) auroraLock(null); }, 60); }
     }, 30);
   }).observe($('#boot'), { attributes: true, attributeFilter: ['hidden'] });
 
@@ -581,7 +657,7 @@
   const typing = t => t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(t.type)) || t.isContentEditable);
   addEventListener('keydown', e => {
     const id = eraId(); if (!id || !FEAT.winKeys.includes(id)) return;
-    if ($('.wow-lock, .wow-signin, #x27-lock') && !e.target.closest('.wow-signin')) return;
+    if ($('.wow-lock, .wow-signin, #x27-lock, .eos-aurora') && !e.target.closest('.wow-signin')) return;
     const k = e.key;
     if (assist && !/^(Tab|Enter| |Shift|Arrow.*)$/.test(k) && !(e.target.closest && e.target.closest('.wow-assist'))) { endAssist(); $$('.wow-assisted').forEach(x => x.classList.remove('wow-assisted')); }
     // Alt+Tab (Alt+` too, for systems that keep Alt+Tab for themselves)
@@ -642,7 +718,7 @@
     if (e.key === 'Alt' && swOn()) { e.preventDefault(); swCommit(); return; }
     if ((e.key === 'Meta' || e.key === 'OS')) {
       if (flip && !flipSticky) { flipCommit(); metaAlone = false; return; }
-      if (metaAlone && !$('.wow-lock, .wow-signin, #x27-lock')) { metaAlone = false; D().menu(); }
+      if (metaAlone && !$('.wow-lock, .wow-signin, #x27-lock, .eos-aurora')) { metaAlone = false; D().menu(); }
       metaAlone = false;
     }
   }, true);
@@ -657,7 +733,7 @@
      Resize from every edge and corner; the title-bar system menu (right-click the caption or click its icon, Alt+Space)
      with keyboard Move and Size; Alt+F4 closes the active window, or offers to shut down when the desktop has the focus;
      Win+X (and right-click on Start) opens the quick-link menu in 2015, 2021 and 2027. */
-  const locked = () => !!$('.wow-lock, .wow-signin, #x27-lock');
+  const locked = () => !!$('.wow-lock, .wow-signin, #x27-lock, .eos-aurora');
   const zOf = w => parseInt(w.el.style.zIndex, 10) || 0;
   const liveWins = () => winsHere().filter(w => !w.min && !w.el.hidden && w.el.isConnected).sort((a, b) => zOf(b) - zOf(a));
   const activeWin = () => liveWins().find(w => w.el.classList.contains('active')) || null;
@@ -911,5 +987,6 @@
   }, true);
 
   // public bits for era files and tests
-  window.ErrorOSWow = { kbMove, sysMenu, shutDownDialog, winX, lock: lockAny, switcher: () => { if (swOpen(false)) { clearTimeout(swT); swRender(); } }, flip: () => flipOpen(true), desks: VD, switchDesk, addDesk, arrowSnap, FEAT };
+  window.ErrorOSAuroraLoad = loadAurora;
+  window.ErrorOSWow = { kbMove, aurora: () => auroraLock(null), sysMenu, shutDownDialog, winX, lock: lockAny, switcher: () => { if (swOpen(false)) { clearTimeout(swT); swRender(); } }, flip: () => flipOpen(true), desks: VD, switchDesk, addDesk, arrowSnap, FEAT };
 })();

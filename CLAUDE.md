@@ -26,6 +26,11 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
 - Wallpapers (`walls.js`): Ink collection (`walls/ink-*.webp`, monochrome ink-anime art made with ImagineArt and
   Nano Banana, checked watermark-free) is the default for 2015, 2021, 2027 and m2020; icon labels turn dark on it.
   ImagineArt free plan: 25 credits per image, clean files, 100 credits given (all used Dec 2026).
+- Setup Studio (`setup.js`, `setup.css`; `setup-panel.css` and `setup-bloom.js` load on demand): island/side taskbar,
+  widgets (music, day clock, battery, ping), looks, share link (`#setup=`, strictly validated), live Bloom Harbor wallpaper.
+- Aurora sign-in (`aurora.js`/`aurora.css`, lazy-loaded by desk-wow.js): animated lock/sign-in for 2015, 2021, 2027.
+  Settings > Sign-in: Aurora or Classic (`deskera.signinStyle`), optional password stored only as SHA-256
+  (`deskera.signinPass`). `?aurora=1` opens it on demand.
 - `dl/`: redirect to ErrorDownloads (https://errordownloads.uhackederror.workers.dev/).
 - `track.js`: one visitor ping per session, sent to the front-door Worker (`/__v`), which forwards it to the
   owner's private ntfy topic. Never put ntfy topic names, tokens or keys in this public repo.

@@ -188,6 +188,9 @@ body.era-2027.x27-dark .wow-signin { --wow-wall: url("eras/2027-wall.webp"); }
 .wow-si-go { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 30px; height: 28px; border: 0; border-radius: 4px; background: #4cc2ff; color: #000; cursor: pointer; }
 .wow-si-go svg { width: 16px; height: 16px; }
 .wow-si-go:hover { background: #6bcdff; }
+.wow-si-err { margin: 6px 0 0; min-height: 16px; font-size: 13px; font-weight: 600; color: #ffd9cf; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.wow-si-err:empty { min-height: 0; margin: 0; }
+.wow-si-going .wow-si-err { display: none; }
 .wow-si-hint { border: 0; background: none; color: #fff; font: 13px var(--font, system-ui); opacity: .9; cursor: pointer; padding: 6px 10px; border-radius: 4px; }
 .wow-si-hint:hover { background: rgba(255,255,255,.12); }
 .wow-si-wel { display: none; flex-direction: column; align-items: center; gap: 18px; }

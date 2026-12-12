@@ -39,8 +39,12 @@ const GFX = {
   // Watch ~70 real frames a moment after start; if the median frame is slow, switch to Smooth for good.
   probe() {
     if (GFX.mode() !== 'auto' || lite() || document.hidden) return;
+    // never judge the device by the Aurora sign-in (a heavy shader with its own quality control): wait until it closes
+    const signin = () => !!document.querySelector('.eos-aurora');
+    if (signin()) return setTimeout(GFX.probe, 3000);
     const d = []; let last = 0;
     const step = t => {
+      if (signin()) return setTimeout(GFX.probe, 3000);
       if (last) d.push(t - last); last = t;
       if (d.length < 70) return requestAnimationFrame(step);
       d.sort((a, b) => a - b);
@@ -692,7 +696,46 @@ function appSettings(el, ctx) {
     window.ErrorOSWalls ? h('section', {}, h('h3', {}, 'Background'),
       h('button', { class: 'btn', onclick: () => ErrorOSWalls.open() }, 'Choose wallpaper…'),
       window.ErrorOSSetup && ErrorOSSetup.supported() ? h('button', { class: 'btn', style: { marginLeft: '8px' }, onclick: () => ErrorOSSetup.open() }, 'Setup Studio…') : null) : null));
+  { const st = $('.settings', el); if (st) st.append(signinSection()); } // after Background
   void ctx;
+}
+
+/* Sign-in section of Settings: the sign-in screen style (deskera.signinStyle: 'aurora' | 'classic', read by desk-wow.js)
+   and an optional sign-in password. Only its SHA-256 hex is stored (deskera.signinPass), never the password itself. */
+function signinSection() {
+  const sel = h('select', { class: 'gfx-select', 'aria-label': 'Sign-in screen', onchange: e => { store.set('signinStyle', e.target.value); toast(e.target.value === 'classic' ? 'Classic sign-in screen' : 'Aurora sign-in screen'); } },
+    h('option', { value: 'aurora' }, 'Aurora'), h('option', { value: 'classic' }, 'Classic'));
+  sel.value = store.get('signinStyle', 'aurora') === 'classic' ? 'classic' : 'aurora';
+  const status = h('p', { class: 'muted signin-status', 'aria-live': 'polite' });
+  const say = t => { status.textContent = t; };
+  const pw1 = h('input', { class: 'field', type: 'password', placeholder: 'New password', autocomplete: 'new-password', maxlength: 128, 'aria-label': 'New sign-in password' });
+  const pw2 = h('input', { class: 'field', type: 'password', placeholder: 'Type it again', autocomplete: 'new-password', maxlength: 128, 'aria-label': 'Type the new sign-in password again' });
+  const form = h('form', { class: 'signin-pass-form', style: { display: 'none', flexWrap: 'wrap', gap: '8px', alignItems: 'center', margin: '8px 0' } },
+    pw1, pw2, h('button', { class: 'btn', type: 'submit' }, 'Save password'), h('button', { class: 'btn', type: 'button', onclick: () => { form.style.display = 'none'; pw1.value = pw2.value = ''; refresh(); } }, 'Cancel'));
+  const has = () => /^[0-9a-f]{64}$/.test(String(store.get('signinPass', '')));
+  const setBtn = h('button', { class: 'btn', type: 'button', onclick: () => { form.style.display = 'flex'; pw1.focus(); } });
+  const rmBtn = h('button', { class: 'btn', type: 'button', style: { marginLeft: '8px' }, onclick: () => { try { localStorage.removeItem('deskera.signinPass'); } catch { /* blocked */ } refresh(); toast('Sign-in password removed'); setBtn.focus(); } }, 'Remove password');
+  const tryBtn = window.ErrorOSWow && window.ErrorOSWow.aurora && !$('#desktop').hidden
+    ? h('button', { class: 'btn', type: 'button', style: { marginLeft: '8px' }, onclick: () => window.ErrorOSWow.aurora() }, 'Try Aurora now') : null;
+  function refresh() {
+    const on = has();
+    setBtn.textContent = on ? 'Change sign-in password…' : 'Set sign-in password…';
+    rmBtn.hidden = !on;
+    say(on ? 'A sign-in password is set: only it signs you in (Aurora and Classic).' : 'No sign-in password: any password signs you in.');
+  }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!pw1.value) return say('Type a password first.');
+    if (pw1.value !== pw2.value) return say('The two passwords do not match.');
+    if (!(window.crypto && crypto.subtle)) return say('Setting a password needs a secure (https) page.');
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw1.value));
+    store.set('signinPass', [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''));
+    pw1.value = pw2.value = ''; form.style.display = 'none'; refresh(); toast('Sign-in password saved'); setBtn.focus();
+  });
+  refresh();
+  return h('section', { class: 'signin-settings' }, h('h3', {}, 'Sign-in'),
+    h('label', { class: 'switch' }, 'Sign-in screen ', sel),
+    h('div', {}, setBtn, rmBtn, tryBtn), form, status);
 }
 
 function appAbout(el) {
