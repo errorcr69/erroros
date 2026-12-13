@@ -5,14 +5,15 @@
              colour fringe (ErrorOSGlass.apply from liquidglass.js, Chromium only) and a specular rim that follows
              the pointer or the device tilt. Title bars and sidebars only get translucency and blur, never lensing.
    - Saved per era as deskera.glass.<era> ('off' | 'blur' | 'liquid'), strictly validated on every read. With nothing
-     saved, an era keeps the look it had before this setting existed (DEF below), so nothing changes until a level is
-     picked. <html> gets glass-off | glass-blur | glass-liquid, plus glass-def while the era runs on its default and
-     glass-lens while lensing is really on (liquid, a Chromium browser, not Smooth graphics).
+     saved, an era keeps the look it had before this setting existed (def in CFG below), so nothing changes until a level
+     is picked; the exception is the iPhone-style eras, which all run on Liquid glass by default (the owner's choice).
+     <html> gets glass-off | glass-blur | glass-liquid, plus glass-def while the era runs on its default and
+     glass-lens while lensing is really on (liquid, a Chromium browser, not Smooth graphics, not Reduce transparency).
    - Smooth graphics (html.perf-lite) always wins: no backdrop-filter anywhere (style.css), no lensing, no light.
    - The specular light: one passive pointermove listener, rAF-throttled and quantised, attached only while glass
      surfaces exist, the page is visible and motion is allowed. Reduced motion keeps a still highlight.
    Every era is listed in CFG (desktop eras here and in glassfx.css, phone eras in glassfx-phone.css). Adding one:
-   register(id, { def, lens: [selectors], native }) and per-era CSS keyed on html.glass-off / glass-blur / glass-liquid /
+   register(id, { def, lens: [selectors], native, press }) and per-era CSS keyed on html.glass-off / glass-blur / glass-liquid /
    glass-lens. Phone Settings get the row from the shared Settings app (Background) and, in eras with their own
    Settings pages (p2009 Display, p2023/g2026 Wallpaper & style, s2026 and n2026 Display), a row in the era's own style
    kept in step by control() and pick().
@@ -54,10 +55,17 @@
     m2001: { def: 'off', lens: ['#taskbar', '#menubar', 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]] },
     l2008: { def: 'off', lens: ['#lx08-top', '#taskbar', 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]] },
     /* phones: the small and medium glass (lock buttons and cards, dock, search pill, folders, control tiles, menus).
-       Shades, app bars and tab bars only get the frost. i2025 and i2027 draw their own Liquid Glass (liquidglass.js). */
-    i2007: { def: 'off', lens: [...PH, '#phonestage .p-lock-bottom'] },
-    i2013: { def: 'blur', lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4]] },
-    i2017: { def: 'blur', lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif'] },
+       Shades, app bars and tab bars only get the frost. i2025 and i2027 draw their own Liquid Glass (liquidglass.js).
+       The three older iPhone-style eras run on Liquid glass by default too (the owner's choice; Off and Blur stay one
+       tap away in Settings and a saved choice always wins): the glass replaces their translucent surfaces in place,
+       their own layout and chrome stay. press: those surfaces also swell like a droplet when pressed. Surfaces inside a
+       frosted overlay (folder view, Spotlight, app bars) are left out: the overlay is a backdrop root, so a lens there
+       would only see the overlay's own tint. glassfx-phone.css gives the lens something to bend in each: i2007's
+       planet passes behind the lock-screen slider bar, i2013's dock floats inset over the wallpaper. i2007's top bar
+       is left as plain clear glass (a full-width bar would only get a frame). */
+    i2007: { def: 'liquid', press: true, lens: [...PH, '#phonestage .p-lock-bottom', ['#phonestage .slide-unlock', 0]] },
+    i2013: { def: 'liquid', press: true, lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4], ['#phonestage .i13-ccp :is(.i13-tog, .i13-sc, .i13-pillbtn)', 0], '#phonestage .p-lock .p-notif'] },
+    i2017: { def: 'liquid', press: true, lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif', '#phonestage .px-fold-ic'] },
     i2025: { def: 'liquid', native: true, lens: [] },
     i2027: { def: 'liquid', native: true, lens: [] },
     p2009: { def: 'off', lens: [...PH, '#phonestage .slide-unlock .knob', '#phonestage .p9-tab-r'] },
@@ -83,6 +91,7 @@
     if (clean(o.def)) c.def = o.def;
     if (Array.isArray(o.lens)) c.lens = o.lens.filter(s => typeof s === 'string' || (Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'number'));
     if ('native' in o) c.native = !!o.native;
+    if ('press' in o) c.press = !!o.press;
     if (era === eraId()) sync();
     return true;
   }
@@ -203,6 +212,17 @@
     const d = document.getElementById('desktop'); if (d) mo.observe(d, { childList: true, subtree: true });
     const ps = document.getElementById('phonestage'); if (ps) mo.observe(ps, { childList: true, subtree: true });
   }
+  /* the droplet press (eras with press: true): a glass surface swells from the touch point and springs back
+     (ErrorOSGlass.swell: transform only, still under reduced motion). Icons, tabs and full-width shelves keep their own press. */
+  let pressOn = false;
+  function press(e) {
+    if (e.button > 0 || !lens) return;
+    const el = e.target.closest('#phonestage .gl-on'); if (!el || e.target.closest('.p-app-ic, .ap-tab, input, .knob')) return;
+    const ps = document.getElementById('phonestage'), sc = ps && ps.querySelector('.screen');
+    if (sc && el.offsetWidth >= sc.clientWidth * .9) return;
+    const G = LG(); if (G && G.swell) G.swell(el, e);
+  }
+  function pressing(onOff) { if (onOff === pressOn) return; pressOn = onOff; if (onOff) document.addEventListener('pointerdown', press, true); else document.removeEventListener('pointerdown', press, true); }
   function sync() {
     const era = eraId(), lv = era ? level(era) : 'off', c = CFG[era] || {};
     const isDef = !saved(era);
@@ -214,6 +234,7 @@
     root.classList.toggle('glass-def', isDef);
     root.classList.toggle('glass-lens', lens);
     observe(lens);
+    pressing(lens && !!c.press);
     scan();
     listen();
     syncControls();
@@ -236,7 +257,10 @@
   }
   function note() {
     if (lite()) return 'Smooth graphics is on, so surfaces stay solid. Choose High quality under Graphics to see the glass.';
-    const G = LG(); if (level() === 'liquid' && !(G && G.supported)) return 'This browser shows Liquid glass as frosted blur.';
+    const G = LG(); if (level() === 'liquid' && !(G && G.supported)) {
+      try { if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return 'Reduce transparency is on in your system settings, so Liquid glass shows as frosted blur.'; } catch (_) { /* old */ }
+      return 'This browser shows Liquid glass as frosted blur.';
+    }
     return '';
   }
   /* a segmented radio group (Off / Blur / Liquid glass); opts.cls adds a class for an era's own look */

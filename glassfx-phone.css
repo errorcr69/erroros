@@ -37,8 +37,18 @@ html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.i2007:not(.on-ap
 html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.i2007 .p-dock {
   background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,0) 1px), linear-gradient(rgba(211,216,222,.6), rgba(174,181,191,.52) 30%, rgba(134,142,153,.46) 31%, rgba(85,93,104,.54) 62%, rgba(44,49,56,.66));
   -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
-html.glass-lens:not(.perf-lite) #phonestage.i2007 .p-dock.gl-on { --gl-blur: 9px; --gl-sat: 1.4; --gl-hair: .3; }
-html.glass-lens:not(.perf-lite) #phonestage.i2007 .p-lock-bottom.gl-on { --gl-blur: 10px; --gl-sat: 1.3; --gl-hair: .2; }
+/* Liquid (its default since Dec 2026): the real lens on the shelf and the slider bar, clear glass with only a gentle
+   blur. The planet sits a little lower on the lock screen so its rim passes behind the slider bar, where the glass
+   visibly bends and magnifies it; the top bar is clear glass with a light frost (no lens, no frame). The full-width
+   bars only catch light on their top edge: no hair-line down the screen edges. */
+@media (max-width: 700px) and (max-aspect-ratio: 3/4) { /* a tall full-screen phone; in the classic 3:2 frame the planet already reaches the bar */
+  html.glass-lens:not(.perf-lite) #phonestage.i2007 .p-lock { background-size: auto 108%; background-position: 50% calc(50% + 78 * var(--u)); } }
+html.glass-lens:not(.perf-lite) #phonestage.i2007 .e7-top { -webkit-backdrop-filter: blur(2px) saturate(1.3); backdrop-filter: blur(2px) saturate(1.3); }
+html.glass-lens:not(.perf-lite) #phonestage.i2007 .p-dock.gl-on { --gl-blur: 2px; --gl-sat: 1.35; --gl-hair: .3; }
+html.glass-lens:not(.perf-lite) #phonestage.i2007 .p-lock-bottom.gl-on { --gl-blur: 1px; --gl-sat: 1.3; --gl-hair: .22;
+  background: linear-gradient(rgba(255,255,255,.12), rgba(255,255,255,.03) 38%, rgba(255,255,255,0) 39%, rgba(0,0,0,.2)); }
+html.glass-lens:not(.perf-lite) #phonestage.i2007 :is(.p-dock, .p-lock-bottom).gl-on > .lg-spec::before { padding: 1.2px 0 0; }
+html.glass-lens:not(.perf-lite) #phonestage.i2007 .slide-unlock.gl-rim { --gl-hair: .1; --gl-sheen: .08; }
 
 /* ---------- p2009 "Robot" (default Off) ---------- */
 html:is(.glass-blur, .glass-liquid):not(.perf-lite) #phonestage.p2009 :is(.p-dock, .p-search) { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
@@ -178,13 +188,29 @@ html.glass-lens:not(.perf-lite) #phonestage :is(.ao-cc, .xo-cc, .vo-cc) .gl-rim 
 html.glass-lens:not(.perf-lite) #phonestage .vo-cc .gl-rim { --gl-hair: .5; }
 
 /* ===================================================================== 4. the phones that already blur: Liquid tints */
-html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-dock.gl-on { --gl-blur: 14px; --gl-sat: 1.9; --gl-hair: .3; background: rgba(232,232,236,.3); }
-html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-ccp.gl-on { --gl-blur: 18px; --gl-sat: 1.8; }
-html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-fold-ic.gl-on { --gl-blur: 8px; --gl-sat: 1.5; }
-html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-dock.gl-on { --gl-blur: 12px; --gl-sat: 1.8; background: rgba(255,255,255,.2); }
-html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-lock-act.gl-on { --gl-blur: 9px; --gl-sat: 1.6; }
-html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-notif.gl-on { --gl-blur: 16px; --gl-sat: 1.6; }
-html.glass-lens:not(.perf-lite) #phonestage.i2017 .cc-mod.gl-on { --gl-blur: 12px; }
+/* i2013 and i2017 (Liquid by default since Dec 2026): clear lensed glass with a gentle blur; surfaces that carry text
+   keep their own light tint (dark text stays AA), the Control Centre panel a little more frost */
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-dock.gl-on { --gl-blur: 3px; --gl-sat: 1.5; --gl-hair: .3; }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-ccp.gl-on { --gl-blur: 5px; --gl-sat: 1.5; }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-ccp .gl-rim { --gl-hair: .3; --gl-sheen: .1; }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-fold-ic.gl-on { --gl-blur: 3px; --gl-sat: 1.4; }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-notif.gl-on { --gl-blur: 4px; --gl-sat: 1.3; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-dock.gl-on { --gl-blur: 3px; --gl-sat: 1.5; background: rgba(255,255,255,.16); }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 :is(.p-lock-act, .px-fold-ic).gl-on { --gl-blur: 2px; --gl-sat: 1.4; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-notif.gl-on { --gl-blur: 4px; --gl-sat: 1.3; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .cc-mod.gl-on { --gl-blur: 2px; --gl-sat: 1.4; }
+/* text on that glass stays WCAG AA (measured over the era wallpapers): the 2013 dock turns to light glass with dark
+   labels, the dim secondary labels darken a little */
+/* the 2013 dock floats inset over the wallpaper as a rounded slab of clear glass, so its rim bends the wallpaper
+   (a full-width shelf would hide its bending edges at the screen sides) */
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-dock.gl-on { background: linear-gradient(rgba(255,255,255,.26), rgba(246,246,250,.6) 72%);
+  margin: 0 calc(7 * var(--pt)) calc(7 * var(--pt)); height: calc(89 * var(--pt)); padding: calc(8 * var(--pt)) calc(4 * var(--pt)) 0; border-radius: calc(22 * var(--pt)); }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-dock.gl-on .p-app-ic > span:not(.ic) { color: #1c1c1e; text-shadow: none; }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-ccp.gl-on .i13-music .cc-song { color: rgba(0,0,0,.6); }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-notif.gl-on .pn-head { color: rgba(0,0,0,.62); }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .cc-mod.gl-on .cc-song { color: rgba(255,255,255,.66); }
+/* the droplet press (glassfx.js): a soft glow from the touch point while the surface swells */
+html.glass-lens:not(.perf-lite) #phonestage .gl-on.lg-press > .lg-spec::after { background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,.34), rgba(255,255,255,.08) 40%, transparent 68%); }
 html.glass-lens:not(.perf-lite) #phonestage.g2026 :is(.p-lock-act, .p-search).gl-on { --gl-blur: 9px; --gl-sat: 1.6; background: rgba(246,249,255,.62); }
 html.glass-lens:not(.perf-lite) #phonestage.g2026 .p-lock .p-notif.gl-on { --gl-blur: 14px; background: rgba(246,249,255,.72); }
 html.glass-lens:not(.perf-lite) #phonestage.g2026 .p-dock.gl-on { --gl-blur: 8px; --gl-sat: 1.4; margin: 0 12px 12px; padding: 8px 0; border-radius: 30px;

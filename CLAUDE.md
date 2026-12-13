@@ -33,8 +33,15 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   (`deskera.signinPass`). `?aurora=1` opens it on demand.
 - Glass effects (`glassfx.js`, `glassfx.css`, `glassfx-phone.css`, reusing liquidglass.js lensing): per-era level
   Off / Blur / Liquid glass (`deskera.glass.<era>`, html class glass-off|blur|liquid, glass-lens when lensing).
-  Every era registers `{def, lens, native}`; defaults keep each era's own look. Chosen in Settings, phone Settings
-  rows and Setup Studio (share key `g`). perf-lite removes all backdrop-filter. The Aurora card is liquid glass.
+  Every era registers `{def, lens, native, press}`; defaults keep each era's own look, except the iPhone-style eras
+  (i2007 i2013 i2017 i2025 i2027) which all default to Liquid glass (owner's ask, Dec 2026). Chosen in Settings, phone
+  Settings rows and Setup Studio (share key `g`). perf-lite removes all backdrop-filter. The Aurora card is liquid glass.
+  The lens (liquidglass.js mapURL/filterFor) is physically based: squircle bezel, Snell refraction (n 1.5) as an SVG
+  displacement map, per-channel dispersion, specular rim map, saturation lift; maps cached per size (half-res when big).
+  Lensing needs Chromium and is off under perf-lite and prefers-reduced-transparency (frosted fallback).
+  A frosted parent is a backdrop root (a lens inside it sees only the parent's tint): i2025/i2027 Control Centre keeps
+  its frost on a sibling layer (`.lg-ccbg`) instead. Text-carrying glass there uses `--lg-tint` (a very dark tint of
+  the wallpaper's own hue, set by liquidglass.js) so it stays AA on any wallpaper; check light gallery walls too.
 - `dl/`: redirect to ErrorDownloads (https://errordownloads.uhackederror.workers.dev/).
 - `track.js`: one visitor ping per session, sent to the front-door Worker (`/__v`), which forwards it to the
   owner's private ntfy topic. Never put ntfy topic names, tokens or keys in this public repo.

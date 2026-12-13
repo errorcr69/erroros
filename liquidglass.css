@@ -3,17 +3,42 @@
    never in Smooth mode (html.perf-lite) and never while an app zooms. */
 
 /* ---------- 1. the lens ---------- */
+/* the lens filter itself refracts (Snell's law over a squircle bezel), splits the colours a little at the rim, lifts
+   saturation and lays a specular rim on top (liquidglass.js): what follows it is only a gentle blur, never heavy frost */
 html.lg-ok:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg {
-  -webkit-backdrop-filter: var(--lg-f) blur(.8px) saturate(1.9) brightness(1.07) !important;
-  backdrop-filter: var(--lg-f) blur(.8px) saturate(1.9) brightness(1.07) !important;
+  -webkit-backdrop-filter: var(--lg-f) blur(var(--lg-blur, 1px)) saturate(var(--lg-sat, 1.55)) brightness(1.04) !important;
+  backdrop-filter: var(--lg-f) blur(var(--lg-blur, 1px)) saturate(var(--lg-sat, 1.55)) brightness(1.04) !important;
 }
+/* glass that carries text (notifications, widgets) blurs a little more and keeps a deeper tint, so the text stays
+   readable over any part of the wallpaper. The tint is the wallpaper's own hue, very dark (--lg-tint from
+   liquidglass.js tintHome; a neutral near-black until it is known), so it never clashes with another wallpaper */
+html.lg-ok:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw).lg { --lg-blur: 3px; --lg-sat: 1.1; }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-notif.lg { background: linear-gradient(180deg, #ffffff1f, #ffffff0a), color-mix(in srgb, var(--lg-tint, #121218) 72%, transparent); }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-notif.lg .pn-when { opacity: .84; }
+/* a collapsed group: its first card stays in front of the cards stacked under it (they are glass too now) */
+html.lg-ok:not(.perf-lite) #phonestage.lg-stage .iw-grp:not(.open) > .p-notif.lg:first-of-type { z-index: 3; }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage :is(.p-wx, .p-calw).lg { background: linear-gradient(180deg, #ffffff1a, #ffffff08), color-mix(in srgb, var(--lg-tint, #121218) 78%, transparent); }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-calw.lg .cw-day { color: #ffc2ba; }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-calw.lg .cw-ev { opacity: .88; }
+/* the search pill over a dark wallpaper: a deeper tint under its white label (light wallpapers: dark label, below) */
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage:not(.lg-wall-light) .p-search.lg { background: linear-gradient(180deg, #ffffff29, #ffffff0f), color-mix(in srgb, var(--lg-tint, #121218) 70%, transparent); }
+/* Control Centre: the frost moves from the panel to a layer under it (.lg-ccbg, added by liquidglass.js). A frosted
+   panel would be a backdrop root and leave its lensed modules nothing to bend; this way the modules refract the
+   frosted screen (home, lock screen or an open app) while the panel reads exactly as before. The modules keep a
+   minimum dark tint whatever the wallpaper or app behind, so their white glyphs and labels stay AA. */
+#phonestage .lg-ccbg { display: none; }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage.cc-open .lg-ccbg { display: block; position: absolute; inset: 0; z-index: 70; pointer-events: none;
+  background: #06041257; -webkit-backdrop-filter: blur(26px) saturate(1.35) brightness(.92); backdrop-filter: blur(26px) saturate(1.35) brightness(.92); }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.i2027.lg-stage.cc-open .lg-ccbg { background: #0604125e; -webkit-backdrop-filter: blur(30px) saturate(1.6) brightness(.9); backdrop-filter: blur(30px) saturate(1.6) brightness(.9); }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-cc { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-cc .cc-mod.lg { background: linear-gradient(180deg, #ffffff26, #ffffff0d), color-mix(in srgb, var(--lg-tint, #121218) 62%, transparent); }
 /* with real lensing the centre can be clearer: lighten the frosting a little */
 html.lg-ok:not(.perf-lite) #phonestage.lg-stage .p-dock.lg { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); }
 html.lg-ok:not(.perf-lite) #phonestage.lg-stage .p-search.lg { background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.16)); }
 
 /* ---------- 2. specular rims (top-left and bottom-right) that follow the pointer and tilt; 5. the press glow ---------- */
 #phonestage.lg-stage .lg { isolation: isolate; }
-#phonestage.lg-stage .lg:not(.p-dock):not(.ap-tabs):not(.cc-mod):not(.p-lock-act) { position: relative; }
+#phonestage.lg-stage .lg:not(.p-dock):not(.ap-tabs):not(.cc-mod):not(.p-lock-act):not(.p-notif) { position: relative; }
 #phonestage.lg-stage .lg-spec { position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; }
 #phonestage.lg-stage .lg-spec::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.3px;
   background:
