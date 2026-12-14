@@ -39,6 +39,16 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   The lens (liquidglass.js mapURL/filterFor) is physically based: squircle bezel, Snell refraction (n 1.5) as an SVG
   displacement map, per-channel dispersion, specular rim map, saturation lift; maps cached per size (half-res when big).
   Lensing needs Chromium and is off under perf-lite and prefers-reduced-transparency (frosted fallback).
+  "More liquid" (Dec 2026, owner's ask) for the five iPhone-style eras only (apply `{deep: true}` / glassfx CFG `deep`):
+  PROF_L lens (round droplet rim, 2.4x thicker slab, 20-44 px bezel, shift kept monotonic with slope <= .72 so the rim
+  never folds, dispersion .865/.93/1, light 1-2 px frost on those surfaces so the bend stays sharp; an extra in-filter
+  rim boost was tried and dropped: reusing the lens output costs +50-80% per frame) and liquid motion in liquidglass.js
+  `swell`: jelly squash at the finger + WOBBLE spring release, drag lean, ripple (`.lg-rip`), goo merge with a neighbour
+  (`svg.lg-goo`, filter `#lg-goo`), tab-bar droplet (`.lg-goob`), mouse hover lean (never cancels a running spring: it
+  eases in after it, `leanIn`). Gate: `liquidOK()` (glass-liquid, not perf-lite / reduced motion / reduced
+  transparency / saveData). Desktop lens maps stay byte-identical. `--lg-f` inherits: rim-only glass (`.gl-rim`) resets
+  it, or it would run its lensed parent's filter (rainbow bands in the i2013 Control Centre). Headless screenshots:
+  clipped shots at 2x drop the big CC frost (artifact); shoot full page and crop.
   A frosted parent is a backdrop root (a lens inside it sees only the parent's tint): i2025/i2027 Control Centre keeps
   its frost on a sibling layer (`.lg-ccbg`) instead. Text-carrying glass there uses `--lg-tint` (a very dark tint of
   the wallpaper's own hue, set by liquidglass.js) so it stays AA on any wallpaper; check light gallery walls too.

@@ -189,16 +189,17 @@ html.glass-lens:not(.perf-lite) #phonestage .vo-cc .gl-rim { --gl-hair: .5; }
 
 /* ===================================================================== 4. the phones that already blur: Liquid tints */
 /* i2013 and i2017 (Liquid by default since Dec 2026): clear lensed glass with a gentle blur; surfaces that carry text
-   keep their own light tint (dark text stays AA), the Control Centre panel a little more frost */
+   keep their own light tint (dark text stays AA), the Control Centre panel a little more frost. The frost is kept light
+   (1-2 px) so the deep "more liquid" rim bends the wallpaper visibly instead of blurring it away */
 html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-dock.gl-on { --gl-blur: 3px; --gl-sat: 1.5; --gl-hair: .3; }
 html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-ccp.gl-on { --gl-blur: 5px; --gl-sat: 1.5; }
 html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-ccp .gl-rim { --gl-hair: .3; --gl-sheen: .1; }
 html.glass-lens:not(.perf-lite) #phonestage.i2013 .i13-fold-ic.gl-on { --gl-blur: 3px; --gl-sat: 1.4; }
-html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-notif.gl-on { --gl-blur: 4px; --gl-sat: 1.3; }
+html.glass-lens:not(.perf-lite) #phonestage.i2013 .p-notif.gl-on { --gl-blur: 2px; --gl-sat: 1.3; }
 html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-dock.gl-on { --gl-blur: 3px; --gl-sat: 1.5; background: rgba(255,255,255,.16); }
 html.glass-lens:not(.perf-lite) #phonestage.i2017 :is(.p-lock-act, .px-fold-ic).gl-on { --gl-blur: 2px; --gl-sat: 1.4; }
-html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-notif.gl-on { --gl-blur: 4px; --gl-sat: 1.3; }
-html.glass-lens:not(.perf-lite) #phonestage.i2017 .cc-mod.gl-on { --gl-blur: 2px; --gl-sat: 1.4; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .p-notif.gl-on { --gl-blur: 2px; --gl-sat: 1.3; }
+html.glass-lens:not(.perf-lite) #phonestage.i2017 .cc-mod.gl-on { --gl-blur: 1px; --gl-sat: 1.4; }
 /* text on that glass stays WCAG AA (measured over the era wallpapers): the 2013 dock turns to light glass with dark
    labels, the dim secondary labels darken a little */
 /* the 2013 dock floats inset over the wallpaper as a rounded slab of clear glass, so its rim bends the wallpaper

@@ -1,6 +1,7 @@
 /* ErrorOS Liquid Glass (liquidglass.js). Used by i2025 and i2027 through #phonestage.lg-stage.
    The lens (an SVG displacement backdrop filter) runs only on small surfaces, only in Chromium (html.lg-ok),
-   never in Smooth mode (html.perf-lite) and never while an app zooms. */
+   never in Smooth mode (html.perf-lite) and never while an app zooms. Section 7 styles the liquid motion layers (ripple,
+   goo merge, tab droplet) made by liquidglass.js on Liquid glass only; they animate transform and opacity, once. */
 
 /* ---------- 1. the lens ---------- */
 /* the lens filter itself refracts (Snell's law over a squircle bezel), splits the colours a little at the rim, lifts
@@ -12,13 +13,13 @@ html.lg-ok:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg {
 /* glass that carries text (notifications, widgets) blurs a little more and keeps a deeper tint, so the text stays
    readable over any part of the wallpaper. The tint is the wallpaper's own hue, very dark (--lg-tint from
    liquidglass.js tintHome; a neutral near-black until it is known), so it never clashes with another wallpaper */
-html.lg-ok:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw).lg { --lg-blur: 3px; --lg-sat: 1.1; }
+html.lg-ok:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw).lg { --lg-blur: 1.5px; --lg-sat: 1.1; } /* light frost: the deep rim's bend stays sharp (the tint keeps text AA) */
 html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-notif.lg { background: linear-gradient(180deg, #ffffff1f, #ffffff0a), color-mix(in srgb, var(--lg-tint, #121218) 72%, transparent); }
 html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-notif.lg .pn-when { opacity: .84; }
 /* a collapsed group: its first card stays in front of the cards stacked under it (they are glass too now) */
 html.lg-ok:not(.perf-lite) #phonestage.lg-stage .iw-grp:not(.open) > .p-notif.lg:first-of-type { z-index: 3; }
 html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage :is(.p-wx, .p-calw).lg { background: linear-gradient(180deg, #ffffff1a, #ffffff08), color-mix(in srgb, var(--lg-tint, #121218) 78%, transparent); }
-html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-calw.lg .cw-day { color: #ffc2ba; }
+html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-calw.lg .cw-day { color: #ffe0da; } /* AA on light gallery walls too */
 html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage .p-calw.lg .cw-ev { opacity: .88; }
 /* the search pill over a dark wallpaper: a deeper tint under its white label (light wallpapers: dark label, below) */
 html.lg-ok:not(.perf-lite):not(.glass-blur):not(.glass-off) #phonestage.lg-stage:not(.lg-wall-light) .p-search.lg { background: linear-gradient(180deg, #ffffff29, #ffffff0f), color-mix(in srgb, var(--lg-tint, #121218) 70%, transparent); }
@@ -122,6 +123,28 @@ html.perf-lite body.lg-icons-tinted #phonestage.lg-stage .p-app-ic .ic { backgro
 #phonestage.lg-stage .lg-iprev-tinted { background: linear-gradient(180deg, #3a2a18, #1a120a); box-shadow: inset 0 0 0 1px rgba(255,207,122,.5); }
 
 /* concentric shapes: the selection blob sits inside the tab bar with radius = outer radius - padding */
+/* the liquid tab bar (Liquid glass only, liquidglass.js tabBar): the blob and a droplet share a goo layer; the goo
+   filter needs solid shapes, so the layer's opacity carries the blob's translucency (same look as the plain blob) */
+#phonestage.lg-stage .lg-goob { position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+#phonestage.lg-stage .lg-drop { position: absolute; z-index: 0; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 28px; background: rgba(120,120,128,.16); transform: scale(0); pointer-events: none; }
+#phonestage.lg-stage .lg-goob.on { filter: url(#lg-goo); opacity: .16; }
+#phonestage.lg-stage .lg-goob.on :is(.lg-blob, .lg-drop) { background: rgb(120,120,128); box-shadow: none; }
+#phonestage.i2027.lg-stage .lg-goob.on { opacity: .14; }
+#phonestage.i2027.lg-stage .lg-goob.on :is(.lg-blob, .lg-drop) { background: #fff; }
+#phonestage.lg-stage .ap-tabs.lg-drag .lg-goob.on { opacity: .55; }
+#phonestage.lg-stage .ap-tabs.lg-drag .lg-goob.on :is(.lg-blob, .lg-drop) { background: #fff; }
+html.perf-lite #phonestage.lg-stage .lg-goob.on { filter: none; }
+
+/* ---------- 7. liquid motion (liquidglass.js swell: Liquid glass on the five iPhone-style phones) ---------- */
+/* the ripple: one light ring from the touch point, on the glass's rim layer (clipped to the glass's own shape) */
+#phonestage .lg-spec { overflow: hidden; }
+#phonestage .lg-rip { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; transform: scale(.06);
+  background: radial-gradient(closest-side, transparent 62%, rgba(255,255,255,.05) 70%, rgba(0,0,0,.05) 76%, rgba(255,255,255,.46) 87%, rgba(255,255,255,.14) 94%, transparent 100%); }
+/* merging: the liquid neck between two neighbouring controls (an SVG goo layer behind them) */
+/* era rules for a container's children (entrance transforms, margins) must not move it */
+#phonestage svg.lg-goo { position: absolute !important; margin: 0 !important; transform: none !important; translate: none !important; scale: none !important; transition: none !important; animation: none !important; pointer-events: none; overflow: visible; opacity: 0; }
+#phonestage svg.lg-goo .lg-gm { opacity: var(--lg-goo-a, .4); }
+html:is(.perf-lite, .glass-off, .glass-blur) #phonestage :is(.lg-rip, svg.lg-goo) { display: none; }
 
 /* reduced motion: no swelling or stretching */
 body.no-motion #phonestage.lg-stage :is(.lg-blob, .ap-tabs.lg) { transition: none; }

@@ -10,6 +10,9 @@ html.glass-lens:not(.perf-lite) .gl-on {
   -webkit-backdrop-filter: var(--lg-f, blur(0)) blur(var(--gl-blur, 10px)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
   backdrop-filter: var(--lg-f, blur(0)) blur(var(--gl-blur, 10px)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
 }
+/* rim-only glass (no lens of its own) never takes the lens of a lensed parent: --lg-f inherits, and the parent's filter
+   would run from the child's own corner (a band of misplaced rim refraction and colour split across it) */
+.gl-rim { --lg-f: initial; }
 /* the specular rim: bright where the light is (pointer or tilt), a softer echo on the far side, a hair-line all round */
 html:not(.perf-lite) .gl-on > .lg-spec { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; }
 html:not(.perf-lite) .gl-on > .lg-spec::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px;

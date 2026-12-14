@@ -62,10 +62,12 @@
        frosted overlay (folder view, Spotlight, app bars) are left out: the overlay is a backdrop root, so a lens there
        would only see the overlay's own tint. glassfx-phone.css gives the lens something to bend in each: i2007's
        planet passes behind the lock-screen slider bar, i2013's dock floats inset over the wallpaper. i2007's top bar
-       is left as plain clear glass (a full-width bar would only get a frame). */
-    i2007: { def: 'liquid', press: true, lens: [...PH, '#phonestage .p-lock-bottom', ['#phonestage .slide-unlock', 0]] },
-    i2013: { def: 'liquid', press: true, lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4], ['#phonestage .i13-ccp :is(.i13-tog, .i13-sc, .i13-pillbtn)', 0], '#phonestage .p-lock .p-notif'] },
-    i2017: { def: 'liquid', press: true, lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif', '#phonestage .px-fold-ic'] },
+       is left as plain clear glass (a full-width bar would only get a frame).
+       deep: the "more liquid" lens (liquidglass.js PROF_L: a thicker, wider, fold-free rim with a stronger colour split),
+       plus the liquid motion of ErrorOSGlass.swell (jelly squash and wobble, ripple, merging with a neighbour, hover lean). */
+    i2007: { def: 'liquid', press: true, deep: true, lens: [...PH, '#phonestage .p-lock-bottom', ['#phonestage .slide-unlock', 0]] },
+    i2013: { def: 'liquid', press: true, deep: true, lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4], ['#phonestage .i13-ccp :is(.i13-tog, .i13-sc, .i13-pillbtn)', 0], '#phonestage .p-lock .p-notif'] },
+    i2017: { def: 'liquid', press: true, deep: true, lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif', '#phonestage .px-fold-ic'] },
     i2025: { def: 'liquid', native: true, lens: [] },
     i2027: { def: 'liquid', native: true, lens: [] },
     p2009: { def: 'off', lens: [...PH, '#phonestage .slide-unlock .knob', '#phonestage .p9-tab-r'] },
@@ -92,6 +94,7 @@
     if (Array.isArray(o.lens)) c.lens = o.lens.filter(s => typeof s === 'string' || (Array.isArray(s) && typeof s[0] === 'string' && typeof s[1] === 'number'));
     if ('native' in o) c.native = !!o.native;
     if ('press' in o) c.press = !!o.press;
+    if ('deep' in o) c.deep = !!o.deep;
     if (era === eraId()) sync();
     return true;
   }
@@ -169,7 +172,7 @@
       return el;
     }
     if (o.k === 0) { el.classList.add('gl-on', 'gl-rim'); if (!rimOf(el)) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' })); } // rim only, no lens
-    else G.apply(el, { kind: o.kind || 'gl', cls: 'gl-on', k: o.k, spec: o.spec != null ? o.spec : !/^(INPUT|TEXTAREA|SELECT|IMG|CANVAS)$/.test(el.tagName) }); // form fields cannot hold the rim element
+    else G.apply(el, { kind: o.kind || 'gl', cls: 'gl-on', k: o.k, deep: !!o.deep, spec: o.spec != null ? o.spec : !/^(INPUT|TEXTAREA|SELECT|IMG|CANVAS)$/.test(el.tagName) }); // form fields cannot hold the rim element
     if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; el.dataset.glPos = '1'; } // the rim is placed on the surface
     if (o.own) el.dataset.glOwn = o.own;
     if (rimOf(el)) el.dataset.glSpec = '1';
@@ -199,7 +202,8 @@
     const want = new Map();
     if (lens) lensList().forEach(([sel, k]) => { try { $$(sel).forEach(el => { if (!want.has(el)) want.set(el, k); }); } catch (_) { /* a bad selector from register() */ } });
     live.forEach(el => { if (!el.dataset.glOwn && !want.has(el)) unglassify(el); });
-    want.forEach((k, el) => { if (!el.closest('[data-gl-skip]')) glassify(el, { k }); });
+    const deep = !!(CFG[eraId()] && CFG[eraId()].deep);
+    want.forEach((k, el) => { if (!el.closest('[data-gl-skip]')) glassify(el, { k, deep }); });
   }
   const later = () => { if (!scanT) scanT = requestAnimationFrame(scan); };
   function observe(onOff) {
@@ -213,14 +217,15 @@
     const ps = document.getElementById('phonestage'); if (ps) mo.observe(ps, { childList: true, subtree: true });
   }
   /* the droplet press (eras with press: true): a glass surface swells from the touch point and springs back
-     (ErrorOSGlass.swell: transform only, still under reduced motion). Icons, tabs and full-width shelves keep their own press. */
+     (ErrorOSGlass.swell: transform only, still under reduced motion; on Liquid glass the jelly squash, wobble, ripple and
+     merging). App icons and tabs keep their own press (a glass folder icon does get it); full-width shelves only ripple. */
   let pressOn = false;
   function press(e) {
     if (e.button > 0 || !lens) return;
-    const el = e.target.closest('#phonestage .gl-on'); if (!el || e.target.closest('.p-app-ic, .ap-tab, input, .knob')) return;
+    const el = e.target.closest('#phonestage .gl-on'); if (!el || e.target.closest('.ap-tab, input, .knob')) return;
+    const ic = e.target.closest('.p-app-ic'); if (ic && !ic.contains(el)) return;
     const ps = document.getElementById('phonestage'), sc = ps && ps.querySelector('.screen');
-    if (sc && el.offsetWidth >= sc.clientWidth * .9) return;
-    const G = LG(); if (G && G.swell) G.swell(el, e);
+    const G = LG(); if (G && G.swell) G.swell(el, e, { shelf: !!(sc && el.offsetWidth >= sc.clientWidth * .9) });
   }
   function pressing(onOff) { if (onOff === pressOn) return; pressOn = onOff; if (onOff) document.addEventListener('pointerdown', press, true); else document.removeEventListener('pointerdown', press, true); }
   function sync() {
@@ -235,6 +240,7 @@
     root.classList.toggle('glass-lens', lens);
     observe(lens);
     pressing(lens && !!c.press);
+    if (G && G.motion) G.motion(lens && !!c.press);
     scan();
     listen();
     syncControls();
