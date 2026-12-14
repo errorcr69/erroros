@@ -128,13 +128,14 @@ html.glass-off body.era-m2020 .m20-fx .explorer aside { background: #ebe8ef; }
 html.glass-lens:not(.perf-lite) body.era-m2020 #taskbar.gl-on { --gl-blur: 4px; --gl-sat: 1.8; background: rgba(255,255,255,.18); }
 html.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gl-on { --gl-blur: 14px; --gl-sat: 1.9; --gl-hair: 0; background: rgba(255,255,255,.4); }
 html.glass-lens:not(.perf-lite) body.era-m2020 :is(.menu-list, .qs-panel, .m20-spot-box).gl-on { --gl-blur: 14px; --gl-sat: 1.8; }
-/* liquid: title bars and the Finder sidebar see through to the desktop */
-html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window:not(.maximized) { --title-bg: transparent; --title-inactive: transparent;
+/* liquid without the Apple concept (it is on for this era on Liquid and Prism, so these only matter if it is turned off):
+   title bars and the Finder sidebar see through to the desktop */
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2020 #windows .window:not(.maximized) { --title-bg: transparent; --title-inactive: transparent;
   background: rgba(246,245,248,.66); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); }
-html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window:not(.maximized) > .body { background: #fff; }
-html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window.m20-fx:not(.maximized) > .body { background: transparent; }
-html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window.m20-fx:not(.maximized) .explorer aside { background: rgba(232,230,236,.4); -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.glass-liquid:not(.perf-lite) body.era-m2020 #windows .window.m20-fx:not(.maximized) .fx-main { background: #fff; }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2020 #windows .window:not(.maximized) > .body { background: #fff; }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2020 #windows .window.m20-fx:not(.maximized) > .body { background: transparent; }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2020 #windows .window.m20-fx:not(.maximized) .explorer aside { background: rgba(232,230,236,.4); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2020 #windows .window.m20-fx:not(.maximized) .fx-main { background: #fff; }
 
 /* ===================================================================== l2026k "Floating Panel" (default Off: solid) */
 /* Blur: the floating panel, launcher, menus and flyouts turn to frosted glass */
@@ -252,11 +253,11 @@ html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m1988 :is(.su-panel
 html.glass-lens:not(.perf-lite) body.era-m1988 .gl-on { --gl-sat: .6; --gl-bri: 1.06; --gl-hair: .5; }
 html.glass-lens:not(.perf-lite) body.era-m1988 #menubar.gl-on { --gl-blur: 8px; }
 html.glass-lens:not(.perf-lite) body.era-m1988 :is(.menu-list, #start-menu, .su-card).gl-on { --gl-blur: 10px; }
-html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window:not(.maximized) { background: rgba(255,255,255,.6);
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m1988 #windows .window:not(.maximized) { background: rgba(255,255,255,.6);
   -webkit-backdrop-filter: blur(16px) saturate(.6); backdrop-filter: blur(16px) saturate(.6); }
-html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window:not(.maximized) .titlebar { background: transparent; }
-html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window.active:not(.maximized) .titlebar { background: var(--m88-stripes); }
-html.glass-liquid:not(.perf-lite) body.era-m1988 #windows .window:not(.maximized) > .body { background: #fff; }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m1988 #windows .window:not(.maximized) .titlebar { background: transparent; }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m1988 #windows .window.active:not(.maximized) .titlebar { background: var(--m88-stripes); }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m1988 #windows .window:not(.maximized) > .body { background: #fff; }
 
 /* ---------- m2001 "Gel" (default Off): pinstripe menu bar and dock turn to frosted gel ---------- */
 html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 :is(.menubar, .menu-list, .taskbar) {
@@ -269,11 +270,11 @@ html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 .su-layer[dat
 html.glass-lens:not(.perf-lite) body.era-m2001 #taskbar.gl-on { --gl-blur: 6px; --gl-sat: 1.7; }
 html.glass-lens:not(.perf-lite) body.era-m2001 #menubar.gl-on { --gl-blur: 12px; --gl-hair: 0; }
 html.glass-lens:not(.perf-lite) body.era-m2001 :is(.menu-list, .su-card).gl-on { --gl-blur: 12px; }
-html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized) { background: repeating-linear-gradient(rgba(255,255,255,.34) 0 2px, rgba(236,236,236,.34) 2px 4px);
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2001 #windows .window:not(.maximized) { background: repeating-linear-gradient(rgba(255,255,255,.34) 0 2px, rgba(236,236,236,.34) 2px 4px);
   -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
-html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized) > .body { background: var(--stripes); }
-html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized) .titlebar { background: repeating-linear-gradient(rgba(255,255,255,.4) 0 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(rgba(242,242,242,.42), rgba(214,214,214,.42)); }
-html.glass-liquid:not(.perf-lite) body.era-m2001 #windows .window:not(.maximized):not(.active) .titlebar { background: repeating-linear-gradient(rgba(255,255,255,.36) 0 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(rgba(248,248,248,.38), rgba(236,236,236,.38)); }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2001 #windows .window:not(.maximized) > .body { background: var(--stripes); }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2001 #windows .window:not(.maximized) .titlebar { background: repeating-linear-gradient(rgba(255,255,255,.4) 0 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(rgba(242,242,242,.42), rgba(214,214,214,.42)); }
+html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2001 #windows .window:not(.maximized):not(.active) .titlebar { background: repeating-linear-gradient(rgba(255,255,255,.36) 0 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(rgba(248,248,248,.38), rgba(236,236,236,.38)); }
 
 /* ---------- l2008 "Twin Panels" (default Off): both panels and the menus become frosted ---------- */
 html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-l2008 { --panel: linear-gradient(rgba(246,243,239,.66), rgba(221,214,204,.6)); --menu-bg: rgba(246,243,239,.8); }
@@ -290,3 +291,144 @@ html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized
 html.glass-liquid:not(.perf-lite) body.era-l2008.l08-clear #windows .window:not(.maximized) .titlebar { background: linear-gradient(rgba(167,195,234,.7) 0%, rgba(135,171,221,.62) 48%, rgba(112,153,210,.62) 52%, rgba(95,137,198,.7) 100%); }
 html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized):not(.active) .titlebar { background: rgba(232,228,222,.6); }
 html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized) > .body { background: var(--bg); }
+
+/* ===================================================================== 5. Prism (html.glass-prism, with glass-liquid) */
+/* the prism lens (liquidglass.js prismFilter) folds and splits the backdrop itself; on bars and small glass the frost after it
+   is kept light so the folded letters and the rainbow fringe stay sharp (a third of each surface's own blur). Big panels that
+   carry text (menus, Start, Control Centre: data-lgp, short side 120 px or more) keep their era's full frost, so text in
+   windows behind them never reads through between their own labels; their prism shows as the coloured rim and fringe. */
+html.glass-lens.glass-prism:not(.perf-lite) .gl-on:not([data-lgp]):not(.menu-list) {
+  -webkit-backdrop-filter: var(--lg-f, blur(0)) blur(calc(var(--gl-blur, 10px) * .35)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
+  backdrop-filter: var(--lg-f, blur(0)) blur(calc(var(--gl-blur, 10px) * .35)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
+}
+/* the rainbow rim light: a spectrum swept round the light's position (pointer or tilt, --gl-x / --gl-y), so the colours
+   slide round the rim as the light moves; faint, on the 1.5 px rim only, with the white highlight kept on top. Also the
+   fallback look where the lens cannot run (other browsers): frosted glass with this prism rim. */
+html.glass-prism:not(.perf-lite) .gl-on > .lg-spec::before { padding: 1.5px;
+  background:
+    radial-gradient(50% 70% at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,255,255,calc(.95 * var(--gl-k, .7))), rgba(255,255,255,0) 62%),
+    conic-gradient(from 210deg at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,92,120,.75), rgba(255,178,74,.75), rgba(255,240,96,.72), rgba(96,255,160,.7), rgba(80,214,255,.75), rgba(124,120,255,.78), rgba(232,104,255,.75), rgba(255,92,120,.75)),
+    linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)); }
+html.glass-prism:not(.perf-lite) .gl-on > .lg-spec::after {
+  background: radial-gradient(260px circle at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,236,250,calc(var(--gl-sheen, .12) * var(--gl-k, .7))), rgba(160,220,255,calc(.5 * var(--gl-sheen, .12) * var(--gl-k, .7))) 40%, transparent 70%);
+  /* the spectral caustic: light split by the thick rim lies as a soft rainbow just inside the edge (warm on the lit side,
+     cool on the far side), so the prism reads even over a smooth wallpaper; static, painted once */
+  box-shadow: inset 4px 4px 11px -5px rgba(255,70,150,.42), inset -4px -4px 11px -5px rgba(60,190,255,.45), inset 0 5px 9px -6px rgba(255,232,80,.5), inset -5px 0 9px -6px rgba(110,255,170,.36); }
+html.glass-prism:not(.perf-lite) .gl-on[data-lgp] > .lg-spec::after { box-shadow: inset 5px 5px 16px -7px rgba(255,70,150,.3), inset -5px -5px 16px -7px rgba(60,190,255,.32), inset 0 6px 12px -8px rgba(255,232,80,.36); }
+
+/* ===================================================================== 6. the Liquid Glass concept (html.glass-apple) */
+/* iPhone- and Mac-style eras on Liquid or Prism (glassfx.js CFG apple). Principles, each in its own place:
+   materialise, grow from the trigger, energise, adapt (glassfx.js + liquidglass.js), and here: size -> thickness (a deeper
+   shadow for bigger glass), touch light, Clear vs Regular, tint for primary actions only, no glass on glass, concentric
+   corners, scroll-edge fades, and the accessibility settings. */
+/* touch light (liquidglass.js energize): one soft light per press on its own layer UNDER the glass's content (z-index -1 in
+   the glass, which is a stacking context while lit), clipped to the glass: it lights the glass, never its labels */
+html:not(.perf-lite) .gl-on > .lg-spec { overflow: hidden; }
+.lg-lighting { isolation: isolate; }
+/* (!important: era rules such as "a module's children sit above its wash" must not lift it over the content) */
+.lg-lit { position: absolute !important; inset: 0 !important; z-index: -1 !important; margin: 0 !important; padding: 0 !important; width: auto !important; height: auto !important;
+  transform: none !important; translate: none !important; scale: none !important; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.lg-lit > .lg-glow { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; transform-origin: 50% 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,.34) 50%, rgba(255,255,255,0)); }
+html.glass-prism .lg-lit > .lg-glow { background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,228,250,.36) 42%, rgba(170,225,255,.2) 70%, rgba(255,255,255,0)); }
+html.perf-lite .lg-lit { display: none; }
+/* the old press glow painted over the content: the concept's light replaces it */
+html.glass-apple:not(.perf-lite) #phonestage :is(.gl-on, .lg).lg-press > .lg-spec::after { background: none; }
+/* size -> thickness: the shadow deepens with the glass's size (liquidglass.js sets data-lgsz s | m | l | xl); it lives on
+   the rim layer, so each surface keeps its own shadow too. Over text it darkens (gx-over-text from the adapt pass). */
+html.glass-apple:not(.perf-lite) [data-lgsz] { --gx-dk: 1; }
+html.glass-apple:not(.perf-lite) .gx-over-text[data-lgsz] { --gx-dk: 1.7; }
+html.glass-apple:not(.perf-lite) [data-lgsz="s"] > .lg-spec { box-shadow: 0 1px 2px rgba(0,0,0,calc(.08 * var(--gx-dk))), 0 2px 7px rgba(0,0,0,calc(.08 * var(--gx-dk))); }
+html.glass-apple:not(.perf-lite) [data-lgsz="m"] > .lg-spec { box-shadow: 0 2px 4px rgba(0,0,0,calc(.06 * var(--gx-dk))), 0 6px 16px rgba(0,0,0,calc(.1 * var(--gx-dk))); }
+html.glass-apple:not(.perf-lite) [data-lgsz="l"] > .lg-spec { box-shadow: 0 3px 8px rgba(0,0,0,calc(.06 * var(--gx-dk))), 0 12px 30px rgba(0,0,0,calc(.13 * var(--gx-dk))); }
+html.glass-apple:not(.perf-lite) [data-lgsz="xl"] > .lg-spec { box-shadow: 0 4px 12px rgba(0,0,0,calc(.07 * var(--gx-dk))), 0 22px 54px rgba(0,0,0,calc(.17 * var(--gx-dk))); }
+html.glass-apple body:not(.mode-phone) :is(#menubar, .menu-list) > .lg-spec { box-shadow: none !important; } /* the clear menu bar and menus keep their own */
+/* tint only primary actions: tinted glass (or a tinted fill on a glass group), translucent so it takes the brightness of
+   what is behind; a deep blue so white text stays AA over anything */
+html.glass-apple:not(.perf-lite) .gx-primary { background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,0) 60%), color-mix(in srgb, #00419f 76%, transparent) !important; color: #fff !important; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.34), 0 2px 8px rgba(0,40,120,.22) !important; }
+html.glass-apple:not(.perf-lite) .gx-primary svg { color: #fff; }
+
+/* ---------- m2020 in full ---------- */
+/* a clear glass menu bar: no frost, only the lens and a faint sheen; its text flips with the wallpaper under it */
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gl-on { --gl-blur: 0px; --gl-sat: 1.2; --gl-hair: 0; --gl-sheen: 0; background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.02)); }
+/* glassfx.js menuBar: the app menus (left) and the status items (right) each pick white or black text by contrast from many
+   points under them, over the lightest scrim (dark under white text, light under black; 20% at least) that keeps 5:1 */
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gl-on.gx-bar { background: linear-gradient(90deg, var(--gx-l) var(--gx-a), var(--gx-r) var(--gx-b)); color: #000; text-shadow: none; }
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-l-dark > :not(.mb-right),
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-r-dark > .mb-right,
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-r-dark > .mb-right .mb-ic { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-l-dark .mb-item:is(.menu-open, .on-open),
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-r-dark > .mb-right :is(.mb-item, .mb-ic):is(.menu-open, .on-open) { background: rgba(255,255,255,.2); }
+/* a thicker glass dock: clearer centre, wider rim (CFG k 1.3), concentric corners with its pins */
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #taskbar.gl-on { --gl-blur: 3px; --gl-sat: 1.6; border-radius: 22px; background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.08)); }
+/* glass menus: a rounder shape whose items nest concentrically inside it (item radius = menu radius - padding) */
+html.glass-apple:not(.perf-lite) body.era-m2020 .menu-list.gl-on { border-radius: 11px; padding: 5px; }
+html.glass-apple:not(.perf-lite) body.era-m2020 .menu-list.gl-on .menu-item { border-radius: 6px; }
+/* Control Centre and the notification panel: one glass each; their modules are fills on it, concentric with the panel */
+html.glass-apple:not(.perf-lite) body.era-m2020 #qs-panel.gl-on { border-radius: 22px; --gl-blur: 12px; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #qs-panel .mcc-mod { border-radius: 12px; }
+html.glass-apple:not(.perf-lite) body.era-m2020 .m20-spot-box.gl-on { border-radius: 18px; }
+/* windows are content (no glass); the Files window gets a floating glass sidebar inset in it (radius 16 - 8 = 8) and its
+   toolbar becomes glass groups floating over the content, which fades out under them (the scroll edge) */
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window:not(.maximized) { border-radius: 16px; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window.m20-fx { background: #efeef3; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window.m20-fx .explorer { grid-template-columns: 196px 1fr; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window.m20-fx .explorer aside { margin: 8px 0 8px 8px; padding-top: 44px; border: 0; border-radius: 8px;
+  background: linear-gradient(rgba(255,255,255,.74), rgba(250,249,253,.56)); box-shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 4px 18px rgba(30,20,60,.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window.m20-fx:not(.maximized) .explorer aside { border-radius: 8px; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window.m20-fx .fx-main { position: relative; display: flex; flex-direction: column; min-height: 0; background: #fff; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window.m20-fx .fx-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 3; height: 52px; padding: 0 10px; gap: 8px; align-items: center; background: transparent; border-bottom: 0; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .window.m20-fx .files { flex: 1; min-height: 0; overflow: auto; padding-top: 60px;
+  -webkit-mask-image: linear-gradient(transparent 6px, rgba(0,0,0,.35) 30px, #000 56px); mask-image: linear-gradient(transparent 6px, rgba(0,0,0,.35) 30px, #000 56px); }
+.gx-grp { display: contents; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools) { position: relative; display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 3px; margin: 0; border-radius: 17px;
+  background: rgba(255,255,255,.62); color: rgba(0,0,0,.72); box-shadow: 0 0 0 .5px rgba(0,0,0,.09), 0 3px 12px rgba(0,0,0,.08); pointer-events: auto; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx .gx-over-text:is(.gx-grp, .dv-fxbar, .m20-tools) { box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 5px 18px rgba(0,0,0,.2); }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx .gx-on-dark:is(.gx-grp, .dv-fxbar, .m20-tools) { background: rgba(40,40,46,.6); color: #fff; }
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #windows .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools).gl-on { --gl-blur: 2px; --gl-sat: 1.4; --gl-hair: .3; }
+/* the controls inside a group are fills on its glass (concentric: 17 - 3 = 14) */
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools) > :is(button, .m20-tb, .m20-seg) { height: 28px; min-height: 0; margin: 0; border: 0; border-radius: 14px; background: none; color: inherit; box-shadow: none; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx :is(.gx-grp, .dv-fxbar) > button:hover { background: rgba(0,0,0,.07); }
+/* the forward chevron is never active: it keeps its dimmed colour on the group's glass */
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx .gx-grp > .m20-fwd { color: rgba(0,0,0,.22); }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx .gx-grp.gx-on-dark > .m20-fwd { color: rgba(255,255,255,.3); }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx .dv-fxbar > button { padding: 0 9px; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx .m20-tools .m20-seg svg { border-radius: 12px; }
+html.glass-apple:not(.perf-lite) body.era-m2020 #windows .m20-fx .fx-path { pointer-events: none; }
+
+/* ---------- m2001 and m1988: their own look, liquid glass on the menu bar, dock, menus and pop-ups ---------- */
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m2001 :is(#qs-panel, #cal-panel).gl-on { --gl-blur: 14px; }
+html.glass-apple.glass-lens:not(.perf-lite) body.era-m1988 :is(#qs-panel, #cal-panel).gl-on { --gl-blur: 10px; --gl-sat: .6; }
+
+/* ---------- accessibility ---------- */
+/* Reduce transparency: no lens (liquidglass.js), and frostier glass that hides more of what is behind */
+@media (prefers-reduced-transparency: reduce) {
+  html:is(.glass-liquid, .glass-blur):not(.perf-lite) :is(.gl-on, #phonestage .lg) { -webkit-backdrop-filter: blur(30px) saturate(1.15) !important; backdrop-filter: blur(30px) saturate(1.15) !important; }
+  html.glass-prism:not(.perf-lite) .gl-on > .lg-spec::before { opacity: .5; }
+}
+/* Increase contrast: no lens, solid-ish glass (a heavy frost with the colour drained) and a contrasting border; no prism
+   rainbow, no moving light */
+@media (prefers-contrast: more) {
+  html:is(.glass-liquid, .glass-blur):not(.perf-lite) :is(.gl-on, #phonestage .lg) { -webkit-backdrop-filter: blur(40px) saturate(.4) !important; backdrop-filter: blur(40px) saturate(.4) !important;
+    outline: 1.5px solid currentColor; outline-offset: -1.5px; }
+  html:not(.perf-lite) :is(.gl-on, #phonestage .lg) > .lg-spec { display: none; }
+}
+/* Setup Studio: the Prism preview */
+.su-glpv[data-l="prism"] i { background: rgba(255,255,255,.06); -webkit-backdrop-filter: blur(1px) saturate(2.2) hue-rotate(12deg); backdrop-filter: blur(1px) saturate(2.2) hue-rotate(12deg);
+  box-shadow: inset 2px 2px 1px -1px rgba(255,255,255,.95), inset -2px -2px 1px -1px rgba(160,220,255,.8), inset 0 0 0 1.5px rgba(255,150,220,.5), 0 4px 12px rgba(0,0,0,.25); }
+.su-glpv[data-l="prism"] i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from 200deg, #ff5c78, #ffb24a, #fff060, #60ffa0, #50d6ff, #7c78ff, #e868ff, #ff5c78);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .8; }
+/* Increase contrast on the Mac-style desktops: no see-through, a solid outline, a solid menu bar */
+@media (prefers-contrast: more) {
+  html.glass-apple:not(.perf-lite) body:is(.era-m2020, .era-m2001, .era-m1988) :is(#menubar, #taskbar, .menu-list, #qs-panel, #cal-panel, .m20-spot-box, .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools)) { -webkit-backdrop-filter: blur(40px) saturate(.4) !important; backdrop-filter: blur(40px) saturate(.4) !important; outline: 1.5px solid currentColor; outline-offset: -1.5px; }
+  html.glass-apple:not(.perf-lite) body.era-m2020 #menubar { background: rgba(250,250,252,.94) !important; color: #000 !important; text-shadow: none !important; }
+  html.glass-apple:not(.perf-lite) body.era-m2020 #menubar :is(.mb-ic, .mb-item) { color: #000 !important; }
+}
+/* 2027 "Aura" on Prism: its taskbar and pills take the shared prism lens (eras/2027.js) and a rainbow rim that turns with
+   the pointer like its own white one */
+html.glass-prism.x27-lg:not(.perf-lite) body.era-2027 :is(#taskbar, .x27-lgs) > x-lg { padding: 1.5px; box-shadow: none;
+  background: linear-gradient(var(--lg-a, 0deg), rgba(255,255,255,calc(.5 + var(--lg-k, 0) * .45)), rgba(255,255,255,0) 42%),
+    conic-gradient(from var(--lg-a, 0deg), rgba(255,92,120,.72), rgba(255,178,74,.72), rgba(255,240,96,.7), rgba(96,255,160,.68), rgba(80,214,255,.72), rgba(124,120,255,.75), rgba(232,104,255,.72), rgba(255,92,120,.72));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }

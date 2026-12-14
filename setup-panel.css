@@ -47,6 +47,7 @@ html body .su-panel :focus-visible, html body .su-ask :focus-visible { outline: 
 .su-link { margin-top: 10px; padding: 4px 0; border: 0; background: none; color: color-mix(in srgb, var(--su-ac) 70%, #fff) !important; font-weight: 600; }
 .su-link:hover { text-decoration: underline; }
 .su-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.su-cards.su-gls { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .su-cs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
 .su-card-o { display: grid; gap: 7px; padding: 8px; border: 0; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); text-align: center; font-weight: 600; transition: transform .15s; }
 .su-card-o:hover:not(:disabled) { background: rgba(255,255,255,.12); transform: translateY(-1px); }

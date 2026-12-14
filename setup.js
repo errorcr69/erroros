@@ -556,9 +556,10 @@ const Bloom = (() => {
 const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4))));
 const SHARE_KEYS = ['v', 'e', 't', 'w', 'c', 'a', 'l', 'p', 'o', 'g'];
-/* Glass effects (glassfx.js): saved per era by that module (deskera.glass.<era>); a share link carries it as g = 0..2 */
+/* Glass effects (glassfx.js): saved per era by that module (deskera.glass.<era>); a share link carries it as g = 0..3
+   (Off, Blur, Liquid glass, Prism); anything else in a link is dropped */
 const GL = () => window.ErrorOSGlassFx;
-const GLV = ['off', 'blur', 'liquid'];
+const GLV = ['off', 'blur', 'liquid', 'prism'];
 // only wallpapers the desktop picker offers (no phone-only art, never "photo")
 function wallOk(id) {
   const w = W(); if (id === '') return true;
@@ -568,7 +569,7 @@ function wallOk(id) {
 function encode() {
   const o = { v: 1, e: eraId(), t: TB.indexOf(cur.tb), w: WK.reduce((m, k, i) => m | (cur.w[k] ? 1 << i : 0), 0), c: CS.findIndex(c => c[0] === cur.cs), a: cur.ac, l: cur.live, p: wallId() };
   const pos = WK.map(k => cur.pos[k] || [-1, -1]).flat(); if (pos.some(n => n >= 0)) o.o = pos;
-  if (GL() && GL().saved()) o.g = GLV.indexOf(GL().level());
+  if (GL() && GL().saved() && GLV.includes(GL().level())) o.g = GLV.indexOf(GL().level());
   return b64u(JSON.stringify(o));
 }
 function decode(str) {
@@ -583,7 +584,7 @@ function decode(str) {
   const era = typeof o.e === 'string' && /^[a-z0-9]{1,12}$/.test(o.e) && A.ERAS.some(e => e.id === o.e && e.kind === 'desk') ? o.e : '';
   const wall = typeof o.p === 'string' && wallOk(o.p) ? o.p : null;
   s.live = o.l === 1 && wall === LIVE_ID ? 1 : 0;   // live only goes with the Bloom Harbor wallpaper it animates
-  const glass = Number.isInteger(o.g) && o.g >= 0 && o.g <= 2 ? GLV[o.g] : null;
+  const glass = Number.isInteger(o.g) && o.g >= 0 && o.g < GLV.length ? GLV[o.g] : null;
   return { s, era, wall, glass };
 }
 const shareLink = () => location.origin + location.pathname + '?era=' + encodeURIComponent(eraId()) + '#setup=' + encode();
@@ -644,7 +645,7 @@ const ITEMS = [
   ['look', 'Pick a look', 'Ready-made setups'],
   ['share', 'Share my setup', 'Copy a link to this desktop'],
   ['wall', 'New wallpaper', 'Bloom Harbor, still or live'],
-  ['glass', 'Glass effects', 'Off, Blur or Liquid glass'],
+  ['glass', 'Glass effects', 'Off, Blur, Liquid glass or Prism'],
 ];
 let panel = null, sel = 'island', lastFocus = null;
 function isOn(k) {

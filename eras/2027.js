@@ -1140,15 +1140,17 @@
     // Glass effects (glassfx.js): Liquid keeps this era's lens, Blur keeps the rims but no refraction, Off neither
     const lv = window.ErrorOSGlassFx ? window.ErrorOSGlassFx.level('2027') : 'liquid';
     root.classList.toggle('x27-lg', !lite() && lv !== 'off');
-    root.classList.toggle('x27-lg-refract', canRefract && !lite() && lv === 'liquid');
+    root.classList.toggle('x27-lg-refract', canRefract && !lite() && (lv === 'liquid' || lv === 'prism'));
     $$(SEL).forEach(el => {
       if (!el.querySelector(':scope > x-lg')) { const rimEl = document.createElement('x-lg'); rimEl.setAttribute('aria-hidden', 'true'); el.append(rimEl); el.classList.add('x27-lgs'); }
-      if (!canRefract || lite() || lv !== 'liquid') return;
+      if (!canRefract || lite() || (lv !== 'liquid' && lv !== 'prism')) return;
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-      const sz = `${Math.round(r.width)}x${Math.round(r.height)}`; if (el.dataset.lgSz === sz) return;
+      /* Prism: the shared prism lens (liquidglass.js: folding rim, spectral bands); Liquid keeps this era's own lens */
+      const PR = lv === 'prism' && window.ErrorOSGlass && window.ErrorOSGlass.filterFor;
+      const sz = `${Math.round(r.width)}x${Math.round(r.height)}` + (PR ? 'P' : ''); if (el.dataset.lgSz === sz) return;
       el.dataset.lgSz = sz;
       const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 12;
-      el.style.setProperty('--lg-f', `url(#${filterFor(r.width, r.height, rad)})`);
+      el.style.setProperty('--lg-f', `url(#${PR ? window.ErrorOSGlass.filterFor(r.width, r.height, Math.min(rad, r.width / 2, r.height / 2), 1, false, true) : filterFor(r.width, r.height, rad)})`);
     });
     tint(); indicator(true);
   }

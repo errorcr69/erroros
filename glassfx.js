@@ -4,11 +4,21 @@
      liquid  blur plus Liquid Glass on small and medium surfaces: the rim bends what is behind it with a slight
              colour fringe (ErrorOSGlass.apply from liquidglass.js, Chromium only) and a specular rim that follows
              the pointer or the device tilt. Title bars and sidebars only get translucency and blur, never lensing.
-   - Saved per era as deskera.glass.<era> ('off' | 'blur' | 'liquid'), strictly validated on every read. With nothing
-     saved, an era keeps the look it had before this setting existed (def in CFG below), so nothing changes until a level
-     is picked; the exception is the iPhone-style eras, which all run on Liquid glass by default (the owner's choice).
-     <html> gets glass-off | glass-blur | glass-liquid, plus glass-def while the era runs on its default and
-     glass-lens while lensing is really on (liquid, a Chromium browser, not Smooth graphics, not Reduce transparency).
+     prism   Liquid glass whose rim is a thick folding prism: the backdrop bends hard (letters near the rim stretch, fold and
+             mirror) and splits into a six-band rainbow fringe, with a rainbow rim light that follows the pointer or tilt
+             (liquidglass.js PROF_P / prismFilter). <html> gets glass-liquid AND glass-prism, so every Liquid rule applies.
+   - Saved per era as deskera.glass.<era> ('off' | 'blur' | 'liquid' | 'prism'), strictly validated on every read. With
+     nothing saved, an era keeps the look it had before this setting existed (def in CFG below), so nothing changes until a
+     level is picked; the exceptions are the iPhone- and Mac-style eras, which run on Liquid glass by default (the owner's
+     choice), and i2027, the newest phone look, which runs on Prism.
+     <html> gets glass-off | glass-blur | glass-liquid (+ glass-prism), plus glass-def while the era runs on its default,
+     glass-lens while lensing is really on (liquid, a Chromium browser, not Smooth graphics, not Reduce transparency or
+     Increase contrast) and glass-apple while an iPhone- or Mac-style era runs the full Liquid Glass concept (CFG apple):
+     glass that materialises (lens and rim light ramp up) instead of fading in, menus and panels that grow out of the
+     control that opened them, a press that lights the glass from the fingertip and spills onto nearby glass, thicker glass
+     for bigger surfaces (deeper shadow, wider rim), small glass that flips light / dark with what lies under it (sampled
+     after scrolls and resizes settle, never per frame), Clear glass with a dimming layer over media and tinted glass only
+     for primary actions (CFG clear / primary / adapt).
    - Smooth graphics (html.perf-lite) always wins: no backdrop-filter anywhere (style.css), no lensing, no light.
    - The specular light: one passive pointermove listener, rAF-throttled and quantised, attached only while glass
      surfaces exist, the page is visible and motion is allowed. Reduced motion keeps a still highlight.
@@ -24,9 +34,11 @@
   const A = window.ErrorOS; if (!A || window.ErrorOSGlassFx) return;
   const root = document.documentElement;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const LEVELS = ['off', 'blur', 'liquid'];
-  const NAMES = { off: 'Off', blur: 'Blur', liquid: 'Liquid glass' };
-  const HINT = { off: 'Solid surfaces, nothing shows through', blur: 'Frosted live blur and see-through surfaces', liquid: 'Blur plus glass that bends the light at its edges' };
+  const LEVELS = ['off', 'blur', 'liquid', 'prism'];
+  const NAMES = { off: 'Off', blur: 'Blur', liquid: 'Liquid glass', prism: 'Prism' };
+  const HINT = { off: 'Solid surfaces, nothing shows through', blur: 'Frosted live blur and see-through surfaces', liquid: 'Blur plus glass that bends the light at its edges',
+    prism: 'Thick prism glass: bends what is behind it hard and splits the light into a rainbow at its edges' };
+  const liquidish = v => v === 'liquid' || v === 'prism';
   const LG = () => window.ErrorOSGlass;
   const lite = () => root.classList.contains('perf-lite');
   const calm = () => document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,15 +56,20 @@
     '2021': { def: 'blur', lens: [...DESK, '.w21-overflow', '.snap-flyout'] },
     '2015': { def: 'blur', lens: [...DESK, '.w10-trayfly'] },
     '2027': { def: 'liquid', native: true, lens: ['body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]] },
-    m2020: { def: 'blur', lens: ['#taskbar', '#menubar', 'body > .menu-list', ['#qs-panel', 1.4], ['.m20-spot-box', 1.4], '.su-layer .su-card', ['.su-panel', 1.6]] },
+    /* the Mac-style eras run the Liquid Glass concept by default (apple): m2020 in full (a clear glass menu bar whose
+       text flips with the wallpaper, a thicker glass dock, glass Control Centre and search, glass toolbar groups floating
+       over the Files content with a scroll-edge fade, a floating glass sidebar); m2001 and m1988 on their menu bar, dock,
+       menus and pop-ups in their own era look. Their windows stay content (no glass on the content layer). */
+    m2020: { def: 'liquid', apple: true, lens: [['#taskbar', 1.3], '#menubar', 'body > .menu-list', ['#qs-panel', 1.4], ['.m20-spot-box', 1.4], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6],
+      ['#windows .window.m20-fx .explorer aside', 0], '#windows .m20-fx .gx-grp', '#windows .m20-fx .dv-fxbar', '#windows .m20-fx .m20-tools'], adapt: ['#menubar', '#windows .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools)'], primary: ['#windows .m20-fx .dv-up'] },
     l2026k: { def: 'off', own: 'Solid panel and menus, frosted Setup widgets', lens: [...DESK, ['.lxk-launch', 1.6], '.lxk-run'] },
     l2026g: { def: 'off', own: 'Solid bar and menus, frosted Setup widgets', lens: ['.lxg-top', ['#qs-panel', 1.4], ['#cal-panel', 1.4], 'body > .menu-list', '.lxg-dash', '.lxg-search', '.su-layer .su-card', ['.su-panel', 1.6]] },
     /* part B: the older desktops (their bars, Start, menus and Setup widgets; windows only get frosted title bars) */
     '1995': { def: 'off', lens: OLD },
     '2001': { def: 'off', lens: OLD },
     '2007': { def: 'blur', lens: OLD },
-    m1988: { def: 'off', lens: ['#menubar', ['#start-menu', 1.4], 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]] },
-    m2001: { def: 'off', lens: ['#taskbar', '#menubar', 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]] },
+    m1988: { def: 'liquid', apple: true, lens: ['#menubar', ['#start-menu', 1.4], 'body > .menu-list', ['#qs-panel', 1.2], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6]] },
+    m2001: { def: 'liquid', apple: true, lens: [['#taskbar', 1.2], '#menubar', 'body > .menu-list', ['#qs-panel', 1.2], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6]] },
     l2008: { def: 'off', lens: ['#lx08-top', '#taskbar', 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]] },
     /* phones: the small and medium glass (lock buttons and cards, dock, search pill, folders, control tiles, menus).
        Shades, app bars and tab bars only get the frost. i2025 and i2027 draw their own Liquid Glass (liquidglass.js).
@@ -65,11 +82,15 @@
        is left as plain clear glass (a full-width bar would only get a frame).
        deep: the "more liquid" lens (liquidglass.js PROF_L: a thicker, wider, fold-free rim with a stronger colour split),
        plus the liquid motion of ErrorOSGlass.swell (jelly squash and wobble, ripple, merging with a neighbour, hover lean). */
-    i2007: { def: 'liquid', press: true, deep: true, lens: [...PH, '#phonestage .p-lock-bottom', ['#phonestage .slide-unlock', 0]] },
-    i2013: { def: 'liquid', press: true, deep: true, lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4], ['#phonestage .i13-ccp :is(.i13-tog, .i13-sc, .i13-pillbtn)', 0], '#phonestage .p-lock .p-notif'] },
-    i2017: { def: 'liquid', press: true, deep: true, lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif', '#phonestage .px-fold-ic'] },
-    i2025: { def: 'liquid', native: true, lens: [] },
-    i2027: { def: 'liquid', native: true, lens: [] },
+    /* apple: the Liquid Glass concept (see the top). No glass on glass: the i2007 slider inside the glass lock bar and the
+       i2013 toggles inside the glass Control Centre are tinted fills on that one glass (glassfx-phone.css), no lens or
+       rim of their own; Clear glass (with a dimming layer) for the lock-screen buttons over the wallpaper photo; the
+       lock buttons flip light / dark with the wallpaper under them. i2027 runs on Prism by default. */
+    i2007: { def: 'liquid', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .p-lock-bottom'] },
+    i2013: { def: 'liquid', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4], '#phonestage .p-lock .p-notif'] },
+    i2017: { def: 'liquid', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif', '#phonestage .px-fold-ic'], clear: ['#phonestage .p-lock-act'], adapt: ['#phonestage .p-lock-act'] },
+    i2025: { def: 'liquid', apple: true, native: true, lens: [], clear: ['#phonestage :is(.p-lock-act, .i25-nc-act)'], adapt: ['#phonestage :is(.p-lock-act, .i25-nc-act)'], primary: ['#phonestage .iw-jbtn'] },
+    i2027: { def: 'prism', apple: true, native: true, lens: [], clear: ['#phonestage :is(.p-lock-act, .i27-nc-act)'], adapt: ['#phonestage :is(.p-lock-act, .i27-nc-act)'], primary: ['#phonestage .iw-jbtn'] },
     p2009: { def: 'off', lens: [...PH, '#phonestage .slide-unlock .knob', '#phonestage .p9-tab-r'] },
     p2011: { def: 'off', lens: PH },
     p2014: { def: 'off', lens: [...PH, '#phonestage .p-lock .p-notif'] },
@@ -95,6 +116,7 @@
     if ('native' in o) c.native = !!o.native;
     if ('press' in o) c.press = !!o.press;
     if ('deep' in o) c.deep = !!o.deep;
+    if ('apple' in o) c.apple = !!o.apple;
     if (era === eraId()) sync();
     return true;
   }
@@ -105,7 +127,7 @@
     document.dispatchEvent(new CustomEvent('erroros:glass', { detail: { era, level: v } }));
     return true;
   }
-  /* the Aurora sign-in is Liquid Glass unless a level was picked for this era (Off makes it solid, Blur frosted) */
+  /* the Aurora sign-in is Liquid Glass unless a level was picked for this era (Off makes it solid, Blur frosted, Prism prism) */
   const auroraLevel = (era = eraId()) => saved(era) || 'liquid';
 
   /* ---------- the live specular light ---------- */
@@ -171,8 +193,8 @@
       if (live.has(el) && el.dataset.glSpec && !rimOf(el)) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' }));
       return el;
     }
-    if (o.k === 0) { el.classList.add('gl-on', 'gl-rim'); if (!rimOf(el)) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' })); } // rim only, no lens
-    else G.apply(el, { kind: o.kind || 'gl', cls: 'gl-on', k: o.k, deep: !!o.deep, spec: o.spec != null ? o.spec : !/^(INPUT|TEXTAREA|SELECT|IMG|CANVAS)$/.test(el.tagName) }); // form fields cannot hold the rim element
+    if (o.k === 0) { el.classList.add('gl-on', 'gl-rim'); if (o.apple) el.dataset.lga = '1'; if (!rimOf(el)) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' })); } // rim only, no lens
+    else G.apply(el, { kind: o.kind || 'gl', cls: 'gl-on', k: o.k, deep: !!o.deep, apple: !!o.apple, spec: o.spec != null ? o.spec : !/^(INPUT|TEXTAREA|SELECT|IMG|CANVAS)$/.test(el.tagName) }); // form fields cannot hold the rim element
     if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; el.dataset.glPos = '1'; } // the rim is placed on the surface
     if (o.own) el.dataset.glOwn = o.own;
     if (rimOf(el)) el.dataset.glSpec = '1';
@@ -184,7 +206,7 @@
   function unglassify(el) {
     const G = LG(); if (!el) return el;
     live.delete(el);
-    if (el.classList.contains('gl-rim')) { el.classList.remove('gl-on', 'gl-rim'); const sp = rimOf(el); if (sp) sp.remove(); }
+    if (el.classList.contains('gl-rim')) { el.classList.remove('gl-on', 'gl-rim'); delete el.dataset.lga; const sp = rimOf(el); if (sp) sp.remove(); }
     else if (G && el.classList.contains('gl-on')) G.remove(el, { cls: 'gl-on' });
     if (el.dataset.glPos) { el.style.removeProperty('position'); delete el.dataset.glPos; }
     delete el.dataset.glOwn; delete el.dataset.glSpec;
@@ -199,18 +221,174 @@
   function scan() {
     scanT = 0;
     live.forEach(el => { if (!el.isConnected) unglassify(el); });
+    if (apple) dress();
     const want = new Map();
-    if (lens) lensList().forEach(([sel, k]) => { try { $$(sel).forEach(el => { if (!want.has(el)) want.set(el, k); }); } catch (_) { /* a bad selector from register() */ } });
-    live.forEach(el => { if (!el.dataset.glOwn && !want.has(el)) unglassify(el); });
-    const deep = !!(CFG[eraId()] && CFG[eraId()].deep);
-    want.forEach((k, el) => { if (!el.closest('[data-gl-skip]')) glassify(el, { k, deep }); });
+    /* the Apple concept where the lens cannot run (other browsers, Reduce transparency, Increase contrast): the same surfaces
+       become rim-only glass (k 0), so they keep the rim light (the rainbow one on Prism), the touch light, the depth and
+       the materialising rim, over the era's own frost */
+    if (lens || apple) lensList().forEach(([sel, k]) => { try { $$(sel).forEach(el => { if (!want.has(el)) want.set(el, lens ? k : 0); }); } catch (_) { /* a bad selector from register() */ } });
+    live.forEach(el => { if (!el.dataset.glOwn && (!want.has(el) || el.classList.contains('gl-rim') !== (want.get(el) === 0))) unglassify(el); });
+    const c = CFG[eraId()] || {}, deep = !!c.deep, ap = apple;
+    want.forEach((k, el) => { if (!el.closest('[data-gl-skip]')) { const fresh = !el.classList.contains('gl-on'); glassify(el, { k, deep, apple: ap }); if (fresh && ap) appear(el); } });
+    roles();
+    shownCheck();
   }
+  /* ---------- the Liquid Glass concept (CFG apple: the iPhone- and Mac-style eras on Liquid or Prism) ---------- */
+  let apple = false;
+  const sel = k => { const c = CFG[eraId()]; return apple && c && Array.isArray(c[k]) ? c[k].join(', ') : ''; };
+  /* Clear glass (over media, with a dimming layer: glassfx-phone.css) and tinted glass for primary actions only: classes
+     on the surfaces CFG names, taken off again when the level or era changes */
+  function roles() {
+    [['clear', 'gx-clear'], ['primary', 'gx-primary']].forEach(([k, cls]) => {
+      const want = new Set(); const q = sel(k); if (q) { try { $$(q).forEach(el => want.add(el)); } catch (_) { /* bad selector */ } }
+      $$('.' + cls).forEach(el => { if (!want.has(el)) el.classList.remove(cls); });
+      want.forEach(el => el.classList.add(cls));
+    });
+    adaptSoon();
+  }
+  /* m2020 Files: the back / forward / sidebar buttons become one glass group (one glass background, the buttons are fills
+     on it), like the upload and view groups next to them */
+  function dress() {
+    if (eraId() !== 'm2020') return;
+    $$('#windows .m20-fx .fx-bar').forEach(bar => {
+      if (bar.querySelector(':scope > .gx-grp')) return;
+      const items = [...bar.querySelectorAll(':scope > :is(.m20-sbtog, .fx-up, .m20-fwd)')]; if (!items.length) return;
+      const g = document.createElement('span'); g.className = 'gx-grp';
+      items[0].before(g); g.append(...items);
+    });
+  }
+  /* materialise + grow: a glass surface that has just appeared (a new menu, a panel that was hidden) ramps its lens and rim
+     light up, and grows out of the control that was pressed just before (within .7 s), unless it is a big full-screen layer */
+  let trig = null;
+  addEventListener('pointerdown', e => { if (!apple) return; const t = e.target instanceof Element ? e.target.closest('button, [role="button"], [role="menuitem"], .mb-item, .mb-ic, .pin, .p-app-ic, a') : null; trig = t ? { el: t, at: performance.now() } : null; }, true);
+  function appear(el) {
+    const G = LG(); if (!G || !el.isConnected || !el.getClientRects().length) return;
+    vis.set(el, true);
+    if (el.matches('body > .menu-list')) el._gxR = el.getBoundingClientRect(); // where it rests, for dematerialising later
+    if (G.materialize) G.materialize(el);
+    if (trig && trig.el.isConnected && !el.contains(trig.el) && performance.now() - trig.at < 700 && G.grow) {
+      /* never a full-screen layer, and not the phone folders (phonefx.js already morphs them out of their icon) */
+      const r = el.getBoundingClientRect();
+      if (!el.closest('#phonestage') && r.width < innerWidth * .6 && r.height < innerHeight * .8) G.grow(el, trig.el.getBoundingClientRect());
+    }
+  }
+  const vis = new WeakMap();
+  let shownT = 0;
+  const visible = el => el.isConnected && el.getClientRects().length > 0 && !el.closest('[hidden]');
+  function shownCheck() {
+    shownT = 0; if (!apple) return;
+    overlays();
+    live.forEach(el => { const v = visible(el), was = vis.get(el); if (v && was === false) appear(el); else vis.set(el, v); });
+  }
+  /* panels shown and hidden with the hidden attribute (Control Centre, search, Launchpad, notification panel) */
+  let hmo = null;
+  function watchShown(onOff) {
+    if (!onOff) { if (hmo) { hmo.disconnect(); hmo = null; } return; }
+    if (hmo) return;
+    hmo = new MutationObserver(() => { if (!shownT) shownT = requestAnimationFrame(shownCheck); });
+    hmo.observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+  }
+  /* phones: Control Centre and the notification shade open by class; the glass inside them materialises as they open */
+  const omo = new MutationObserver(recs => recs.forEach(r => {
+    const t = r.target; if (!apple || !t.classList.contains('open') || (r.oldValue || '').split(' ').includes('open')) return;
+    const G = LG(); if (!G || !G.materialize) return;
+    t.querySelectorAll('.gl-on:not(.gl-rim), [data-lg]').forEach(el => G.materialize(el));
+  }));
+  function overlays() {
+    omo.disconnect();
+    if (!apple) return;
+    $$('#phonestage :is(.p-cc, .p-nc, .p-shade)').forEach(o => omo.observe(o, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }));
+  }
+  /* adapt: small glass flips light / dark with the luminance under it (gx-on-light / gx-on-dark: glyphs and fill flip) and
+     casts a stronger shadow over text (gx-over-text). Sampled at three points after things settle: a new era or level, a
+     resize, the end of a scroll, a new wallpaper; never per frame. */
+  let adT = 0;
+  function adaptSoon(ms = 160) { clearTimeout(adT); adT = setTimeout(adapt, ms); }
+  /* light or dark glyphs by contrast, not by a fixed cut: white text reaches 4.5:1 only below a luminance of about .18 */
+  const whiteWins = L => 1.05 / (L + .05) > (L + .05) / .05;
+  function adapt() {
+    adT = 0;
+    const G = LG(), q = sel('adapt');
+    $$('.gx-on-light, .gx-on-dark, .gx-over-text').forEach(el => { if (!q || !el.matches(q)) el.classList.remove('gx-on-light', 'gx-on-dark', 'gx-over-text'); });
+    const bar = document.getElementById('menubar');
+    if (bar && bar.classList.contains('gx-bar') && !(q && lens && bar.matches(q))) clearBar(bar);
+    if (!q || !G || !G.under || lite()) return;
+    let els; try { els = $$(q); } catch (_) { return; }
+    els.forEach(el => {
+      if (el === bar) { if (lens) menuBar(el, G); return; } // the clear bar (lensing only; the frosted fallback keeps the era's own bar)
+      const u = G.under(el, () => adaptSoon(0)); if (!u) return;
+      const w = whiteWins(u.L);
+      el.classList.toggle('gx-on-light', !w); el.classList.toggle('gx-on-dark', w); el.classList.toggle('gx-over-text', u.text);
+    });
+  }
+  /* the clear menu bar (m2020): its app menus on the left and its status items on the right each pick white or black text
+     from many points under them, and each half gets the lightest scrim (a dark one under white text, a light one under
+     black text; 20% at least) that keeps every sampled point at 5:1 or better. Sampled after things settle, never per frame;
+     nothing readable under it (a live wallpaper canvas): the safe frosted look, black text on a light scrim. */
+  const toS = L => (L <= .0031308 ? 12.92 * L : 1.055 * Math.pow(L, 1 / 2.4) - .055);
+  const toL = v => (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+  /* hi / lo: the brightest and darkest readings (each the extreme of a grid cell and its neighbours) */
+  function scrim(hi, lo) {
+    const fits = (white, a) => (white ? hi : lo).every(L => { const v = toS(Math.min(1, L * 1.05)), L2 = toL(white ? v * (1 - a) : v + (1 - v) * a); return white ? 1.05 / (L2 + .05) >= 5.5 : (L2 + .05) / .05 >= 5.5; });
+    const need = white => { for (let a = .2; a < .79; a += .05) if (fits(white, a)) return a; return .8; };
+    return { aw: need(true), ab: need(false) };
+  }
+  function clearBar(bar) { bar.classList.remove('gx-bar', 'gx-l-dark', 'gx-r-dark'); ['--gx-l', '--gx-r', '--gx-a', '--gx-b'].forEach(v => bar.style.removeProperty(v)); }
+  function menuBar(bar, G) {
+    const B = bar.getBoundingClientRect(); if (!B.width) return;
+    const right = bar.querySelector('.mb-right'), menus = bar.querySelector('.mb-menus');
+    const Rr = right && right.getBoundingClientRect(), Mr = menus && menus.getBoundingClientRect();
+    const lEnd = Mr && Mr.width ? Mr.right + 12 : B.left + B.width * .45, rStart = Rr && Rr.width ? Rr.left - 4 : B.left + B.width * .7;
+    const xs = n => Array.from({ length: n }, (_, i) => (i + .5) / n);
+    const side = (l, r, n) => {
+      const o = { rect: { left: l, width: Math.max(1, r - l), top: B.top, height: B.height }, xs: xs(n) };
+      const hi = G.under(bar, () => adaptSoon(0), { ...o, peak: true }), lo = hi && G.under(bar, null, { ...o, dip: true });
+      return hi && lo ? scrim(hi.pts, lo.pts) : { aw: .8, ab: .55 };
+    };
+    const sl = side(B.left, Math.min(lEnd, rStart), Math.max(6, Math.min(18, Math.round((lEnd - B.left) / 40)))), sr = side(rStart, B.right, Math.max(4, Math.min(10, Math.round((B.right - rStart) / 40))));
+    /* one choice for the whole bar when it costs little (no white menus next to black status items on an even wallpaper) */
+    const pick = s => (s.aw < s.ab ? { white: true, a: s.aw } : { white: false, a: s.ab });
+    let L = pick(sl), R = pick(sr);
+    if (L.white !== R.white) {
+      const uw = Math.max(sl.aw, sr.aw), ub = Math.max(sl.ab, sr.ab), u = uw <= ub ? { white: true, a: uw } : { white: false, a: ub };
+      if (u.a <= Math.max(L.a, R.a) + .1) { L = { white: u.white, a: u.white ? sl.aw : sl.ab }; R = { white: u.white, a: u.white ? sr.aw : sr.ab }; }
+    }
+    const col = s => (s.white ? `rgba(0,0,0,${s.a.toFixed(2)})` : `rgba(255,255,255,${s.a.toFixed(2)})`);
+    const pct = x => ((x - B.left) / B.width * 100).toFixed(1) + '%';
+    bar.style.setProperty('--gx-l', col(L)); bar.style.setProperty('--gx-r', col(R));
+    bar.style.setProperty('--gx-a', pct(Math.min(lEnd, rStart))); bar.style.setProperty('--gx-b', pct(rStart));
+    bar.classList.add('gx-bar'); bar.classList.toggle('gx-l-dark', L.white); bar.classList.toggle('gx-r-dark', R.white);
+    bar.classList.remove('gx-on-light', 'gx-on-dark');
+  }
+  addEventListener('resize', () => { if (apple) adaptSoon(240); }, { passive: true });
+  addEventListener('scroll', () => { if (apple) adaptSoon(180); }, { capture: true, passive: true });
+  addEventListener('pointerup', () => { if (apple) adaptSoon(260); }, { capture: true, passive: true }); // a window dragged or a page changed
+  new MutationObserver(() => { if (apple) adaptSoon(300); }).observe(document.head, { childList: true, subtree: true, characterData: true }); // a new wallpaper (walls.js)
   const later = () => { if (!scanT) scanT = requestAnimationFrame(scan); };
+  /* only additions that are (or hold) a glass surface of this era wake the scan: a clock tick in the status bar, a list
+     re-rendering in an app, the light and ripple layers made here never do */
+  let wakeSel = '';
+  function wakeSelector() {
+    const c = CFG[eraId()] || {}, parts = lensList().map(x => x[0]);
+    if (apple) ['clear', 'adapt', 'primary'].forEach(k => { if (Array.isArray(c[k])) parts.push(...c[k]); });
+    if (apple && eraId() === 'm2020') parts.push('.fx-bar');
+    wakeSel = parts.join(', ');
+  }
+  const OWN = /(^| )(lg-spec|lg-lit|lg-glow|lg-rip|lg-ghost|lg-goo)( |$)/;
+  const wakes = n => { if (n.nodeType !== 1 || OWN.test(n.getAttribute('class') || '')) return false; if (!wakeSel) return false; try { return n.matches(wakeSel) || !!n.querySelector(wakeSel); } catch (_) { return true; } };
+  function gone(n) {
+    if (n.nodeType !== 1 || OWN.test(n.getAttribute('class') || '')) return false;
+    /* a glass menu closing on a Mac-style desktop dematerialises (its lens and rim light ramp down) instead of vanishing */
+    if (apple && n._gxR && n.classList.contains('gl-on') && n.classList.contains('menu-list')) { const G = LG(); if (G && G.dematerialize) G.dematerialize(n, n._gxR); }
+    return n.classList.contains('gl-on') || !!(n.querySelector && n.querySelector('.gl-on'));
+  }
   function observe(onOff) {
     if (!onOff) { if (mo) { mo.disconnect(); mo = null; } return; }
+    wakeSelector();
     if (mo) return;
-    // menus and panels are added to <body>, the Setup widgets inside #desktop: only new elements wake the scan
-    mo = new MutationObserver(recs => { for (const r of recs) { for (const n of r.addedNodes) if (n.nodeType === 1 && !n.classList.contains('lg-spec')) return later(); for (const n of r.removedNodes) if (n.nodeType === 1 && (n.classList.contains('gl-on') || n.classList.contains('lg-spec') || n.querySelector && n.querySelector('.gl-on'))) return later(); } });
+    // menus and panels are added to <body>, the Setup widgets inside #desktop: only new glass surfaces wake the scan
+    mo = new MutationObserver(recs => { let w = false; for (const r of recs) { if (!w) for (const n of r.addedNodes) if (wakes(n)) { w = true; break; } for (const n of r.removedNodes) if (gone(n)) w = true;
+      const t = r.target; if (!w && r.addedNodes.length && t.classList && t.classList.contains('gl-on') && t.dataset.glSpec && !rimOf(t)) w = true; } if (w) later(); }); // a rebuilt surface lost its rim
     mo.observe(document.body, { childList: true });
     live.forEach(el => mo.observe(el, { childList: true }));
     const d = document.getElementById('desktop'); if (d) mo.observe(d, { childList: true, subtree: true });
@@ -221,7 +399,15 @@
      merging). App icons and tabs keep their own press (a glass folder icon does get it); full-width shelves only ripple. */
   let pressOn = false;
   function press(e) {
-    if (e.button > 0 || !lens) return;
+    if (e.button > 0) return;
+    /* the Mac-style desktops (apple): a press lights the glass from the pointer and spills onto nearby glass; small glass
+       (the toolbar groups) also gets the jelly press */
+    if (apple && !e.target.closest('#phonestage')) {
+      const el = e.target.closest('.gl-on'); const G = LG(); if (!el || !G || e.target.closest('input, textarea')) return;
+      if (el.offsetWidth < 200 && el.offsetHeight < 60 && !el.classList.contains('gl-rim') && G.swell) G.swell(el, e); else if (G.energize) G.energize(el, e);
+      return;
+    }
+    if (!lens) return;
     const el = e.target.closest('#phonestage .gl-on'); if (!el || e.target.closest('.ap-tab, input, .knob')) return;
     const ic = e.target.closest('.p-app-ic'); if (ic && !ic.contains(el)) return;
     const ps = document.getElementById('phonestage'), sc = ps && ps.querySelector('.screen');
@@ -232,15 +418,19 @@
     const era = eraId(), lv = era ? level(era) : 'off', c = CFG[era] || {};
     const isDef = !saved(era);
     const G = LG();
-    lens = lv === 'liquid' && !!(G && G.supported) && !lite() && !(isDef && c.native);
+    lens = liquidish(lv) && !!(G && G.supported) && !lite() && !(isDef && c.native);
+    apple = !!c.apple && liquidish(lv) && !lite();
     root.classList.toggle('glass-off', lv === 'off');
     root.classList.toggle('glass-blur', lv === 'blur');
-    root.classList.toggle('glass-liquid', lv === 'liquid');
+    root.classList.toggle('glass-liquid', liquidish(lv));
+    root.classList.toggle('glass-prism', lv === 'prism');
     root.classList.toggle('glass-def', isDef);
     root.classList.toggle('glass-lens', lens);
-    observe(lens);
-    pressing(lens && !!c.press);
+    root.classList.toggle('glass-apple', apple);
+    observe(lens || apple); // the Apple concept also follows new surfaces on the native glass phones (roles, adapt)
+    pressing((lens && !!c.press) || apple);
     if (G && G.motion) G.motion(lens && !!c.press);
+    watchShown(apple);
     scan();
     listen();
     syncControls();
@@ -263,9 +453,11 @@
   }
   function note() {
     if (lite()) return 'Smooth graphics is on, so surfaces stay solid. Choose High quality under Graphics to see the glass.';
-    const G = LG(); if (level() === 'liquid' && !(G && G.supported)) {
-      try { if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return 'Reduce transparency is on in your system settings, so Liquid glass shows as frosted blur.'; } catch (_) { /* old */ }
-      return 'This browser shows Liquid glass as frosted blur.';
+    const G = LG(), lv = level(); if (liquidish(lv) && !(G && G.supported)) {
+      const nm = NAMES[lv];
+      try { if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return `Reduce transparency is on in your system settings, so ${nm} shows as frosted blur.`; } catch (_) { /* old */ }
+      try { if (matchMedia('(prefers-contrast: more)').matches) return `Increase contrast is on in your system settings, so ${nm} shows as solid glass with a border.`; } catch (_) { /* old */ }
+      return lv === 'prism' ? 'This browser shows Prism as frosted blur with a rainbow rim.' : 'This browser shows Liquid glass as frosted blur.';
     }
     return '';
   }
@@ -308,7 +500,7 @@
   function control(el, draw) { el.setAttribute('data-gx-row', ''); draw(); track(el, draw); return el; }
   function pick(x, y, cls) {
     if (!A.Menu) return;
-    A.Menu.open(LEVELS.map(v => ({ label: NAMES[v], check: v === level(), act: () => { set(v); if (A.toast) A.toast('Glass effects: ' + NAMES[v]); } })), Math.max(8, Math.min(x, innerWidth - 220)), Math.max(8, Math.min(y, innerHeight - 160)), { cls: cls || 'phone-menu' });
+    A.Menu.open(LEVELS.map(v => ({ label: NAMES[v], check: v === level(), act: () => { set(v); if (A.toast) A.toast('Glass effects: ' + NAMES[v]); } })), Math.max(8, Math.min(x, innerWidth - 220)), Math.max(8, Math.min(y, innerHeight - 200)), { cls: cls || 'phone-menu' });
   }
   /* the one-line state under a phone row: "Blur · Frosted live blur and see-through surfaces" */
   const summary = () => { const n = note(); return NAMES[level()] + ' · ' + (n || hintNow()); };
@@ -324,7 +516,7 @@
   // another tab changed the level
   addEventListener('storage', e => { if (e.key && e.key.startsWith('deskera.glass.')) sync(); });
 
-  window.ErrorOSGlassFx = { LEVELS, NAMES, HINT, level, saved, def, set, clean, register, sync, glassify, unglassify, auroraLevel, settingsRow, segment, describe, control, pick, summary,
+  window.ErrorOSGlassFx = { LEVELS, NAMES, HINT, level, saved, def, set, clean, register, sync, glassify, unglassify, auroraLevel, settingsRow, segment, describe, control, pick, summary, liquidish, adapt,
     get lensing() { return lens; }, get surfaces() { return [...live]; } };
   sync();
 })();

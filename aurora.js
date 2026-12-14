@@ -343,7 +343,7 @@ void main(){
        pointer or tilt, through glassfx.js), with an inner glow tinted by the sky's mood. The era's Glass effects level
        decides: Liquid (the default here), Blur = plain frost, Off = a solid card. Smooth graphics: solid, no lens (CSS). */
     const GFX = window.ErrorOSGlassFx, glassLv = GFX ? GFX.auroraLevel() : 'liquid';
-    O.classList.add('aur-g-' + glassLv);
+    O.classList.add('aur-g-' + (glassLv === 'prism' ? 'liquid' : glassLv)); // Prism is Liquid glass with the prism lens (liquidglass.js)
     const glow = mk('span', 'aur-glow', '<i class="aur-gi aur-gi-idle"></i><i class="aur-gi aur-gi-type"></i><i class="aur-gi aur-gi-storm"></i><i class="aur-gi aur-gi-flood"></i>');
     glow.setAttribute('aria-hidden', 'true'); card.prepend(glow);
     const enterGlow = mk('span', 'aur-glow aur-glow-pill', '<i class="aur-gi aur-gi-flood"></i>'); enterGlow.setAttribute('aria-hidden', 'true'); enter.prepend(enterGlow);
@@ -351,7 +351,7 @@ void main(){
     O.append(sky, ...tints, veil, clock, card, foot, wel, fx);
     if (static2D) O.classList.add('aur-static');
     if (opts.under) opts.under.before(O); else doc.body.append(O);
-    if (glassLv === 'liquid' && GFX && !lite()) glassEls.forEach(el => GFX.glassify(el, { kind: 'aur', own: 'aurora', k: el === card ? 2 : 1.3 }));
+    if ((glassLv === 'liquid' || glassLv === 'prism') && GFX && !lite()) glassEls.forEach(el => GFX.glassify(el, { kind: 'aur', own: 'aurora', k: el === card ? 2 : 1.3 }));
 
     /* ---- sky state, eased each frame */
     const H = () => { const r = innerWidth / innerHeight; return r <= .75 && innerHeight >= 600 ? .25 : r < 1 ? .3 : .33; }; // lake height (lower on phones, see aurora.css)

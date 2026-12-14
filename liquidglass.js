@@ -21,6 +21,16 @@
       transparency, Data Saver and the Off / Blur levels.
    6. Scroll-edge fades under floating controls, menus that grow out of their button, a glass lock-screen clock,
       and a Home Screen icon style switch (Default, Clear, Tinted) in Settings.
+   7. Prism (html.glass-prism, the fourth Glass effects level): a steeper folding bezel (PROF_P, the rim mirrors what is
+      behind it), split into 5 spectral bands that are displaced by 70..114% and added back together (each colour
+      channel sums to 1, so white stays white), a rainbow rim light that follows the pointer/tilt, and a clear centre.
+      Same cache, gates and frosted fallback as the lens; maps are keyed with a "P" so Liquid maps never change.
+   8. The glass concept (data-lga, set by glassfx.js on the iPhone-style and Mac-style eras): thickness grows with size
+      (data-lgsz s/m/l/xl), materialize() bends the lens in from flat when a surface appears (dematerialize() flattens a
+      closing one), energize() lights the glass from the touch point under its content and spills a little light onto
+      glass neighbours, grow() makes menus and panels grow
+      out of what was clicked, under() samples what lies below a surface (wallpaper grid or the element underneath) for
+      the light/dark flip. Increase contrast also turns the lens off.
    The desktop "Glass effects" engine (glassfx.js) and the Aurora sign-in reuse apply()/remove() for their surfaces. */
 (() => {
   'use strict';
@@ -29,13 +39,17 @@
   const CAN = (() => { try { return CSS.supports('backdrop-filter', 'url(#a)') && /Chrome\/|Chromium\//.test(ua) && !/Firefox\//.test(ua); } catch (_) { return false; } })();
   /* "Reduce transparency" in the system settings: no lens (the frosted fallback stays), followed live */
   const rtq = (() => { try { return matchMedia("(prefers-reduced-transparency: reduce)"); } catch (_) { return null; } })();
-  let OK = CAN && !(rtq && rtq.matches);
+  /* "Increase contrast": the glass turns solid-ish with a contrasting border (glassfx.css), so no lens either */
+  const hcq = (() => { try { return matchMedia('(prefers-contrast: more)'); } catch (_) { return null; } })();
+  const lensAllowed = () => CAN && !(rtq && rtq.matches) && !(hcq && hcq.matches);
+  let OK = lensAllowed();
   root.classList.toggle('lg-ok', OK);
-  if (rtq && rtq.addEventListener) rtq.addEventListener('change', () => {
-    OK = CAN && !rtq.matches; root.classList.toggle('lg-ok', OK);
+  const recheck = () => {
+    OK = lensAllowed(); root.classList.toggle('lg-ok', OK);
     if (OK) document.querySelectorAll('[data-lg]').forEach(el => lens(el));
     if (window.ErrorOSGlassFx) window.ErrorOSGlassFx.sync();
-  });
+  };
+  [rtq, hcq].forEach(q => { if (q && q.addEventListener) q.addEventListener('change', recheck); });
   const dpr = () => root.classList.toggle('lg-hidpi', (window.devicePixelRatio || 1) > 1.01);
   dpr(); try { matchMedia('(resolution: 1dppx)').addEventListener('change', dpr); } catch (_) { /* old */ } addEventListener('resize', dpr);
   const NS = 'http://www.w3.org/2000/svg';
@@ -101,9 +115,25 @@
     for (let i = 0; i < N; i++) shift[i] /= max;
     return { shift, steep, max };
   })();
+  /* PRISM (the "Prism" glass level): a thick prism-like rim instead of a smooth convex lens. The inward shift is a steep
+     quadratic ramp (below) scaled to PMAX = 1.42 bezel widths at the edge: just inside the bezel the backdrop is magnified,
+     a third of the way out it folds into a bright stretched caustic, and from there out to the edge the sampled background
+     runs backwards, so the rim shows a folded, mirrored copy of what lies further in (letters near the edge bend round and
+     flip, like looking through the slanted face of a glass prism). The centre stays flat and clear. Built once, 128 steps;
+     the colour split happens in the filter (prismFilter below). */
+  const PMAX = 1.42;
+  const PROF_P = (() => {
+    /* s(u) = (1 - c) u + k u^2 (u = 1 - x: 0 where the flat top starts, 1 at the edge): the sampled spot p = x + s moves at
+       dp/du = -c + 2 k u, so just inside the bezel the backdrop is magnified 1 / c = 2x, at u = c / 2k = .3 it folds (the
+       letters there stretch into a bright caustic) and from there out to the edge it runs backwards: a mirrored copy */
+    const c = .5, k = c / (2 * .3), shift = new Float32Array(N), steep = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const u = 1 - (i + .5) / N; shift[i] = (1 - c) * u + k * u * u; steep[i] = Math.pow(u, 2.2); }
+    const m = shift[0]; for (let i = 0; i < N; i++) shift[i] /= m;
+    return { shift, steep, max: PMAX };
+  })();
   /* the bezel width for a shape: 14 to 28 px scaled to its short side (wider and deeper for k > 1), never past its middle;
-     the liquid profile: 20 to 44 px, 45% of the short side (never past 48%) */
-  const bezel = (w, h, k, L) => { const m = Math.min(w, h); return L ? Math.max(4, Math.min(m * .48, Math.max(20, Math.min(44 * k, m * .45)))) : Math.max(4, Math.min(m * .42, Math.max(14, Math.min(28 * k, m * .3)))); };
+     the liquid profile: 20 to 44 px, 45% of the short side (never past 48%); prism: 16 to 52 px, 38% of the short side (never past 44%) */
+  const bezel = (w, h, k, L, PR) => { const m = Math.min(w, h); return PR ? Math.max(4, Math.min(m * .44, Math.max(16, Math.min(52 * k, m * .38)))) : L ? Math.max(4, Math.min(m * .48, Math.max(20, Math.min(44 * k, m * .45)))) : Math.max(4, Math.min(m * .42, Math.max(14, Math.min(28 * k, m * .3)))); };
   /* One map per (width, height, radius, bezel). R and G: the inward shift along the shape's surface normal (signed
      distance field of the rounded rectangle), 128 = no shift. B: the specular rim, pow(max(0, n . light), k) from the
      same normals, bright towards the top-left light and faint on the opposite edge, concentrated where the surface is
@@ -155,11 +185,19 @@
      surfaces also keep their frost light (liquidglass.css, glassfx-phone.css), so the bent rim stays sharp and readable.
      The filter: refract red, green and blue by slightly different amounts (blue bends most, like real glass: a faint
      colour fringe at the rim), recombine, lift saturation, then lay the specular rim over it. */
-  function filterFor(w, h, r, k = 1, L = false) {
+  /* The prism's colour split: not three channels but five spectral bands. Each band refracts the backdrop by its own amount
+     (red least, .7 of the shift; violet most, 1.14: a 44% spread, over three times the liquid lens's) and keeps only its share
+     of red, green and blue; the bands are added back together. Every column of shares sums to one, so where nothing bends
+     (the clear centre) the bands add up to the backdrop exactly, while along the rim each edge in the backdrop fans out
+     into a smooth red-orange-yellow-green-cyan-violet fringe (green and blue each come from several neighbouring bands, so
+     the in-between hues appear too). Over colourful content the spread smears it into rainbow colour. */
+  const BANDS = [[.7, .55, 0, 0], [.81, .38, .28, 0], [.92, .07, .48, .08], [1.03, 0, .2, .32], [1.14, 0, .04, .6]];
+  function filterFor(w, h, r, k = 1, L = false, PR = false) {
     w = Math.max(8, Math.round(w / 2) * 2); h = Math.max(8, Math.round(h / 2) * 2); r = Math.min(Math.round(r), w / 2, h / 2);
-    k = Math.max(.5, Math.min(3, +k || 1)); L = !!L;
-    const key = `${w}x${h}r${r}d${window.devicePixelRatio || 1}` + (k !== 1 ? `k${k}` : '') + (L ? 'L' : '');
+    k = Math.max(.5, Math.min(3, +k || 1)); L = !!L; PR = !!PR;
+    const key = `${w}x${h}r${r}d${window.devicePixelRatio || 1}` + (k !== 1 ? `k${k}` : '') + (PR ? 'P' : L ? 'L' : '');
     if (made.has(key)) { const f = made.get(key); made.delete(key); made.set(key, f); return f; } // most recently used last
+    if (PR) return prismFilter(w, h, r, k, key);
     const P = L ? PROF_L : PROF, band = Math.round(bezel(w, h, k, L)), S = +(2 * P.max * band).toFixed(1); // scale: map value 255 = the largest shift in px
     const disp = L ? [.865, .93, 1] : [.92, .96, 1];
     const fid = 'lg-' + key.replace(/\./g, '_');
@@ -179,6 +217,37 @@
     trim();
     return fid;
   }
+  /* the Prism filter: the folding prism map (PROF_P), six spectral bands added back together, a stronger saturation lift
+     (rainbow light reads vivid) and a fainter white glint from the map's rim channel (the rainbow rim light is CSS, on the
+     surface's rim layer, so it can follow the pointer without touching the filter) */
+  const LIFT_P = (() => {
+    const s = 1.34, b = 1.04, R = .2126, G = .7152, B = .0722;
+    const m = [R + (1 - R) * s, G - G * s, B - B * s, R - R * s, G + (1 - G) * s, B - B * s, R - R * s, G - G * s, B + (1 - B) * s];
+    const f = v => (v * b).toFixed(4);
+    return `${f(m[0])} ${f(m[1])} ${f(m[2])} 0 0 ${f(m[3])} ${f(m[4])} ${f(m[5])} 0 0 ${f(m[6])} ${f(m[7])} ${f(m[8])} 0 0 0 0 0 1 0`;
+  })();
+  function prismFilter(w, h, r, k, key) {
+    const band = Math.round(bezel(w, h, k, false, true)), S = 2 * PMAX * band;
+    const fid = 'lg-' + key.replace(/\./g, '_');
+    const el = document.createElementNS(NS, 'filter');
+    el.setAttribute('id', fid);
+    el.setAttribute('x', '0'); el.setAttribute('y', '0'); el.setAttribute('width', w); el.setAttribute('height', h);
+    el.setAttribute('filterUnits', 'userSpaceOnUse'); el.setAttribute('primitiveUnits', 'userSpaceOnUse'); el.setAttribute('color-interpolation-filters', 'sRGB');
+    let html = `<feImage href="${mapURL(w, h, r, band, PROF_P)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>`;
+    BANDS.forEach(([f, cr, cg, cb], i) => {
+      html += `<feDisplacementMap in="SourceGraphic" in2="m" scale="${(S * f).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${i}"/>`
+        + `<feColorMatrix in="d${i}" type="matrix" values="${cr} 0 0 0 0 0 ${cg} 0 0 0 0 0 ${cb} 0 0 0 0 0 1 0" result="b${i}"/>`
+        + (i ? `<feComposite in="${i > 1 ? 's' + (i - 1) : 'b0'}" in2="b${i}" operator="arithmetic" k2="1" k3="1" result="s${i}"/>` : '');
+    });
+    html += `<feColorMatrix in="s${BANDS.length - 1}" type="matrix" values="${LIFT_P}" result="lift"/>`
+      + '<feColorMatrix in="m" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 .42 0 0" result="spec"/>'
+      + '<feComposite in="spec" in2="lift" operator="over"/>';
+    el.innerHTML = html;
+    defsEl().append(el);
+    made.set(key, fid);
+    trim();
+    return fid;
+  }
   /* keep at most 48 filters: drop the least recently used ones that no glass surface uses any more */
   function trim() {
     if (made.size <= 48) return;
@@ -188,13 +257,34 @@
   /* sizes settle before a new map is made: resizes are gathered and handled once things are still for a moment */
   const dirty = new Set(); let rt = 0;
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => dirty.add(e.target)); clearTimeout(rt); rt = setTimeout(() => { const a = [...dirty]; dirty.clear(); a.forEach(lens); }, 140); }) : null;
+  /* the Prism level (glassfx.js puts html.glass-prism): every lensed surface takes the prism filter */
+  const prismOn = () => root.classList.contains('glass-prism');
+  const MZ = new WeakMap(); // surfaces whose lens is ramping (materialize)
+  /* size -> thickness (the iPhone- and Mac-style eras, data-lga): a bigger piece of glass is a thicker slab, so its rim is
+     wider and bends further (k grows with its size, the square root of its area: .85 for small buttons, up to 1.3 for big
+     panels; quantised so
+     sizes share maps), and it casts a deeper shadow (data-lgsz s | m | l | xl, styled in glassfx.css / liquidglass.css) */
+  const sizeOf = m => (m < 56 ? 's' : m < 130 ? 'm' : m < 300 ? 'l' : 'xl');
+  const THICK = { s: .85, m: 1, l: 1.15, xl: 1.3 };
   function lens(el) {
-    if (!OK || !el.isConnected || !el.dataset.lg) return;
+    if (!el.isConnected || !el.dataset.lg) return;
     const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return;
+    let k = +el.dataset.lgk || 1;
+    /* the size class is kept on every surface (Prism keeps the full frost on big, text-carrying panels: glassfx.css);
+       only the glass concept (data-lga) turns it into thickness */
+    const sz = sizeOf(Math.sqrt(w * h)); if (el.dataset.lgsz !== sz) el.dataset.lgsz = sz;
+    if (Math.min(w, h) >= 120) { if (!el.dataset.lgp) el.dataset.lgp = '1'; } else if (el.dataset.lgp) delete el.dataset.lgp; // a big panel
+    if (el.dataset.lga) k = Math.round(k * THICK[sz] * 20) / 20;
+    if (!OK) return;
     const cs = getComputedStyle(el); let r = parseFloat(cs.borderTopLeftRadius) || 0; if (/%/.test(cs.borderTopLeftRadius)) r = Math.min(w, h) / 2;
-    const f = `url(#${filterFor(w, h, r, el.dataset.lgk || 1, el.dataset.lgd === '1')})`;
+    const f = `url(#${filterFor(w, h, r, k, el.dataset.lgd === '1', prismOn())})`;
+    /* materialising: the ramp keeps running on a copy of the new filter instead of being cut off */
+    const mz = MZ.get(el); if (mz && mz.live()) { if (mz.f !== f) mz.retarget(f); return; }
     if (el.style.getPropertyValue('--lg-f') !== f) el.style.setProperty('--lg-f', f);
   }
+  /* the level changed between Liquid and Prism: every surface swaps its filter (maps are cached per kind) */
+  let wasPrism = prismOn();
+  new MutationObserver(() => { const p = prismOn(); if (p === wasPrism) return; wasPrism = p; document.querySelectorAll('[data-lg]').forEach(lens); }).observe(root, { attributes: true, attributeFilter: ['class'] });
   /* make an element glass: lens + specular rims + droplet press.
      o.kind tags the surface (data-lg); o.spec === false skips the rim element (for elements that cannot hold children,
      or that draw their own rim); o.cls adds a class (the desktop glass engine marks its surfaces with it). */
@@ -205,6 +295,7 @@
     if (o.cls) el.classList.add(o.cls);
     if (o.k && o.k !== 1) el.dataset.lgk = o.k;
     if (o.deep) el.dataset.lgd = '1';
+    if (o.apple) el.dataset.lga = '1';
     if (o.spec !== false && !el.querySelector(':scope > .lg-spec')) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' }));
     /* observed even while the lens is off (Reduce transparency), so turning it back on later still follows resizes */
     if (ro) ro.observe(el);
@@ -215,7 +306,8 @@
   function remove(el, o = {}) {
     if (!el || !el.dataset.lg) return el;
     if (ro) ro.unobserve(el);
-    delete el.dataset.lg; delete el.dataset.lgk; delete el.dataset.lgd;
+    const mz = MZ.get(el); if (mz) mz.stop();
+    delete el.dataset.lg; delete el.dataset.lgk; delete el.dataset.lgd; delete el.dataset.lga; delete el.dataset.lgsz; delete el.dataset.lgp;
     el.classList.remove('lg', 'lg-press');
     if (o.cls) el.classList.remove(o.cls);
     el.style.removeProperty('--lg-f');
@@ -400,6 +492,179 @@
     setTimeout(() => { if (sv.isConnected && !el.matches(':active')) up({ pointerId: e.pointerId }); }, 8000); // a lost pointerup never leaves it behind
   }
 
+  /* ---------- the Apple-style glass concept: materialise, energise with light, grow from the trigger, adapt ---------- */
+  /* materialise: glass appears by its lens and rim light coming up, not by fading in. For one short ramp the surface runs a
+     private copy of its cached filter whose displacement scales go from 0 to full (a slight overshoot, like gel settling)
+     while its rim layer's opacity rises; then the shared filter takes over again and the copy is dropped. Only the copy's
+     attributes change (no new map is made). Off under reduced motion, Smooth graphics and Data Saver: it is just there. */
+  let mzN = 0;
+  /* a private copy of a cached filter whose displacement scales can be ramped; null when the filter is not there */
+  function mzCopy(f) {
+    const m = /#(lg-[^)]+)\)/.exec(f || ''), src = m && document.getElementById(m[1]); if (!src) return null;
+    const c = src.cloneNode(true); c.id = m[1] + '-mz' + (++mzN); defsEl().append(c);
+    return { c, url: `url(#${c.id})`, maps: [...c.querySelectorAll('feDisplacementMap')].map(d => [d, +d.getAttribute('scale')]) };
+  }
+  /* dir 1: materialise (0 -> full, a small gel overshoot); dir -1: dematerialise (full -> 0, eased in, no overshoot).
+     The clock starts at the first frame (a rAF time stamp can be older than the call), t is clamped to 0..1. */
+  function materialize(el, ms = 380, dir = 1, done) {
+    if (!el || !el.isConnected || calm() || lite() || saveData()) { if (done) done(); return; }
+    const old = MZ.get(el); if (old) old.stop();
+    const sp = el.querySelector(':scope > .lg-spec');
+    if (sp) sp.animate(dir > 0 ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .9, easing: dir > 0 ? 'cubic-bezier(.3,.6,.3,1)' : 'cubic-bezier(.5,0,.8,.5)', fill: dir > 0 ? 'none' : 'forwards' });
+    let f = el.style.getPropertyValue('--lg-f'), cp = OK ? mzCopy(f) : null;
+    if (!cp) { if (done) setTimeout(done, ms); return; }
+    const ease = t => (dir > 0 ? (t >= 1 ? 1 : 1 - Math.exp(-5.2 * t) * Math.cos(5.6 * t)) : 1 - t * t); // up with a small overshoot / down, eased in
+    const put = e => cp.maps.forEach(([d, v]) => d.setAttribute('scale', (v * e).toFixed(1)));
+    put(ease(0)); el.style.setProperty('--lg-f', cp.url);
+    let t0 = 0, stopped = false;
+    const st = {
+      get f() { return f; },
+      live: () => !stopped && el.style.getPropertyValue('--lg-f') === cp.url,
+      /* the surface was re-measured mid-ramp (its first ResizeObserver pass, a resize): carry on with the new filter */
+      retarget(nf) { const n = mzCopy(nf); f = nf; if (!n) return; const was = cp.c; cp = n; el.style.setProperty('--lg-f', cp.url); was.remove(); },
+      stop() { if (stopped) return; stopped = true; if (MZ.get(el) === st) MZ.delete(el); if (el.style.getPropertyValue('--lg-f') === cp.url) el.style.setProperty('--lg-f', f); cp.c.remove(); },
+    };
+    MZ.set(el, st);
+    const step = now => {
+      if (stopped) return;
+      if (!cp.c.isConnected || !el.isConnected || el.style.getPropertyValue('--lg-f') !== cp.url) { st.stop(); if (done) done(); return; } // re-lensed or removed meanwhile
+      if (!t0) t0 = now;
+      const t = Math.max(0, Math.min(1, (now - t0) / ms));
+      put(ease(t));
+      if (t < 1) { requestAnimationFrame(step); return; }
+      if (dir > 0) st.stop(); else { stopped = true; MZ.delete(el); const c = cp.c; setTimeout(() => c.remove(), 400); } // flat: the copy goes once its ghost has
+      if (done) done();
+    };
+    requestAnimationFrame(step);
+  }
+  /* dematerialise: a glass surface that is going away (a closing menu) leaves a copy of itself in its place whose lens and
+     rim light ramp down to flat while its content fades and it settles back a little towards where it came from; the copy
+     is inert, hidden from assistive tech and gone in ~a quarter of a second. Off under reduced motion, Smooth graphics,
+     Data Saver: the surface just goes. */
+  /* el: the surface (it may already be detached: a removed menu); rect: where it was on screen when it was still there */
+  function dematerialize(el, rect) {
+    if (!el || calm() || lite() || saveData()) return;
+    const R = rect || (el.isConnected ? el.getBoundingClientRect() : null); if (!R || !R.width || !R.height) return;
+    const src = el, g = src.cloneNode(true);
+    g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    g.setAttribute('aria-hidden', 'true'); g.inert = true; g.classList.add('lg-ghost'); g.dataset.glSkip = '1';
+    const z = src.isConnected ? getComputedStyle(src).zIndex : '';
+    g.style.cssText += `;position:fixed;left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;margin:0;pointer-events:none;${z && z !== 'auto' ? `z-index:${z};` : ''}transition:none;animation:none`;
+    document.body.append(g);
+    const ms = 240;
+    const kids = [...g.children].filter(n => !n.classList.contains('lg-spec'));
+    kids.forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * .6, easing: 'ease-in', fill: 'forwards' }));
+    g.animate([{ scale: '1 1' }, { scale: '.97 .94' }], { duration: ms, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
+    let gone = false; const end = () => { if (gone) return; gone = true; g.remove(); };
+    materialize(g, ms, -1, () => { const a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, fill: 'forwards' }); a.onfinish = end; });
+    setTimeout(end, ms + 400); // never left behind
+  }
+  /* energise: a press lights the glass from the fingertip. A soft light (one element on the rim layer, clipped to the glass)
+     starts small under the finger and spreads across the surface while it is held, then fades on release; nearby glass
+     (within 44 px) catches some of it on the edge that faces the pressed one. Transform and opacity only, once per press. */
+  const isG = x => !!(x && x !== document.body && !x.classList.contains('lg-ghost') && (x.dataset.lg || x.classList.contains('gl-on')));
+  /* The light lives on its own layer UNDER the glass's content (z-index -1 inside the glass, which is made a stacking
+     context while lit): it brightens the glass itself, never the labels and icons on it. Glass with light text on it gets
+     a weaker light, so white labels keep their contrast over the dark tint. */
+  function glowIn(host, x, y, a, grow) {
+    if (!host.isConnected) return null;
+    const w = host.offsetWidth, h = host.offsetHeight, R = Math.max(24, Math.min(220, Math.hypot(Math.max(x, w - x), Math.max(y, h - y)))); // big panels: a local light
+    let lay = host.querySelector(':scope > .lg-lit');
+    if (!lay) { lay = Object.assign(document.createElement('span'), { className: 'lg-lit' }); lay.setAttribute('aria-hidden', 'true'); host.append(lay); }
+    host.classList.add('lg-lighting');
+    lay.querySelectorAll(':scope > .lg-glow').forEach(o => o.remove());
+    const Lc = lum(getComputedStyle(host).color); if (Lc != null && Lc > .5) a *= .7;
+    const g = Object.assign(document.createElement('i'), { className: 'lg-glow' });
+    g.style.cssText = `width:${(2 * R).toFixed(0)}px;height:${(2 * R).toFixed(0)}px;left:${(x - R).toFixed(1)}px;top:${(y - R).toFixed(1)}px`;
+    lay.append(g);
+    const still = calm();
+    g.animate(still ? [{ opacity: a }, { opacity: a }] : [{ transform: 'scale(.12)', opacity: a }, { transform: `scale(${grow})`, opacity: a * .78 }], { duration: still ? 1 : 520, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    return g;
+  }
+  function unlight(g) {
+    const lay = g.parentElement; g.remove();
+    if (lay && !lay.childElementCount) { const host = lay.parentElement; lay.remove(); if (host) host.classList.remove('lg-lighting'); }
+  }
+  function energize(el, e) {
+    if (!el || lite()) return;
+    const r = el.getBoundingClientRect(), k = el.offsetWidth / (r.width || 1);
+    const lit = [glowIn(el, (e.clientX - r.left) * k, (e.clientY - r.top) * k, .5, 1)];
+    /* the spill: glass neighbours near the pressed one (the same group, or any glass control within reach) */
+    const p = el.parentElement, near = [];
+    const cands = p ? [...p.children, ...(p.parentElement ? p.parentElement.children : [])] : [];
+    for (const b of cands) {
+      if (b === el || b.contains(el) || el.contains(b) || !isG(b) || near.includes(b) || near.length >= 4) continue;
+      const B = b.getBoundingClientRect(); if (!B.width) continue;
+      const dx = Math.max(B.left - r.right, r.left - B.right, 0), dy = Math.max(B.top - r.bottom, r.top - B.bottom, 0);
+      if (Math.hypot(dx, dy) > 44) continue;
+      near.push(b);
+      const kb = b.offsetWidth / (B.width || 1), cx = Math.max(B.left, Math.min(B.right, e.clientX)), cy = Math.max(B.top, Math.min(B.bottom, e.clientY));
+      lit.push(glowIn(b, (cx - B.left) * kb, (cy - B.top) * kb, .26, .55));
+    }
+    let done = false;
+    const off = () => {
+      if (done) return; done = true;
+      removeEventListener('pointerup', off, true); removeEventListener('pointercancel', off, true);
+      lit.forEach(g => { if (!g || !g.isConnected) return; const a = g.animate([{ opacity: getComputedStyle(g).opacity }, { opacity: 0 }], { duration: calm() ? 120 : 460, easing: 'ease-out', fill: 'forwards' }); a.onfinish = a.oncancel = () => unlight(g); });
+    };
+    addEventListener('pointerup', off, true); addEventListener('pointercancel', off, true);
+    setTimeout(() => { if (lit.some(g => g && g.isConnected) && !el.matches(':active')) off(); }, 8000);
+  }
+  /* grow out of the trigger: a menu, popover or panel starts at the size and place of the control that opened it and
+     springs out to its own (the individual scale / translate properties, so the era's own transform animations still
+     apply on top). Reduced motion: it simply appears. */
+  function grow(el, from, ms = 460) {
+    if (!el || !from || calm() || lite()) return;
+    const E = el.getBoundingClientRect(); if (!E.width || !E.height || !from.width) return;
+    const sx = Math.max(.06, Math.min(1, from.width / E.width)), sy = Math.max(.06, Math.min(1, from.height / E.height));
+    const tx = from.left + from.width / 2 - (E.left + E.width / 2), ty = from.top + from.height / 2 - (E.top + E.height / 2);
+    el.animate([{ translate: `${tx.toFixed(1)}px ${ty.toFixed(1)}px`, scale: `${sx.toFixed(3)} ${sy.toFixed(3)}`, transformOrigin: '50% 50%' },
+      { translate: '0px 0px', scale: '1 1', transformOrigin: '50% 50%' }], { duration: ms, easing: SPR });
+  }
+  /* adapt to what is under it: the luminance behind a small piece of glass, sampled at a few points (never per frame:
+     glassfx.js asks again after a scroll or resize settles, or a new wallpaper). Wallpapers are read once into a tiny
+     grid; anything else is the first opaque background colour under the point. Returns { L: 0..1, text: whether text
+     lies under it }, or null when nothing could be read. */
+  const wallGrid = new Map();
+  function wallLum(img, done) {
+    if (wallGrid.has(img)) return wallGrid.get(img);
+    wallGrid.set(img, null);
+    if (location.protocol === 'file:' || !/^(\/|data:image\/|[^:]*$)/.test(img) && !img.startsWith(location.origin)) return null;
+    const im = new Image();
+    /* a 48 x 30 grid (area-averaged): fine enough for a 24 px menu bar, 1440 reads once per wallpaper */
+    im.onload = () => { try { const W = 48, H = 30, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H); for (let i = 0; i < W * H; i++) L[i] = lum(`rgb(${d[i * 4]},${d[i * 4 + 1]},${d[i * 4 + 2]})`); wallGrid.set(img, { L, W, H, ar: im.naturalWidth / (im.naturalHeight || 1) }); if (done) done(); } catch (_) { /* unreadable */ } };
+    im.src = img;
+    return null;
+  }
+  /* o.rect: sample under this rectangle instead of the element's own; o.xs: the points across it (fractions of its width).
+     Returns { L: mean, min, max, pts: [L per point], text }. */
+  function under(el, done, o = {}) {
+    const R = o.rect || el.getBoundingClientRect(); if (!R.width) return null;
+    let sum = 0, n = 0, text = false; const pts = [];
+    for (const fx of o.xs || [.2, .5, .8]) {
+      const x = R.left + R.width * fx, y = R.top + R.height / 2;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      for (const t of document.elementsFromPoint(x, y)) {
+        if (el.contains(t) || t.closest('.lg-spec, .gl-on, [data-lg], .lg-ghost')) continue;
+        const cs = getComputedStyle(t), m = /url\("?([^")]+)"?\)/.exec(cs.backgroundImage);
+        if (m && t.matches('.wallpaper, .p-wall, .wall')) {
+          const g = wallLum(m[1], done); if (!g) break;
+          const W = t.getBoundingClientRect(), war = W.width / (W.height || 1); let u = (x - W.left) / W.width, v = (y - W.top) / W.height;
+          if (g.ar > war) u = .5 + (u - .5) * war / g.ar; else v = .5 + (v - .5) * g.ar / war; // background-size: cover
+          const cy = Math.max(0, Math.min(g.H - 1, v * g.H | 0)), cx = Math.max(0, Math.min(g.W - 1, u * g.W | 0));
+          let Lw = g.L[cy * g.W + cx];
+          /* o.peak / o.dip: the brightest / darkest of the cell and its neighbours (a grid cell averages away thin streaks) */
+          if (o.peak || o.dip) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = cy + dy, xx = cx + dx; if (yy < 0 || xx < 0 || yy >= g.H || xx >= g.W) continue; const c = g.L[yy * g.W + xx]; Lw = o.peak ? Math.max(Lw, c) : Math.min(Lw, c); }
+          sum += Lw; n++; pts.push(Lw); break;
+        }
+        const L = lum(cs.backgroundColor);
+        if (!text && [...t.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) text = true;
+        if (L != null) { sum += L; n++; pts.push(L); break; }
+      }
+    }
+    return n ? { L: sum / n, min: Math.min(...pts), max: Math.max(...pts), pts, text } : null;
+  }
+
   /* ---------- the droplet press ---------- */
   function press(e) {
     if (!live() || e.button > 0) return;
@@ -415,6 +680,7 @@
     el.style.setProperty('--px', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
     el.style.setProperty('--py', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
     el.classList.add('lg-press');
+    if (el.dataset.lga || el.closest('#phonestage.lg-stage')) energize(el, e);
     const glowOff = () => { removeEventListener('pointerup', glowOff, true); removeEventListener('pointercancel', glowOff, true); el.classList.remove('lg-press'); };
     addEventListener('pointerup', glowOff, true); addEventListener('pointercancel', glowOff, true);
     const range = e.target.closest('input[type="range"]');
@@ -526,7 +792,7 @@
   function tabBar(v) {
     const nav = v.querySelector('.ap-tabs'); if (!nav || nav.dataset.lgtab) return;
     nav.dataset.lgtab = '1';
-    apply(nav, { kind: 'tab', deep: true });
+    apply(nav, { kind: 'tab', deep: true, apple: true });
     const blob = Object.assign(document.createElement('span'), { className: 'lg-blob', ariaHidden: 'true' });
     /* the blob lives in a small goo layer with a droplet: when the selection moves, the droplet stays behind at the old
        tab and shrinks while the blob leaves, so the liquid stretches into a neck and snaps (the goo filter joins them) */
@@ -609,7 +875,7 @@
   function dressApp(d) {
     const v = d && d.el; if (!v || v.dataset.lgapp) return;
     v.dataset.lgapp = '1';
-    v.querySelectorAll('.p-appbar .ab-back, .p-appbar .ab-more').forEach(b => apply(b, { deep: true }));
+    v.querySelectorAll('.p-appbar .ab-back, .p-appbar .ab-more').forEach(b => apply(b, { deep: true, apple: true }));
     requestAnimationFrame(() => { if (!v.isConnected) return; tintApp(v); tabBar(v); });
     const body = v.querySelector('.p-appbody');
     if (body && body.querySelector('.ap-scroll, .settings, .explorer, .notepad') && !v.querySelector(':scope > .lg-edge')) v.append(Object.assign(document.createElement('div'), { className: 'lg-edge lg-top', ariaHidden: 'true' }), Object.assign(document.createElement('div'), { className: 'lg-edge lg-bot', ariaHidden: 'true' }));
@@ -667,11 +933,11 @@
     stage.style.setProperty('--lg-spring', SPR);
     setIcons(A.store.get('lg.icons', 'default'));
     const q = s => [...screen.querySelectorAll(s)];
-    q('.p-dock, .p-search, .p-wx, .p-calw, .p-lock .p-notif, .p-nc .p-notif, .p-lock-act, .i25-nc-act, .i27-nc-act, .i25-ccbtn, .i27-ccbtn, .p-cc .cc-mod, .iw-libsearch, .iw-jbtn').forEach(el => apply(el, { deep: true }));
+    q('.p-dock, .p-search, .p-wx, .p-calw, .p-lock .p-notif, .p-nc .p-notif, .p-lock-act, .i25-nc-act, .i27-nc-act, .i25-ccbtn, .i27-ccbtn, .p-cc .cc-mod, .iw-libsearch, .iw-jbtn').forEach(el => apply(el, { deep: true, apple: true }));
     screen.addEventListener('pointerdown', press, true);
     hoverSync();
     /* things that appear later (jiggle Done button, App Library search) */
-    new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n instanceof Element) n.querySelectorAll && n.querySelectorAll('.iw-jbtn').forEach(el => apply(el, { deep: true })); }).observe(screen, { childList: true });
+    new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n instanceof Element) n.querySelectorAll && n.querySelectorAll('.iw-jbtn').forEach(el => apply(el, { deep: true, apple: true })); }).observe(screen, { childList: true });
     tintHome(); glassClock();
     /* a new wallpaper (walls.js rewrites its style element): tint again */
     let wt = 0;
@@ -686,5 +952,5 @@
   const relens = el => { if (el && el.dataset.lg) lens(el); };
   /* map-building cost so far (main-thread ms, maps made, filters cached): for checks from the console */
   const stats = () => ({ maps: mapN, ms: +mapMs.toFixed(2), avg: mapN ? +(mapMs / mapN).toFixed(2) : 0, filters: made.size });
-  window.ErrorOSGlass = { attach, apply, remove, relens, filterFor, swell, motion, stats, get supported() { return OK; } };
+  window.ErrorOSGlass = { attach, apply, remove, relens, filterFor, swell, motion, stats, materialize, dematerialize, energize, grow, under, get supported() { return OK; } };
 })();

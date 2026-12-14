@@ -113,7 +113,7 @@
   /* Glass effects (glassfx.js) with this era's own segmented look; redrawn when Setup Studio or Settings changes it */
   function glassSeg(seg) {
     const G = window.ErrorOSGlassFx, w = h('div', { class: 'lxk-gseg' });
-    return G.control(w, () => w.replaceChildren(seg('Glass effects', [['Off', 'off'], ['Blur', 'blur'], ['Liquid', 'liquid']], () => G.level(), v => G.set(v))));
+    return G.control(w, () => w.replaceChildren(seg('Glass effects', [['Off', 'off'], ['Blur', 'blur'], ['Liquid', 'liquid'], ['Prism', 'prism']], () => G.level(), v => G.set(v))));
   }
   function settings(el) {
     el.classList.add('lxk-set');
