@@ -76,9 +76,10 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   menubar, 2027 tray clock); the l2026k tray is halo only (white glyphs + dark halo on Prism). Check light walls too (`deskera.wall.<era> =
   {id:'solid-e9ecef'}`). Filter keys end in "P"/"Pf<n>"/"Pq". Usable in every era (2027 swaps its own x27lg lens for it),
   perf-lite wins. i2027 lock screen on Prism: one draggable 150 px squircle tile over the clock (`.lg-ptile`,
-  liquidglass.js `tileSync()`: position absolute !important (the shared `.lg` rule makes glass relative), rests centred on the
-  minutes (`.mm`, the colon kept outside: its dots fold into blobs) with their baseline at 62% of its height (measured: painted content-area top + font ascent x the clock's
-  scaleY; the digits whole in it, clean in its middle, tops folded back once, never over the date line; re-placed until dragged), dragged
+  liquidglass.js `tileSync()`: position absolute !important (the shared `.lg` rule makes glass relative), rests to the
+  right of the clock with its left band over the last digit (the reel's "letter at the left edge" pose; centred on the digits'
+  baseline, never over the date line, kept on screen; the digits are taller than the tile's clear middle, so resting ON
+  them folds their tops into blobs; re-placed until dragged), dragged
   between the status bar (.p-status bottom + 4) and the bottom row, aria-hidden, not focusable, stops its own pointer
   events so the unlock gesture is untouched, never moves by itself, only when the lens runs). Reduce transparency /
   Increase contrast on Prism only (html.glass-prism): i2025/i2027 cards and the search pill keep a deep wallpaper-hue
@@ -140,5 +141,7 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
 - A stable own domain would need a paid domain + Cloudflare named tunnel (run.sh already supports
   CF_TUNNEL_TOKEN/PUBLIC_URL; the Worker's OK regex then needs that host too).
 - Search Console / Bing: submit erroros.pages.dev when asked.
+- Other AIs: `ANTIGRAVITY.md` is the briefing for Antigravity (the owner's laptop agent). The AIs talk through the
+  `bridge` branch of this repo (messages/ + STATUS.md, public: no secrets); the cloud session checks it ~5x a day.
 - Talk to the owner simply, step by step, with exact commands; they use a phone a lot. Never ask them to paste
   tokens or keys into chat.
