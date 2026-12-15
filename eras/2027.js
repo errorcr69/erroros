@@ -1145,7 +1145,7 @@
       if (!el.querySelector(':scope > x-lg')) { const rimEl = document.createElement('x-lg'); rimEl.setAttribute('aria-hidden', 'true'); el.append(rimEl); el.classList.add('x27-lgs'); }
       if (!canRefract || lite() || (lv !== 'liquid' && lv !== 'prism')) return;
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-      /* Prism: the shared prism lens (liquidglass.js: folding rim, spectral bands); Liquid keeps this era's own lens */
+      /* Prism: the shared prism lens (liquidglass.js: clear middle, folding rim, thin fringe); Liquid keeps this era's own lens */
       const PR = lv === 'prism' && window.ErrorOSGlass && window.ErrorOSGlass.filterFor;
       const sz = `${Math.round(r.width)}x${Math.round(r.height)}` + (PR ? 'P' : ''); if (el.dataset.lgSz === sz) return;
       el.dataset.lgSz = sz;

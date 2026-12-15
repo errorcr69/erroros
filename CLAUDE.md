@@ -53,12 +53,37 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   A frosted parent is a backdrop root (a lens inside it sees only the parent's tint): i2025/i2027 Control Centre keeps
   its frost on a sibling layer (`.lg-ccbg`) instead. Text-carrying glass there uses `--lg-tint` (a very dark tint of
   the wallpaper's own hue, set by liquidglass.js) so it stays AA on any wallpaper; check light gallery walls too.
-  Prism (Dec 2026, owner's ask "the prism one"): PROF_P folding bezel (quadratic shift: 2x magnified, folds a third of the
-  way out, mirrored at the rim; 16-52 px) + 5 spectral bands at .7-1.14 of the shift added back together (filter keys end
-  in "P"), rainbow rim + soft inner rainbow caustic (box-shadow) at the light; usable in every era (2027 swaps its own
-  x27lg lens for it), perf-lite wins. Big text panels (`data-lgp`, short side >= 120 px, and menus) keep the era's full
-  frost under Prism; bars and small glass get a third. Liquid/desktop maps stay byte-identical (check filterFor
-  against the last commit after lens changes).
+  Prism (Dec 2026, owner's ask "the prism one", retuned three times to the owner's "Prism Warp" reel): clear middle (no
+  blur, tint or background on small glass/bars/cards), thick folding rim only. PROF_P is the same edge as ErrorDownloads' Prism (both sites look
+  alike): inward shift S(x) = 2.2 (1 - x)^3 band widths (x = 0 at the edge, 1 at the flat middle). The outer ~60% of the
+  band shows what lies 0.74..2.2 band widths in, mirrored against the edge (a letter near the edge comes back as one
+  upside-down copy), then a caustic line, then a ~1.5x ramp into the clear middle. Band PBAND 22% of the short side
+  (16% on bars > 5x long), at most 46k px; 28-30% mirrors letter strokes into the side edges (busier than the reel). 5 colour bands (R, Y, G, C, B) refracted at 1 -+ .07 (thin warm/cool
+  fringe only at folds), .6 px blur only inside the band (map B = band mask); no saturation lift. Check with the reel-like
+  scene (big white words on black + a rainbow beam, 160 px tile) in the reel's three poses (letter in the middle, crossing
+  the bottom edge, under the left edge) before retuning. Big text panels (`data-lgp`, menus) keep their frost INSIDE the
+  filter (`--gl-blur` -> key `f<n>`) and fold only a 7 px rim of that frost (a window's traffic light next to a menu must
+  not smear). Squircle corners via `data-lgq="1"` (key `q`, + CSS corner-shape). Rim = one ~1px neutral hairline
+  (.lg-spec::before), faint shadow, no rainbow. Readable labels on clear glass, never a panel-wide tint: text on glass
+  cards (i2025/i2027 notifications, widgets, search pill, CC modules: liquidglass.js `ink()`; the older phones' `.p-notif`
+  cards: glassfx.js `cards()`, both via `ErrorOSGlass.inkOf`) gets a halo tight round each glyph (text-shadow of 1-5 px,
+  no wide blur: a 12 px layer merged into a card-wide dark wash), its density = `--lg-ink` / `--gl-ink` (the alpha a scrim
+  would need for 5.6:1 over the brightest, for dark labels darkest, sampled wallpaper cell; 0 over a dark quiet one).
+  White labels over a clearly light wallpaper turn dark (`lg-flip`, when dark ones need <= .16); the older phones' cards
+  pick white or near-black labels per card (`gl-lab`, `gl-ink-l`). `under()` reads inside the phone screen only with
+  `o.root` (the screen is itself marked data-lg) and reads picture backgrounds of non-wallpaper layers (the shade) with
+  `o.img`. Small glass keeps the halo text-shadow (inverted currentColor in glassfx.css) or a tight per-item scrim (m2020
+  menubar, 2027 tray clock); the l2026k tray is halo only (white glyphs + dark halo on Prism). Check light walls too (`deskera.wall.<era> =
+  {id:'solid-e9ecef'}`). Filter keys end in "P"/"Pf<n>"/"Pq". Usable in every era (2027 swaps its own x27lg lens for it),
+  perf-lite wins. i2027 lock screen on Prism: one draggable 150 px squircle tile over the clock (`.lg-ptile`,
+  liquidglass.js `tileSync()`: position absolute !important (the shared `.lg` rule makes glass relative), rests centred on the
+  minutes (`.mm`, the colon kept outside: its dots fold into blobs) with their baseline at 62% of its height (measured: painted content-area top + font ascent x the clock's
+  scaleY; the digits whole in it, clean in its middle, tops folded back once, never over the date line; re-placed until dragged), dragged
+  between the status bar (.p-status bottom + 4) and the bottom row, aria-hidden, not focusable, stops its own pointer
+  events so the unlock gesture is untouched, never moves by itself, only when the lens runs). Reduce transparency /
+  Increase contrast on Prism only (html.glass-prism): i2025/i2027 cards and the search pill keep a deep wallpaper-hue
+  tint, a collapsed group's first card stays in front; Liquid/Blur/Off keep exactly HEAD's fallback. Liquid/desktop maps
+  stay byte-identical (check filterFor against the last commit after lens changes).
   Glass concept (`apple: true` in CFG, `data-lga`, html `glass-apple`; iPhone-style + Mac-style eras): size->thickness
   (`data-lgsz`), materialize on appear, touch light + spill (`.lg-glow`), menus/panels grow from the clicked trigger,
   light/dark flip from sampled content (gx-on-light|dark by contrast, not a fixed cut; gx-over-text), Clear variant over media (`.gx-clear`, dim

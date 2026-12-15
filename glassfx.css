@@ -146,6 +146,20 @@ html.glass-blur:not(.perf-lite) body.era-l2026k ~ .menu-list, html.glass-blur:no
   -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); }
 html.glass-lens:not(.perf-lite) body.era-l2026k #taskbar.gl-on { --gl-blur: 6px; --gl-sat: 1.6; background: rgba(239,240,241,.46); }
 html.glass-lens:not(.perf-lite) body.era-l2026k.lx-dark #taskbar.gl-on { background: rgba(32,35,38,.5); }
+/* Prism: the panel is clear glass over the wallpaper (dark round the panel in both themes); its tray glyphs and clock turn
+   white and keep no backing at all, only a dense dark halo tight round each glyph (the opposite tone: relative colour from
+   currentColor), which also carries them over a light wallpaper */
+html.glass-lens.glass-prism:not(.perf-lite) body.era-l2026k #taskbar.gl-on #tray { background: none; box-shadow: none; color: #fcfcfc; }
+html.glass-lens.glass-prism:not(.perf-lite) body.era-l2026k #taskbar.gl-on #tray :not(svg, svg *) {
+  text-shadow: 0 0 1px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b)), 0 0 2px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .95),
+    0 0 4px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .85), 0 0 7px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .7) !important; }
+html.glass-lens.glass-prism:not(.perf-lite) body.era-l2026k #taskbar.gl-on #tray svg {
+  filter: drop-shadow(0 0 1px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b))) drop-shadow(0 0 2px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .9)) drop-shadow(0 0 4px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .7)); }
+/* its window buttons carry the same dark (or light) labels: each gets the same tight scrim, the accent tint on top of it */
+html.glass-lens.glass-prism:not(.perf-lite) body.era-l2026k #taskbar.gl-on .task { background-color: rgba(239,240,241,.66); box-shadow: 0 0 6px 2px rgba(239,240,241,.4); }
+html.glass-lens.glass-prism:not(.perf-lite) body.era-l2026k #taskbar.gl-on .task.active { background: linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 22%, transparent)), rgba(239,240,241,.7); box-shadow: inset 0 -3px var(--accent), 0 0 6px 2px rgba(239,240,241,.4); }
+html.glass-lens.glass-prism:not(.perf-lite) body.era-l2026k.lx-dark #taskbar.gl-on .task { background-color: rgba(32,35,38,.62); box-shadow: 0 0 6px 2px rgba(32,35,38,.4); }
+html.glass-lens.glass-prism:not(.perf-lite) body.era-l2026k.lx-dark #taskbar.gl-on .task.active { background: linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 22%, transparent)), rgba(32,35,38,.66); box-shadow: inset 0 -3px var(--accent), 0 0 6px 2px rgba(32,35,38,.4); }
 html.glass-lens:not(.perf-lite) body.era-l2026k :is(#start-menu, .lxk-launch, .flyout, .lxk-run, .menu-list).gl-on { --gl-blur: 16px; }
 html.glass-liquid:not(.perf-lite) body.era-l2026k #windows .window:not(.maximized) { --hdr: rgba(222,224,226,.5); --hdr-off: rgba(239,240,241,.5);
   background: rgba(239,240,241,.55); -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5); }
@@ -293,29 +307,50 @@ html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized
 html.glass-liquid:not(.perf-lite) body.era-l2008 #windows .window:not(.maximized) > .body { background: var(--bg); }
 
 /* ===================================================================== 5. Prism (html.glass-prism, with glass-liquid) */
-/* the prism lens (liquidglass.js prismFilter) folds and splits the backdrop itself; on bars and small glass the frost after it
-   is kept light so the folded letters and the rainbow fringe stay sharp (a third of each surface's own blur). Big panels that
-   carry text (menus, Start, Control Centre: data-lgp, short side 120 px or more) keep their era's full frost, so text in
-   windows behind them never reads through between their own labels; their prism shows as the coloured rim and fringe. */
-html.glass-lens.glass-prism:not(.perf-lite) .gl-on:not([data-lgp]):not(.menu-list) {
-  -webkit-backdrop-filter: var(--lg-f, blur(0)) blur(calc(var(--gl-blur, 10px) * .35)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
-  backdrop-filter: var(--lg-f, blur(0)) blur(calc(var(--gl-blur, 10px) * .35)) saturate(var(--gl-sat, 1.7)) brightness(var(--gl-bri, 1.03)) !important;
-}
-/* the rainbow rim light: a spectrum swept round the light's position (pointer or tilt, --gl-x / --gl-y), so the colours
-   slide round the rim as the light moves; faint, on the 1.5 px rim only, with the white highlight kept on top. Also the
-   fallback look where the lens cannot run (other browsers): frosted glass with this prism rim. */
-html.glass-prism:not(.perf-lite) .gl-on > .lg-spec::before { padding: 1.5px;
+/* the prism lens (liquidglass.js prismFilter) does everything itself: a perfectly clear middle (no frost, tint or lift
+   after it), a rim that folds hard with a thin warm / cool fringe where it folds. Big panels that carry text (menus, Start,
+   Control Centre: data-lgp, short side 120 px or more) get their era's frost inside the same filter (liquidglass.js lens:
+   their --gl-blur), so their middle stays readable while their rim folds just as sharp. Rim-only glass (gl-rim) keeps its
+   frost from the shared rule above. */
+html.glass-lens.glass-prism:not(.perf-lite) .gl-on:not(.gl-rim) {
+  -webkit-backdrop-filter: var(--lg-f, blur(0)) !important; backdrop-filter: var(--lg-f, blur(0)) !important; }
+/* the rim: one neutral hairline (white, about 40%) round the shape, a little brighter where the light is (pointer or tilt,
+   --gl-x / --gl-y); no rainbow, no glow, no inner caustic. Also the look where the lens cannot run (frosted glass). */
+html.glass-prism:not(.perf-lite) .gl-on > .lg-spec::before { padding: 1px;
   background:
-    radial-gradient(50% 70% at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,255,255,calc(.95 * var(--gl-k, .7))), rgba(255,255,255,0) 62%),
-    conic-gradient(from 210deg at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,92,120,.75), rgba(255,178,74,.75), rgba(255,240,96,.72), rgba(96,255,160,.7), rgba(80,214,255,.75), rgba(124,120,255,.78), rgba(232,104,255,.75), rgba(255,92,120,.75)),
-    linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)); }
-html.glass-prism:not(.perf-lite) .gl-on > .lg-spec::after {
-  background: radial-gradient(260px circle at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,236,250,calc(var(--gl-sheen, .12) * var(--gl-k, .7))), rgba(160,220,255,calc(.5 * var(--gl-sheen, .12) * var(--gl-k, .7))) 40%, transparent 70%);
-  /* the spectral caustic: light split by the thick rim lies as a soft rainbow just inside the edge (warm on the lit side,
-     cool on the far side), so the prism reads even over a smooth wallpaper; static, painted once */
-  box-shadow: inset 4px 4px 11px -5px rgba(255,70,150,.42), inset -4px -4px 11px -5px rgba(60,190,255,.45), inset 0 5px 9px -6px rgba(255,232,80,.5), inset -5px 0 9px -6px rgba(110,255,170,.36); }
-html.glass-prism:not(.perf-lite) .gl-on[data-lgp] > .lg-spec::after { box-shadow: inset 5px 5px 16px -7px rgba(255,70,150,.3), inset -5px -5px 16px -7px rgba(60,190,255,.32), inset 0 6px 12px -8px rgba(255,232,80,.36); }
-
+    radial-gradient(50% 70% at var(--gl-x, 18%) var(--gl-y, 0%), rgba(255,255,255,calc(.32 * var(--gl-k, .7))), rgba(255,255,255,0) 64%),
+    linear-gradient(rgba(240,240,244,.4), rgba(240,240,244,.4)); }
+html.glass-prism:not(.perf-lite) .gl-on > .lg-spec::after { background: none; box-shadow: none; }
+/* small glass (bars, docks, pills, toolbar groups, search fields) has no tint or frost on Prism: its labels stay readable
+   through a soft halo tight round each glyph in the opposite tone of the glyph (dark text: a light halo; light text: a dark
+   one; relative colour from currentColor, so each label picks its own), never a panel-wide tint. Big text panels keep
+   their era's background with the frost (above). */
+html.glass-lens.glass-prism:not(.perf-lite) .gl-on:not(.gl-rim):not([data-lgp]):not(.menu-list):not(.gx-primary) { box-shadow: none !important; }
+html.glass-lens.glass-prism:not(.perf-lite) .gl-on:not(.gl-rim):not([data-lgp]):not(.menu-list):not(.gx-primary):not(.p-notif) { background: none !important;
+  text-shadow: 0 0 1px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .9), 0 0 2.5px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .8),
+    0 0 8px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .6); }
+html.glass-lens.glass-prism:not(.perf-lite) .gl-on:not(.gl-rim):not([data-lgp]):not(.menu-list) :not(svg, svg *) { text-shadow: inherit !important; } /* an era's own "none" on a label must not drop it */
+html.glass-lens.glass-prism:not(.perf-lite) .gl-on:not(.gl-rim):not([data-lgp]):not(.menu-list):not(#taskbar):not(.taskbar) svg { filter: drop-shadow(0 0 1px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .9)) drop-shadow(0 0 4px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .6)); }
+/* the older phones' cards carry text: they stay clear too, and their labels get a halo tight round each glyph, as strong
+   as they need over what is behind the card (glassfx.js cards: --gl-ink, 0 over a dark quiet wallpaper, up to .8 over a
+   light or busy one), dark round light labels, white round dark ones (gl-ink-l); never a tint over the whole card. Until
+   it is measured a card keeps its era's own fill. */
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .p-notif.gl-on:not(.gl-rim)[style*="--gl-ink"] { --gl-hc: 6 6 12; background: none !important;
+  text-shadow: 0 0 1px rgb(var(--gl-hc) / calc(.55 + var(--gl-ink) * .45)), 0 0 2px rgb(var(--gl-hc) / calc(.4 + var(--gl-ink) * .6)),
+    0 0 3.5px rgb(var(--gl-hc) / calc(.25 + var(--gl-ink) * .75)), 0 1px 5px rgb(var(--gl-hc) / calc(var(--gl-ink) * .6)); }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .p-notif.gl-on.gl-ink-l:not(.gl-rim)[style*="--gl-ink"] { --gl-hc: 255 255 255; }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .p-notif.gl-on:not(.gl-rim)[style*="--gl-ink"] :not(svg, svg *) { text-shadow: inherit !important; }
+/* the labels' own tone, picked per card (glassfx.js cards: white over dark, near-black over light); app icons keep theirs */
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .p-notif.gl-on.gl-lab:not(.gl-rim)[style*="--gl-ink"] :not(svg, svg *, img, .pn-ic, .pn-ic *) { color: #fff !important; -webkit-text-fill-color: currentColor; }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .p-notif.gl-on.gl-lab.gl-ink-l:not(.gl-rim)[style*="--gl-ink"] :not(svg, svg *, img, .pn-ic, .pn-ic *) { color: #17171d !important; }
+/* a collapsed group: the cards stacked under the first one show only their edges (on clear glass their labels would read
+   through the front card) */
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .iw-grp:not(.open) > .p-notif ~ .p-notif > :not(.lg-spec):not(.lg-lit) { visibility: hidden; }
+/* a primary action keeps its action colour, lighter, so the fold shows through */
+html.glass-apple.glass-prism:not(.perf-lite) .gx-primary { background: color-mix(in srgb, #0a4fc0 66%, transparent) !important; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.4) !important; }
+/* shadows: at most a faint soft one */
+html.glass-apple.glass-prism:not(.perf-lite) :is([data-lgsz="s"], [data-lgsz="m"]) > .lg-spec { box-shadow: 0 2px 10px rgba(0,0,0,.09); }
+html.glass-apple.glass-prism:not(.perf-lite) :is([data-lgsz="l"], [data-lgsz="xl"]) > .lg-spec { box-shadow: 0 4px 22px rgba(0,0,0,.12); }
 /* ===================================================================== 6. the Liquid Glass concept (html.glass-apple) */
 /* iPhone- and Mac-style eras on Liquid or Prism (glassfx.js CFG apple). Principles, each in its own place:
    materialise, grow from the trigger, energise, adapt (glassfx.js + liquidglass.js), and here: size -> thickness (a deeper
@@ -330,7 +365,6 @@ html:not(.perf-lite) .gl-on > .lg-spec { overflow: hidden; }
   transform: none !important; translate: none !important; scale: none !important; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .lg-lit > .lg-glow { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; transform-origin: 50% 50%;
   background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,.34) 50%, rgba(255,255,255,0)); }
-html.glass-prism .lg-lit > .lg-glow { background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,228,250,.36) 42%, rgba(170,225,255,.2) 70%, rgba(255,255,255,0)); }
 html.perf-lite .lg-lit { display: none; }
 /* the old press glow painted over the content: the concept's light replaces it */
 html.glass-apple:not(.perf-lite) #phonestage :is(.gl-on, .lg).lg-press > .lg-spec::after { background: none; }
@@ -359,6 +393,11 @@ html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-r-
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-r-dark > .mb-right .mb-ic { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-l-dark .mb-item:is(.menu-open, .on-open),
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-r-dark > .mb-right :is(.mb-item, .mb-ic):is(.menu-open, .on-open) { background: rgba(255,255,255,.2); }
+/* Prism: no bar-wide scrim; the same sampled scrim sits tight behind each menu title and status item instead (a soft
+   rounded patch), so the bar itself is clear glass that folds the wallpaper */
+html.glass-apple.glass-lens.glass-prism:not(.perf-lite) body.era-m2020 #menubar.gl-on.gx-bar > :is(.mb-logo, .mb-appname),
+html.glass-apple.glass-lens.glass-prism:not(.perf-lite) body.era-m2020 #menubar.gl-on.gx-bar > .mb-menus > .mb-item { background: var(--gx-l); box-shadow: 0 0 5px 2px var(--gx-l); border-radius: 6px; }
+html.glass-apple.glass-lens.glass-prism:not(.perf-lite) body.era-m2020 #menubar.gl-on.gx-bar > .mb-right > * { background: var(--gx-r); box-shadow: 0 0 5px 2px var(--gx-r); border-radius: 6px; }
 /* a thicker glass dock: clearer centre, wider rim (CFG k 1.3), concentric corners with its pins */
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #taskbar.gl-on { --gl-blur: 3px; --gl-sat: 1.6; border-radius: 22px; background: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.08)); }
 /* glass menus: a rounder shape whose items nest concentrically inside it (item radius = menu radius - padding) */
@@ -415,20 +454,31 @@ html.glass-apple.glass-lens:not(.perf-lite) body.era-m1988 :is(#qs-panel, #cal-p
   html:not(.perf-lite) :is(.gl-on, #phonestage .lg) > .lg-spec { display: none; }
 }
 /* Setup Studio: the Prism preview */
-.su-glpv[data-l="prism"] i { background: rgba(255,255,255,.06); -webkit-backdrop-filter: blur(1px) saturate(2.2) hue-rotate(12deg); backdrop-filter: blur(1px) saturate(2.2) hue-rotate(12deg);
-  box-shadow: inset 2px 2px 1px -1px rgba(255,255,255,.95), inset -2px -2px 1px -1px rgba(160,220,255,.8), inset 0 0 0 1.5px rgba(255,150,220,.5), 0 4px 12px rgba(0,0,0,.25); }
-.su-glpv[data-l="prism"] i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
-  background: conic-gradient(from 200deg, #ff5c78, #ffb24a, #fff060, #60ffa0, #50d6ff, #7c78ff, #e868ff, #ff5c78);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .8; }
+.su-glpv[data-l="prism"] i { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(240,240,244,.5), 0 2px 8px rgba(0,0,0,.12); }
+/* a folded edge: the stripes behind flip and bend inside a band along the rim, with a thin warm / cool fringe */
+.su-glpv[data-l="prism"] i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 7px;
+  background: repeating-linear-gradient(-115deg, #1b2a44 0 9px, #f0f3f8 9px 13px, #5fd4e6 13px 17px, #1b2a44 17px 26px);
+  box-shadow: inset 2px 0 2px -1px rgba(255,140,60,.7), inset -2px 0 2px -1px rgba(70,170,255,.7);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 /* Increase contrast on the Mac-style desktops: no see-through, a solid outline, a solid menu bar */
 @media (prefers-contrast: more) {
   html.glass-apple:not(.perf-lite) body:is(.era-m2020, .era-m2001, .era-m1988) :is(#menubar, #taskbar, .menu-list, #qs-panel, #cal-panel, .m20-spot-box, .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools)) { -webkit-backdrop-filter: blur(40px) saturate(.4) !important; backdrop-filter: blur(40px) saturate(.4) !important; outline: 1.5px solid currentColor; outline-offset: -1.5px; }
   html.glass-apple:not(.perf-lite) body.era-m2020 #menubar { background: rgba(250,250,252,.94) !important; color: #000 !important; text-shadow: none !important; }
   html.glass-apple:not(.perf-lite) body.era-m2020 #menubar :is(.mb-ic, .mb-item) { color: #000 !important; }
 }
-/* 2027 "Aura" on Prism: its taskbar and pills take the shared prism lens (eras/2027.js) and a rainbow rim that turns with
-   the pointer like its own white one */
-html.glass-prism.x27-lg:not(.perf-lite) body.era-2027 :is(#taskbar, .x27-lgs) > x-lg { padding: 1.5px; box-shadow: none;
-  background: linear-gradient(var(--lg-a, 0deg), rgba(255,255,255,calc(.5 + var(--lg-k, 0) * .45)), rgba(255,255,255,0) 42%),
-    conic-gradient(from var(--lg-a, 0deg), rgba(255,92,120,.72), rgba(255,178,74,.72), rgba(255,240,96,.7), rgba(96,255,160,.68), rgba(80,214,255,.72), rgba(124,120,255,.75), rgba(232,104,255,.72), rgba(255,92,120,.72));
+/* 2027 "Aura" on Prism: its taskbar and pills take the shared prism lens (eras/2027.js) and, instead of its own white rim,
+   the same neutral hairline as every Prism surface, a little brighter towards the light */
+html.glass-prism.x27-lg:not(.perf-lite) body.era-2027 :is(#taskbar, .x27-lgs) > x-lg { padding: 1px; box-shadow: none;
+  background: linear-gradient(var(--lg-a, 0deg), rgba(255,255,255,calc(.3 + var(--lg-k, 0) * .25)), rgba(255,255,255,0) 46%), linear-gradient(rgba(240,240,244,.4), rgba(240,240,244,.4));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* 2027 on Prism: its own small glass drops the light frost and tint after the lens (clear middle), labels keep a halo */
+html.glass-prism.x27-lg-refract:not(.x27-lg-busy):not(.perf-lite) body.era-2027 :is(.x27-top .x27-pill, #tb-search, #qs-panel .qs-tile:not(.on) .qs-ic) {
+  -webkit-backdrop-filter: var(--lg-f); backdrop-filter: var(--lg-f); background: none;
+  text-shadow: 0 0 1px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .9), 0 0 2.5px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .8), 0 0 8px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .6); }
+html.glass-prism.x27-lg-refract:not(.x27-lg-busy):not(.perf-lite) body.era-2027 #taskbar::after { -webkit-backdrop-filter: var(--lg-f) !important; backdrop-filter: var(--lg-f) !important; background: none !important; }
+html.glass-prism.x27-lg-refract:not(.x27-lg-busy):not(.perf-lite) body.era-2027 #taskbar {
+  text-shadow: 0 0 1px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .9), 0 0 2.5px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .8), 0 0 8px rgb(from currentColor calc(255 - r) calc(255 - g) calc(255 - b) / .6); }
+/* the tray clock and icons sit right on the clear bar: a small soft scrim tight behind them keeps them readable over busy
+   ink wallpapers (the halo alone loses a digit over a thick dark stroke) */
+html.glass-prism.x27-lg-refract:not(.x27-lg-busy):not(.perf-lite) body.era-2027 #taskbar :is(.clock, .tray-icons):not(:hover) { background: rgba(246,244,251,.62); box-shadow: 0 0 6px 1px rgba(246,244,251,.45); }
+html.glass-prism.x27-lg-refract:not(.x27-lg-busy):not(.perf-lite) body.era-2027.x27-dark #taskbar :is(.clock, .tray-icons):not(:hover) { background: rgba(26,28,44,.58); box-shadow: 0 0 6px 1px rgba(26,28,44,.42); }

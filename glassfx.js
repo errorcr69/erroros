@@ -4,9 +4,10 @@
      liquid  blur plus Liquid Glass on small and medium surfaces: the rim bends what is behind it with a slight
              colour fringe (ErrorOSGlass.apply from liquidglass.js, Chromium only) and a specular rim that follows
              the pointer or the device tilt. Title bars and sidebars only get translucency and blur, never lensing.
-     prism   Liquid glass whose rim is a thick folding prism: the backdrop bends hard (letters near the rim stretch, fold and
-             mirror) and splits into a six-band rainbow fringe, with a rainbow rim light that follows the pointer or tilt
-             (liquidglass.js PROF_P / prismFilter). <html> gets glass-liquid AND glass-prism, so every Liquid rule applies.
+     prism   clear glass with a thick folding rim: the middle is untouched (no frost or tint on small glass), the rim bends
+             hard (letters near it stretch, fold and come back mirrored) with a thin warm / cool fringe where they fold, and
+             one neutral hairline (liquidglass.js PROF_P / prismFilter). Big text panels keep their frost in the middle.
+             <html> gets glass-liquid AND glass-prism, so every Liquid rule applies.
    - Saved per era as deskera.glass.<era> ('off' | 'blur' | 'liquid' | 'prism'), strictly validated on every read. With
      nothing saved, an era keeps the look it had before this setting existed (def in CFG below), so nothing changes until a
      level is picked; the exceptions are the iPhone- and Mac-style eras, which run on Liquid glass by default (the owner's
@@ -37,7 +38,7 @@
   const LEVELS = ['off', 'blur', 'liquid', 'prism'];
   const NAMES = { off: 'Off', blur: 'Blur', liquid: 'Liquid glass', prism: 'Prism' };
   const HINT = { off: 'Solid surfaces, nothing shows through', blur: 'Frosted live blur and see-through surfaces', liquid: 'Blur plus glass that bends the light at its edges',
-    prism: 'Thick prism glass: bends what is behind it hard and splits the light into a rainbow at its edges' };
+    prism: 'Clear glass with a thick rim that folds and mirrors what is behind it, with a thin colour fringe' };
   const liquidish = v => v === 'liquid' || v === 'prism';
   const LG = () => window.ErrorOSGlass;
   const lite = () => root.classList.contains('perf-lite');
@@ -224,7 +225,7 @@
     if (apple) dress();
     const want = new Map();
     /* the Apple concept where the lens cannot run (other browsers, Reduce transparency, Increase contrast): the same surfaces
-       become rim-only glass (k 0), so they keep the rim light (the rainbow one on Prism), the touch light, the depth and
+       become rim-only glass (k 0), so they keep the rim light (a hairline on Prism), the touch light, the depth and
        the materialising rim, over the era's own frost */
     if (lens || apple) lensList().forEach(([sel, k]) => { try { $$(sel).forEach(el => { if (!want.has(el)) want.set(el, lens ? k : 0); }); } catch (_) { /* a bad selector from register() */ } });
     live.forEach(el => { if (!el.dataset.glOwn && (!want.has(el) || el.classList.contains('gl-rim') !== (want.get(el) === 0))) unglassify(el); });
@@ -290,13 +291,15 @@
   }
   /* phones: Control Centre and the notification shade open by class; the glass inside them materialises as they open */
   const omo = new MutationObserver(recs => recs.forEach(r => {
-    const t = r.target; if (!apple || !t.classList.contains('open') || (r.oldValue || '').split(' ').includes('open')) return;
+    const t = r.target; if (!t.classList.contains('open') || (r.oldValue || '').split(' ').includes('open')) return;
+    if (prismPhone()) adaptSoon(420); // Prism: the cards inside take their label scrims once it has opened
+    if (!apple) return;
     const G = LG(); if (!G || !G.materialize) return;
     t.querySelectorAll('.gl-on:not(.gl-rim), [data-lg]').forEach(el => G.materialize(el));
   }));
   function overlays() {
     omo.disconnect();
-    if (!apple) return;
+    if (!apple && !prismPhone()) return;
     $$('#phonestage :is(.p-cc, .p-nc, .p-shade)').forEach(o => omo.observe(o, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }));
   }
   /* adapt: small glass flips light / dark with the luminance under it (gx-on-light / gx-on-dark: glyphs and fill flip) and
@@ -306,9 +309,26 @@
   function adaptSoon(ms = 160) { clearTimeout(adT); adT = setTimeout(adapt, ms); }
   /* light or dark glyphs by contrast, not by a fixed cut: white text reaches 4.5:1 only below a luminance of about .18 */
   const whiteWins = L => 1.05 / (L + .05) > (L + .05) / .05;
+  /* Prism on the phones that use this engine: their cards carry text on clear glass, so each takes only the scrim its
+     labels need over what is behind it (liquidglass.js inkOf: none over a dark, quiet part of the wallpaper, up to a
+     readable tint over a light or busy one; a white scrim under dark labels). --gl-ink is its alpha. */
+  const CARDS = '#phonestage .p-notif.gl-on:not(.gl-rim)';
+  function cards(G) {
+    const on = prismPhone() && !lite() && G && G.inkOf;
+    $$('#phonestage .p-notif').forEach(el => { if (!on || !el.matches(CARDS)) { el.style.removeProperty('--gl-ink'); el.classList.toggle('gl-ink-l', false); el.classList.toggle('gl-lab', false); } });
+    if (!on) return;
+    const scr = document.querySelector('#phonestage .screen');
+    /* the labels take whichever tone (white or near-black, gl-lab) needs the lighter halo over what is behind the card */
+    $$(CARDS).forEach(el => {
+      const o = { root: scr, tint: .006, done: () => adaptSoon(0) }, w = G.inkOf(el, { ...o, white: true }), d = G.inkOf(el, { ...o, white: false }); if (!w || !d) return;
+      const r = d.a < w.a ? d : w;
+      el.style.setProperty('--gl-ink', r.a.toFixed(2)); el.classList.toggle('gl-ink-l', !r.white); el.classList.toggle('gl-lab', true);
+    });
+  }
   function adapt() {
     adT = 0;
     const G = LG(), q = sel('adapt');
+    cards(G);
     $$('.gx-on-light, .gx-on-dark, .gx-over-text').forEach(el => { if (!q || !el.matches(q)) el.classList.remove('gx-on-light', 'gx-on-dark', 'gx-over-text'); });
     const bar = document.getElementById('menubar');
     if (bar && bar.classList.contains('gx-bar') && !(q && lens && bar.matches(q))) clearBar(bar);
@@ -360,10 +380,11 @@
     bar.classList.add('gx-bar'); bar.classList.toggle('gx-l-dark', L.white); bar.classList.toggle('gx-r-dark', R.white);
     bar.classList.remove('gx-on-light', 'gx-on-dark');
   }
-  addEventListener('resize', () => { if (apple) adaptSoon(240); }, { passive: true });
-  addEventListener('scroll', () => { if (apple) adaptSoon(180); }, { capture: true, passive: true });
-  addEventListener('pointerup', () => { if (apple) adaptSoon(260); }, { capture: true, passive: true }); // a window dragged or a page changed
-  new MutationObserver(() => { if (apple) adaptSoon(300); }).observe(document.head, { childList: true, subtree: true, characterData: true }); // a new wallpaper (walls.js)
+  const prismPhone = () => !!(lens && root.classList.contains('glass-prism') && document.getElementById('phonestage'));
+  addEventListener('resize', () => { if (apple || prismPhone()) adaptSoon(240); }, { passive: true });
+  addEventListener('scroll', () => { if (apple || prismPhone()) adaptSoon(180); }, { capture: true, passive: true });
+  addEventListener('pointerup', () => { if (apple || prismPhone()) adaptSoon(260); }, { capture: true, passive: true }); // a window dragged or a page changed
+  new MutationObserver(() => { if (apple || prismPhone()) adaptSoon(300); }).observe(document.head, { childList: true, subtree: true, characterData: true }); // a new wallpaper (walls.js)
   const later = () => { if (!scanT) scanT = requestAnimationFrame(scan); };
   /* only additions that are (or hold) a glass surface of this era wake the scan: a clock tick in the status bar, a list
      re-rendering in an app, the light and ripple layers made here never do */
@@ -457,7 +478,7 @@
       const nm = NAMES[lv];
       try { if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return `Reduce transparency is on in your system settings, so ${nm} shows as frosted blur.`; } catch (_) { /* old */ }
       try { if (matchMedia('(prefers-contrast: more)').matches) return `Increase contrast is on in your system settings, so ${nm} shows as solid glass with a border.`; } catch (_) { /* old */ }
-      return lv === 'prism' ? 'This browser shows Prism as frosted blur with a rainbow rim.' : 'This browser shows Liquid glass as frosted blur.';
+      return lv === 'prism' ? 'This browser shows Prism as frosted blur with a light rim.' : 'This browser shows Liquid glass as frosted blur.';
     }
     return '';
   }

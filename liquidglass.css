@@ -154,23 +154,7 @@ body.no-motion #phonestage.lg-stage :is(.lg-blob, .ap-tabs.lg) { transition: non
    on those screens the glass phones keep a flat device (the wallpaper parallax and the moving rims stay). */
 html.lg-ok.lg-hidpi:not(.perf-lite) #phonestage.lg-stage .device { transform: none !important; }
 
-/* ---------- 8. Prism (html.glass-prism; liquidglass.js prismFilter) ---------- */
-/* the prism lens folds and splits the backdrop itself, so the frost after it stays very light */
-html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg {
-  -webkit-backdrop-filter: var(--lg-f) blur(calc(var(--lg-blur, 1px) * .6)) saturate(var(--lg-sat, 1.55)) brightness(1.04) !important;
-  backdrop-filter: var(--lg-f) blur(calc(var(--lg-blur, 1px) * .6)) saturate(var(--lg-sat, 1.55)) brightness(1.04) !important;
-}
-/* a faint rainbow rim light swept round the light (pointer or tilt, --lx / --ly), the white highlights kept on top */
-html.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg-spec::before { padding: 1.5px;
-  background:
-    radial-gradient(48% 62% at calc(14% + var(--lx, 0) * 26%) calc(6% + var(--ly, 0) * 24%), rgba(255,255,255,.95), rgba(255,255,255,0) 60%),
-    radial-gradient(44% 58% at calc(86% + var(--lx, 0) * 26%) calc(94% + var(--ly, 0) * 24%), rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
-    conic-gradient(from 210deg at calc(30% + var(--lx, 0) * 40%) calc(20% + var(--ly, 0) * 40%), rgba(255,92,120,.78), rgba(255,178,74,.78), rgba(255,240,96,.74), rgba(96,255,160,.72), rgba(80,214,255,.78), rgba(124,120,255,.8), rgba(232,104,255,.78), rgba(255,92,120,.78)); }
-/* the spectral caustic: a soft rainbow just inside the edge that slides with the light (tilt or pointer), so the prism reads
-   over a smooth wallpaper too; the press glow that lived on this layer is replaced by the glass concept's light */
-html.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg-spec::after { opacity: 1; background: none;
-  box-shadow: inset calc(5px + var(--lx, 0) * 3px) calc(5px + var(--ly, 0) * 3px) 13px -5px rgba(255,70,150,.6), inset calc(-5px + var(--lx, 0) * 3px) calc(-5px + var(--ly, 0) * 3px) 13px -5px rgba(60,190,255,.62),
-    inset 0 calc(6px + var(--ly, 0) * 2px) 10px -6px rgba(255,232,80,.62), inset -6px 0 10px -6px rgba(110,255,170,.48); }
+/* ---------- 8. Prism: see the end of this file ---------- */
 
 /* ---------- 9. the Liquid Glass concept on the phones (html.glass-apple: glassfx.js) ---------- */
 /* no glass on glass: the app icons in the glass dock are plain fills (their own frost would be a second glass), and in a
@@ -193,3 +177,63 @@ html.lg-ok.glass-apple:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg.gx
   -webkit-backdrop-filter: var(--lg-f) blur(1px) saturate(1.3) brightness(1.06) !important; backdrop-filter: var(--lg-f) blur(1px) saturate(1.3) brightness(1.06) !important; }
 html.glass-lens.glass-apple:not(.perf-lite) #phonestage .gl-on.gx-clear.gx-on-light:not(.on) { --gl-bri: 1.06; }
 html.glass-apple:not(.perf-lite) #phonestage:is(.i2025, .i2027) .gx-clear::after { opacity: 0 !important; } /* the era's colour wash would tint Clear glass */
+
+/* ---------- 8. Prism (html.glass-prism; liquidglass.js prismFilter) ---------- */
+/* clear glass whose rim folds hard: the filter alone (no frost, tint, lift or dimming after it, also on Clear glass), no
+   background, the era's own holographic rim, sheen and deep shadow off; one neutral hairline (.lg-spec) instead and at most a
+   faint soft shadow. Labels stay readable through a soft dark halo tight round each glyph (text-shadow / drop-shadow), never
+   a panel-wide tint. Where the lens cannot run (html:not(.lg-ok): other browsers, Reduce transparency, Increase contrast)
+   these rules do not apply and the frosted glass stays. */
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg:is(*, .gx-clear.gx-on-light:not(.on)) {
+  -webkit-backdrop-filter: var(--lg-f) !important; backdrop-filter: var(--lg-f) !important; }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg:not(.on):not(.gx-primary):is(*, .gx-clear.gx-on-light) {
+  background: none !important; box-shadow: none !important; }
+/* glass that carries text (cards, widgets, the search pill, Control Centre modules) stays clear too: its labels get a halo
+   tight round each glyph, as strong as they need over what is behind them (liquidglass.js ink: --lg-ink, 0 over a dark
+   quiet wallpaper, up to .8 over a light or busy one), dark round light labels, white round dark ones (lg-ink-l); never a
+   tint over the whole card */
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw, .p-search, .cc-mod).lg.lg.lg.lg:not(.on) {
+  --lg-hc: 6 6 12; background: none !important;
+  text-shadow: 0 0 1px rgb(var(--lg-hc) / calc(.55 + var(--lg-ink, .5) * .45)), 0 0 2px rgb(var(--lg-hc) / calc(.4 + var(--lg-ink, .5) * .6)),
+    0 0 3.5px rgb(var(--lg-hc) / calc(.25 + var(--lg-ink, .5) * .75)), 0 1px 5px rgb(var(--lg-hc) / calc(var(--lg-ink, .5) * .6)); }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw, .p-search, .cc-mod).lg.lg.lg.lg.lg-ink-l:not(.on) { --lg-hc: 255 255 255; }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw, .p-search, .cc-mod).lg:not(.on) :not(svg, svg *) { text-shadow: inherit !important; }
+/* white labels over a light wallpaper turn dark (liquidglass.js ink: lg-flip), app icons keep their own colours */
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw, .p-search, .cc-mod).lg.lg-flip:not(.on),
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw, .p-search, .cc-mod).lg.lg-flip:not(.on) :not(svg, svg *, .pn-ic, .pn-ic *) { color: #17171d !important; -webkit-text-fill-color: currentColor; }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage :is(.p-notif, .p-wx, .p-calw, .p-search, .cc-mod).lg:not(.on) svg {
+  filter: drop-shadow(0 0 1px rgb(var(--lg-hc) / .8)) drop-shadow(0 0 3px rgb(var(--lg-hc) / calc(.4 + var(--lg-ink, .5) * .6))); }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg:not(.on)::before,
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg:not(.on)::after { display: none !important; }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg:not(.on) {
+  text-shadow: 0 0 1px rgba(0,0,0,.6), 0 0 3px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4), 0 0 10px rgba(0,0,0,.4); }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg:not(.on):not(.p-dock) svg { filter: drop-shadow(0 0 1px rgba(0,0,0,.5)) drop-shadow(0 1px 4px rgba(0,0,0,.45)); }
+/* dark glyphs (a light wallpaper under the search pill, a lock button over a light part of the wallpaper): a light halo */
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage:is(.lg-wall-light) .p-search.lg,
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg.gx-on-light:not(.on) { text-shadow: 0 0 1px rgba(255,255,255,.7), 0 0 8px rgba(255,255,255,.6); }
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg.gx-on-light:not(.on) svg { filter: drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 5px rgba(255,255,255,.55)); }
+/* the primary action keeps its action colour, lighter, so the fold shows through */
+html.lg-ok.glass-prism.glass-apple:not(.perf-lite) #phonestage.lg-stage .lg.gx-primary { background: color-mix(in srgb, #0a4fc0 66%, transparent) !important; box-shadow: none !important; }
+/* the rim: one hairline, white at about 40%, a little brighter where the light is (pointer or tilt) */
+html.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg-spec::before { padding: 1px;
+  background:
+    radial-gradient(48% 62% at calc(14% + var(--lx, 0) * 26%) calc(6% + var(--ly, 0) * 24%), rgba(255,255,255,.3), rgba(255,255,255,0) 64%),
+    linear-gradient(rgba(240,240,244,.42), rgba(240,240,244,.42)); }
+html.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg-spec::after { background: none; box-shadow: none; }
+html.glass-prism.glass-apple:not(.perf-lite) #phonestage [data-lgsz] > .lg-spec { box-shadow: 0 2px 12px rgba(0,0,0,.1) !important; }
+/* the Prism tile on the i2027 lock screen (liquidglass.js tileSync): a free rounded-square piece of the same glass, with
+   continuous corners where the browser draws them (its lens map follows) */
+#phonestage .p-lock > .lg-ptile { position: absolute !important; z-index: 3; width: 150px; height: 150px; margin: 0; padding: 0; border-radius: 42px; background: none;
+  touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#phonestage .p-lock > .lg-ptile.lg-drag { cursor: grabbing; }
+@supports (corner-shape: squircle) { #phonestage .p-lock > .lg-ptile, #phonestage .p-lock > .lg-ptile > .lg-spec, #phonestage .p-lock > .lg-ptile > .lg-spec::before { corner-shape: squircle; } }
+/* Prism under Reduce transparency / Increase contrast (no lens: the frosted fallback): the glass that carries white text
+   keeps a deep tint of the wallpaper's hue, so it stays readable over a light wallpaper (the stacked cards of a group as
+   well). Prism only: Liquid, Blur and Off keep exactly their own fallback. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.glass-prism:not(.perf-lite) #phonestage.lg-stage:is(.i2025, .i2027) :is(.p-notif, .p-wx, .p-calw) { background: color-mix(in srgb, var(--lg-tint, #121218) 84%, transparent) !important; }
+  html.glass-prism:not(.perf-lite) #phonestage.lg-stage:is(.i2025, .i2027) .p-calw .cw-day { color: #ffd3cb; }
+  html.glass-prism:not(.perf-lite) #phonestage.lg-stage:is(.i2025, .i2027) .p-search { background: color-mix(in srgb, var(--lg-tint, #121218) 78%, transparent) !important; color: #fff !important; }
+  /* a collapsed group: its first card stays in front of the cards stacked under it (as with the lens) */
+  html.glass-prism:not(.perf-lite) #phonestage.lg-stage .iw-grp:not(.open) > .p-notif.lg:first-of-type { z-index: 3; }
+}
