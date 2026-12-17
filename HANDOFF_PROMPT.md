@@ -71,6 +71,13 @@ ssh -p 8022 USER@PHONE_IP "cd ~/errordownloads && git log -1 --oneline"
 
 After this you can log in without a password.
 
+Then turn password login off (on the phone, only after the key login above works):
+```
+sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' $PREFIX/etc/ssh/sshd_config
+grep -q '^PasswordAuthentication no' $PREFIX/etc/ssh/sshd_config || echo 'PasswordAuthentication no' >> $PREFIX/etc/ssh/sshd_config
+pkill sshd; sshd
+```
+
 Rules for the phone:
 - It's only reachable from my home Wi-Fi. **Never** open port 8022 on the router to the internet.
 - Never print the contents of `~/.errordownloads.env`. It holds a GitHub token.
@@ -123,7 +130,7 @@ A video and audio downloader: `server.py` (Python + yt-dlp + ffmpeg).
 
 **Main server: my old Android phone, in Termux.**
 - The script is `~/errordownloads/phone/run.sh`. It starts by itself with Termux:Boot.
-- Settings are in `~/.errordownloads.env`. It holds a GitHub token. When the token expires, I make a new one and run `curl -sLo s errorcr69.github.io/erroros/s; bash s` on the phone.
+- Settings are in `~/.errordownloads.env`. It holds a GitHub token. When the token expires, I make a new one and run `curl -fsSLo s https://errorcr69.github.io/erroros/s && bash s` on the phone. Keep the `https://`: without it the first request goes out unencrypted and someone on the same Wi-Fi could swap the script. Use a fine-grained token (`github_pat_`), only for the errordownloads repo; `s` refuses classic `ghp_` tokens.
 - The phone opens a free Cloudflare tunnel. It writes the tunnel link (plus an encrypted key) to `tunnel.txt` on the `tunnel` branch, and the Worker reads that file.
 - **Restart:** press CTRL+C, then run `cd ~/errordownloads && git pull && phone/run.sh`. You can do this over SSH.
 - **Status in Dec 2026:** the phone server was OFFLINE (its old tunnel link was dead). Check whether it's back, and help me restart it.
