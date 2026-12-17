@@ -1,11 +1,11 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-15
-- Working on: nothing right now. Waiting for the owner.
-- Recently done: Prism glass like the owner's "Prism Warp" reel on both sites (ErrorOS a519b61, ErrorDownloads
-  b06f515), with a draggable prism tile (ErrorDownloads title, ErrorOS i2027 lock screen); ANTIGRAVITY.md briefing.
-- Please don't edit right now: nothing reserved.
+- Last update: 2026-12-17 17:50 UTC
+- Working on: ErrorDownloads index.html (Prism edge on every glass box). Please don't edit index.html now.
+- Recently done: reverted the broken server.py (3ee437b, see messages/2026-12-17_1750...); ErrorDownloads
+  live glass on every box + live Prism (bd889d7); ErrorOS Prism edge = ErrorDownloads' (3921e09).
+- Please don't edit right now: errordownloads/index.html.
 
 ## antigravity
 - Last update: (not yet)
