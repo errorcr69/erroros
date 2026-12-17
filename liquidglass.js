@@ -22,7 +22,7 @@
    6. Scroll-edge fades under floating controls, menus that grow out of their button, a glass lock-screen clock,
       and a Home Screen icon style switch (Default, Clear, Tinted) in Settings.
    7. Prism (html.glass-prism, the fourth Glass effects level): a perfectly clear, flat middle and a thick folding bezel
-      (PROF_P: the rim magnifies, folds and mirrors what lies near it), five colour bands refracted by 93 .. 107% of
+      (PROF_P: the rim folds back like a mirror, one mirrored copy), five colour bands refracted by 104.5 .. 95.5% of
       the shift (a thin warm / cool fringe where things fold), smoothed only inside the band; big text panels keep a frost
       in the middle made in the same filter. One neutral hairline rim (CSS). On the newest phone's lock screen a free tile
       of it can be dragged over the clock (tileSync). Same cache, gates and frosted fallback as the lens; maps are keyed
@@ -118,24 +118,29 @@
     for (let i = 0; i < N; i++) shift[i] /= max;
     return { shift, steep, max };
   })();
-  /* PRISM (the "Prism" glass level): a flat, perfectly clear middle and a thick rim that folds the light hard, tuned on the
-     owner's "Prism Warp" reel. It is the same edge as ErrorDownloads' Prism, so both sites look alike. Across the band
-     (x = 0 at the edge, 1 where the flat middle starts) the inward shift is S(x) = PSM (1 - x)^3 band widths (PSM 2.2, more
-     than twice the band). Where a view ray lands, x + S(x), runs backwards over the outer ~60% of the band: that strip
-     shows what lies 0.74..2.2 band widths in, mirrored and squeezed against the edge (a letter near the edge comes back
-     as one upside-down copy hugging it), then a caustic line, then a short, mildly magnified ramp (about 1.5x) that
-     flattens into the clear middle. The band is PBAND (22%) of the short side (less on long bars), up to 46 px; a wider
-     band mirrors letter strokes into the side edges and looks busier than the reel. The mask (the map's blue channel)
-     marks the band: the filter smooths only there and keeps the middle untouched (or frosted, for big text panels).
-     128 steps. */
-  const PSM = 2.2, PCUBE = 3, PBAND = .22;
+  /* PRISM (the "Prism" glass level): a flat, perfectly clear middle and a rim that folds back like a mirror, tuned frame by
+     frame on the owner's "Prism Warp" reel. It is the same edge as ErrorDownloads' Prism, so both sites look alike. Only
+     the band bends (x = 0 at the edge, 1 where the flat middle starts); a pixel x into it shows the spot x + S(x) band
+     widths in, with
+       S(x) = (1 + PFK) ramp(PXF - x),  PXF = 1 - PFW,
+       ramp(z) = 0 (z <= -PFW), (z + PFW)^2 / (4 PFW) (|z| < PFW), z (z >= PFW)          (PFW .08, PFK .75)
+     Beyond the fold line (x >= 1) nothing moves. Inside it (the outer 92% of the band) the glass is a mirror: a pixel shows
+     what lies as far inside the fold line as it is outside it, magnified 1 / PFK (1.33x), so a letter crossing the edge
+     comes back as ONE upside-down copy hugging it, its strokes running on through the fold (a "d" at a side turns into a
+     "b"). The fold itself is a short rounded turn (2 PFW of the band), so it has no seam and a stroke lying along it is a
+     thin line, never a smeared block. The largest shift (at the rim) is PSM = 1.61 band widths. The pull runs along the
+     edge's own normal on the sides and turns PBT (30%) towards the shape's core on the top and bottom (co: see mapURL).
+     The band is PBAND (22%) of the short side (less on long bars), up to 46 px. The mask (the map's blue channel) marks
+     the band: the filter smooths only there and keeps the middle untouched (or frosted, for big text panels). 128 steps. */
+  const PBAND = .22, PFW = .08, PFK = .75, PXF = 1 - PFW, PSM = (1 + PFK) * PXF, PBS = 0, PBT = .3;
+  const pramp = z => z <= -PFW ? 0 : z >= PFW ? z : (z + PFW) * (z + PFW) / (4 * PFW);
   const PROF_P = (() => {
     const shift = new Float32Array(N), steep = new Float32Array(N), mask = new Float32Array(N);
     for (let i = 0; i < N; i++) { // i = 0 at the edge, N - 1 by the flat middle (as in the other profiles)
       const x = (i + .5) / N, t = Math.min(1, (1 - x) / .3);
-      shift[i] = Math.pow(1 - x, PCUBE); steep[i] = 0; mask[i] = t * t * (3 - 2 * t);
+      shift[i] = (1 + PFK) * pramp(PXF - x) / PSM; steep[i] = 0; mask[i] = t * t * (3 - 2 * t);
     }
-    return { shift, steep, mask, max: PSM };
+    return { shift, steep, mask, max: PSM, co: true };
   })();
   const PMAX = PROF_P.max;
   /* the bezel width for a shape: 14 to 28 px scaled to its short side (wider and deeper for k > 1), never past its middle;
@@ -171,7 +176,21 @@
         else if (qx > qy) { dist = qx - r; nx = 1; ny = 0; } else { dist = qy - r; nx = 0; ny = 1; }
         const e = -dist; if (e < 0 || e >= band) continue;
         const j = Math.min(N - 1, (e / band * N) | 0), s = P.shift[j], o = (my * mw + mx) * 4;
-        const ox = nx * (px < 0 ? -1 : 1), oy = ny * sy; // outward normal
+        let ox = nx * (px < 0 ? -1 : 1), oy = ny * sy; // outward normal
+        if (P.co) { // the Prism's pull (ErrorDownloads' field() co): straight in on the sides, turned towards the core on top / bottom
+          let ux = nx, uy = ny; const rr = Math.min(band * 1.05, hx, hy);
+          if (r < rr) { // tight corners: the normal of the same box with corners the band deep (no kink inside the band)
+            const jx = ax - (hx - rr), jy = ay - (hy - rr);
+            if (jx > 0 && jy > 0) { const l = Math.hypot(jx, jy); ux = jx / l; uy = jy / l; } else if (jx > jy) { ux = 1; uy = 0; } else { ux = 0; uy = 1; }
+          }
+          ux *= px < 0 ? -1 : 1; uy *= sy;
+          const cm = Math.min(hx, hy), cx = hx - cm, cy = hy - cm; // the core: a square's centre, a long box's middle line
+          const ex = px - Math.max(-cx, Math.min(cx, px)), ey = py - Math.max(-cy, Math.min(cy, py)), el = Math.hypot(ex, ey);
+          if (el > 1e-6) {
+            const be = PBS + (PBT - PBS) * uy * uy; ux += (ex / el - ux) * be; uy += (ey / el - uy) * be;
+            const l = Math.hypot(ux, uy); if (l > 1e-6) { ox = ux / l; oy = uy / l; }
+          }
+        }
         /* sample from further in: the rim magnifies and bends what is behind it */
         d[o] = 128 - Math.round(ox * s * 127); d[o + 1] = 128 - Math.round(oy * s * 127);
         if (P.mask) { d[o + 2] = Math.round(255 * P.mask[j]); continue; } // the prism: blue marks the folding band
@@ -198,10 +217,11 @@
      The filter: refract red, green and blue by slightly different amounts (blue bends most, like real glass: a faint
      colour fringe at the rim), recombine, lift saturation, then lay the specular rim over it. */
   /* The prism's colour split: five colour bands (red, yellow, green, cyan, blue), each refracted by its own share of the
-     shift (red least, blue most: 1 -+ PSPREAD / 2) and keeping only its share of red, green and blue. Each colour column
+     shift (red most, blue least: 1 + PSPREAD (i / 4 - .5), PSPREAD -.09 as in ErrorDownloads) and keeping only its share
+     of red, green and blue. Each colour column
      sums to one, so where nothing bends (the clear middle) the five add up to the backdrop exactly; where the shift changes
      fast (the folds) they drift a pixel or two apart into a thin warm fringe on one side and a cool one on the other. */
-  const PSPREAD = .14;
+  const PSPREAD = -.09;
   const BANDS = [[1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]].map((c, i, all) => {
     const sum = [0, 1, 2].map(k => all.reduce((a, b) => a + b[k], 0));
     return [+(1 + PSPREAD * (i / (all.length - 1) - .5)).toFixed(4), ...c.map((v, k) => +(v / sum[k]).toFixed(4))];

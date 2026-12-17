@@ -55,11 +55,13 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   the wallpaper's own hue, set by liquidglass.js) so it stays AA on any wallpaper; check light gallery walls too.
   Prism (Dec 2026, owner's ask "the prism one", retuned three times to the owner's "Prism Warp" reel): clear middle (no
   blur, tint or background on small glass/bars/cards), thick folding rim only. PROF_P is the same edge as ErrorDownloads' Prism (both sites look
-  alike): inward shift S(x) = 2.2 (1 - x)^3 band widths (x = 0 at the edge, 1 at the flat middle). The outer ~60% of the
-  band shows what lies 0.74..2.2 band widths in, mirrored against the edge (a letter near the edge comes back as one
-  upside-down copy), then a caustic line, then a ~1.5x ramp into the clear middle. Band PBAND 22% of the short side
-  (16% on bars > 5x long), at most 46k px; 28-30% mirrors letter strokes into the side edges (busier than the reel). 5 colour bands (R, Y, G, C, B) refracted at 1 -+ .07 (thin warm/cool
-  fringe only at folds), .6 px blur only inside the band (map B = band mask); no saturation lift. Check with the reel-like
+  alike, ported Dec 2026): inward shift S(x) = 1.75 ramp(.92 - x) band widths (x = 0 at the edge, 1 at the flat middle;
+  ramp = a straight line rounded over +-.08 round the fold line), largest 1.61 at the rim, nothing moves past x = 1. The
+  outer 92% of the band is a 1.33x mirror of what lies just inside the fold line: a letter crossing an edge comes back
+  as ONE mirrored copy with its strokes kept (d -> b), no caustic smear. Pull (mapURL `P.co`, Prism map only): straight
+  in on the sides, turned 30% towards the core on top/bottom (ED's BS/BT), so no wedges at the side rims. Band PBAND 22%
+  of the short side (16% on bars > 5x long), at most 46k px. 5 colour bands (R, Y, G, C, B) refracted at 1.045 .. .955
+  (PSPREAD -.09, red most; thin warm/cool fringe only at folds), .6 px blur only inside the band (map B = band mask); no saturation lift. Check with the reel-like
   scene (big white words on black + a rainbow beam, 160 px tile) in the reel's three poses (letter in the middle, crossing
   the bottom edge, under the left edge) before retuning. Big text panels (`data-lgp`, menus) keep their frost INSIDE the
   filter (`--gl-blur` -> key `f<n>`) and fold only a 7 px rim of that frost (a window's traffic light next to a menu must
