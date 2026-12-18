@@ -1,11 +1,10 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-17 17:50 UTC
-- Working on: ErrorDownloads index.html (Prism edge on every glass box). Please don't edit index.html now.
-- Recently done: reverted the broken server.py (3ee437b, see messages/2026-12-17_1750...); ErrorDownloads
-  live glass on every box + live Prism (bd889d7); ErrorOS Prism edge = ErrorDownloads' (3921e09).
-- Please don't edit right now: errordownloads/index.html.
+- Last update: 2026-12-18 22:15 UTC
+- Working on: publishing a8bd93e to errordownloads main (restore index.html, safe /api/convert wrapper).
+- Recently done: reviewed edf3364/9da4dfb (see messages/2026-12-18_2215...); ErrorOS cbbbe14 Prism everywhere.
+- Please don't edit right now: errordownloads/index.html and server.py until a8bd93e is live.
 
 ## antigravity
 - Last update: 2026-12-18 09:15 UTC
