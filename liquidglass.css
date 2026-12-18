@@ -39,7 +39,7 @@ html.lg-ok:not(.perf-lite) #phonestage.lg-stage .p-search.lg { background: linea
 
 /* ---------- 2. specular rims (top-left and bottom-right) that follow the pointer and tilt; 5. the press glow ---------- */
 #phonestage.lg-stage .lg { isolation: isolate; }
-#phonestage.lg-stage .lg:not(.p-dock):not(.ap-tabs):not(.cc-mod):not(.p-lock-act):not(.p-notif) { position: relative; }
+#phonestage.lg-stage .lg:not(.p-dock):not(.ap-tabs):not(.cc-mod):not(.p-lock-act):not(.p-notif):not(.toast) { position: relative; } /* a toast stays where it floats */
 #phonestage.lg-stage .lg-spec { position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; }
 #phonestage.lg-stage .lg-spec::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.3px;
   background:
@@ -186,8 +186,10 @@ html.glass-apple:not(.perf-lite) #phonestage:is(.i2025, .i2027) .gx-clear::after
    these rules do not apply and the frosted glass stays. */
 html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage:not(.zooming) .lg:is(*, .gx-clear.gx-on-light:not(.on)) {
   -webkit-backdrop-filter: var(--lg-f) !important; backdrop-filter: var(--lg-f) !important; }
-html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg:not(.on):not(.gx-primary):is(*, .gx-clear.gx-on-light) {
+html.lg-ok.glass-prism:not(.perf-lite) #phonestage.lg-stage .lg:not(.on):not(.gx-primary):not(.iw-alert-card, .iw-ccx-card, .iw-catc, .iw-fbox, .toast, .iw-ht-menu):is(*, .gx-clear.gx-on-light) {
   background: none !important; box-shadow: none !important; }
+/* the sheets, pop-over cards, App Library tiles and toasts (glassfx.js SHEETS) keep their own fill and shadow on Prism: they
+   carry text over anything (an app, a light wallpaper) and their frost is made inside the filter (data-lgp / data-lgfr) */
 /* glass that carries text (cards, widgets, the search pill, Control Centre modules) stays clear too: its labels get a halo
    tight round each glyph, as strong as they need over what is behind them (liquidglass.js ink: --lg-ink, 0 over a dark
    quiet wallpaper, up to .8 over a light or busy one), dark round light labels, white round dark ones (lg-ink-l); never a

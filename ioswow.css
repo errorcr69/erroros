@@ -277,6 +277,7 @@ html.perf-lite #phonestage.iw .iw-catc { background: #3a3358; }
 #phonestage.iw .iw-flash { position: absolute; inset: 0; z-index: 96; background: #fff; pointer-events: none; }
 #phonestage.iw .iw-shot { position: absolute; left: 0; top: 0; z-index: 95; overflow: hidden; border-radius: calc(42px / var(--k, 1) * .6); transform-origin: 0 0; box-shadow: 0 0 0 var(--ring, 0px) #fff, 0 30px 80px rgba(0,0,0,.45); cursor: pointer; touch-action: none; transition: box-shadow .3s; }
 #phonestage.iw .iw-shot.big { border-radius: 30px; cursor: default; }
+#phonestage.iw .iw-shot.big ~ .iw-alert { z-index: 96; } /* Done on the preview: its Keep it in Photos? sheet comes in front of the preview, not under it */
 #phonestage.iw .iw-shotscreen { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; border-radius: 0 !important; pointer-events: none; }
 #phonestage.iw .iw-shotscreen *, #phonestage.iw .iw-shotscreen { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; transition: none !important; }
 #phonestage.iw .iw-shotscreen::after { display: none; }

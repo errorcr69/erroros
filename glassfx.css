@@ -283,6 +283,9 @@ html:is(.glass-blur, .glass-liquid):not(.perf-lite) body.era-m2001 .su-layer[dat
   -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
 html.glass-lens:not(.perf-lite) body.era-m2001 #taskbar.gl-on { --gl-blur: 6px; --gl-sat: 1.7; }
 html.glass-lens:not(.perf-lite) body.era-m2001 #menubar.gl-on { --gl-blur: 12px; --gl-hair: 0; }
+/* Prism: the bar is a panel (glassfx.js m2001 panel), its frost made inside the Prism filter; a touch more of its fill keeps
+   the black titles at the old Liquid bar's contrast or better over the deep blue wallpaper */
+html.glass-lens.glass-prism:not(.perf-lite) body.era-m2001 #menubar.gl-on[data-lgfr] { background: repeating-linear-gradient(rgba(255,255,255,0) 0 2px, rgba(0,0,0,.02) 2px 4px), linear-gradient(rgba(255,255,255,.8), rgba(242,242,242,.72)); }
 html.glass-lens:not(.perf-lite) body.era-m2001 :is(.menu-list, .su-card).gl-on { --gl-blur: 12px; }
 html.glass-liquid:not(.perf-lite):not(.glass-apple) body.era-m2001 #windows .window:not(.maximized) { background: repeating-linear-gradient(rgba(255,255,255,.34) 0 2px, rgba(236,236,236,.34) 2px 4px);
   -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
@@ -387,6 +390,8 @@ html.glass-apple:not(.perf-lite) .gx-primary svg { color: #fff; }
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gl-on { --gl-blur: 0px; --gl-sat: 1.2; --gl-hair: 0; --gl-sheen: 0; background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.02)); }
 /* glassfx.js menuBar: the app menus (left) and the status items (right) each pick white or black text by contrast from many
    points under them, over the lightest scrim (dark under white text, light under black; 20% at least) that keeps 5:1 */
+/* the m2020 toast (a notification banner, top right): Prism glass that keeps its own fill and frost (glassfx.js panel) */
+html.glass-lens:not(.perf-lite) body.era-m2020 > .toast.gl-on { --gl-blur: 30px; --gl-sat: 1.9; }
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gl-on.gx-bar { background: linear-gradient(90deg, var(--gx-l) var(--gx-a), var(--gx-r) var(--gx-b)); color: #000; text-shadow: none; }
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-l-dark > :not(.mb-right),
 html.glass-apple.glass-lens:not(.perf-lite) body.era-m2020 #menubar.gx-bar.gx-r-dark > .mb-right,

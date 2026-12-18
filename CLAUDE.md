@@ -34,9 +34,21 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
 - Glass effects (`glassfx.js`, `glassfx.css`, `glassfx-phone.css`, reusing liquidglass.js lensing): per-era level
   Off / Blur / Liquid glass / Prism (`deskera.glass.<era>`, html class glass-off|blur|liquid, Prism = glass-liquid +
   glass-prism, glass-lens when lensing). Every era registers `{def, lens, native, press, deep, apple}`; defaults keep
-  each era's own look, except: iPhone-style eras i2007 i2013 i2017 i2025 default to Liquid glass, i2027 to Prism, and the
-  Mac-style eras m1988 m2001 m2020 to Liquid glass (owner's asks, Dec 2026); saved choices win. Chosen in Settings,
-  phone Settings rows and Setup Studio (share key `g` = 0..3, any other value dropped). perf-lite removes all backdrop-filter. The Aurora card is liquid glass.
+  each era's own look, except: all eight glass eras (iPhone-style i2007 i2013 i2017 i2025 i2027, Mac-style m1988 m2001
+  m2020) default to Prism (owner's ask, Dec 2026: the Prism edge on every glass surface); saved choices win. Chosen in
+  Settings, phone Settings rows and Setup Studio (share key `g` = 0..3, any other value dropped). perf-lite removes all
+  backdrop-filter. The Aurora card is liquid glass. Graphics Auto on a slow device (app.js GFX) does NOT set perf-lite
+  while the era is on Prism: it sets `html.gfx-lean` instead (no pointer light / sparks / tilt, no materialize ramps or
+  swell motion, the lens itself stays); Smooth picked by hand still sets perf-lite. Surfaces that used to be frost only
+  carry the lens too (glassfx.js CFG `frosted`: joins only when the surface really has a frost; `panel`: a text bar that
+  keeps its frost inside the Prism filter, liquidglass.js `data-lgfr`). Only on-screen glass draws: liquidglass.js
+  watches every lensed surface with an IntersectionObserver (48 px margin) and sets `--lg-f: none` while it is off-screen
+  or clipped away. The i2025/i2027 artwork icon tiles (icons/appicons.css) drop their hidden frost on Prism.
+  Pop-over sheets (glassfx.js `SHEETS`: alert cards, CC long-press card, App Library category card + folder tiles) and
+  toasts (i2025/i2027 `#phonestage .toast`, m2020 `body > .toast`, as panels) are Prism glass that keeps its fill and its
+  frost inside the filter (liquidglass.css Prism background strip excludes them). m1988/m2001 `#menubar` is a panel on
+  Prism (light fill kept: >= 9:1 like the old Liquid bar). i2017 card labels: glassfx.js cards() only trusts an inkOf
+  reading with `n > 0` (no points = picture loading / card moving: retry, max 8x 350 ms); wallLum() calls back every waiter.
   The lens (liquidglass.js mapURL/filterFor) is physically based: squircle bezel, Snell refraction (n 1.5) as an SVG
   displacement map, per-channel dispersion, specular rim map, saturation lift; maps cached per size (half-res when big).
   Lensing needs Chromium and is off under perf-lite, prefers-reduced-transparency and prefers-contrast: more (frosted fallback).

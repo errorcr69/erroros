@@ -64,6 +64,9 @@
   const live = () => !!(stage && screen && screen.isConnected && ERAS.has(id) && stage.classList.contains(id));
   const calm = () => (A ? A.reduced() : document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches);
   const lite = () => root.classList.contains('perf-lite');
+  /* lighter graphics with the glass kept (app.js GFX: Auto on a slow device while the era runs on Prism): the lens stays on,
+     the extras around it (liquid motion, materialise ramps) go */
+  const lean = () => root.classList.contains('gfx-lean');
 
   /* ---------- the lens: displacement maps and filters ---------- */
   let defs = null; const made = new Map();
@@ -294,6 +297,11 @@
   /* sizes settle before a new map is made: resizes are gathered and handled once things are still for a moment */
   const dirty = new Set(); let rt = 0;
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => dirty.add(e.target)); clearTimeout(rt); rt = setTimeout(() => { const a = [...dirty]; dirty.clear(); a.forEach(lens); }, 140); }) : null;
+  /* only glass on screen is drawn: a surface that leaves the view (another home page, a closed panel, a scrolled list)
+     drops its filter, and gets it back (made or taken from the cache) when it returns */
+  const vis = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => es.forEach(e => {
+    const el = e.target, off = !e.isIntersecting; if (off === !!el._lgOff) return; el._lgOff = off; lens(el);
+  }), { rootMargin: '48px' }) : null;
   /* the Prism level (glassfx.js puts html.glass-prism): every lensed surface takes the prism filter */
   const prismOn = () => root.classList.contains('glass-prism');
   const MZ = new WeakMap(); // surfaces whose lens is ramping (materialize)
@@ -311,9 +319,12 @@
     /* the size class is kept on every surface (Prism keeps the full frost on big, text-carrying panels: glassfx.css);
        only the glass concept (data-lga) turns it into thickness */
     const sz = sizeOf(Math.sqrt(w * h)); if (el.dataset.lgsz !== sz) el.dataset.lgsz = sz;
-    if (Math.min(w, h) >= 120) { if (!el.dataset.lgp) el.dataset.lgp = '1'; } else if (el.dataset.lgp) delete el.dataset.lgp; // a big panel
+    if (Math.min(w, h) >= 120 || el.dataset.lgfr) { if (!el.dataset.lgp) el.dataset.lgp = '1'; } else if (el.dataset.lgp) delete el.dataset.lgp; // a big panel (or a bar that carries text: glassfx.js panel)
     if (el.dataset.lga) k = Math.round(k * THICK[sz] * 20) / 20;
     if (!OK) return;
+    /* off screen (scrolled, paged or clipped away, or inside something hidden): no filter is drawn or made for it until it
+       comes back into view (vis below); 'none' makes the whole backdrop-filter drop out, and children inherit nothing */
+    if (el._lgOff) { const mz = MZ.get(el); if (mz) mz.stop(); if (el.style.getPropertyValue('--lg-f') !== 'none') el.style.setProperty('--lg-f', 'none'); return; }
     const cs = getComputedStyle(el); let r = parseFloat(cs.borderTopLeftRadius) || 0; if (/%/.test(cs.borderTopLeftRadius)) r = Math.min(w, h) / 2;
     /* Prism: a big panel that carries text (a menu, Start, Control Centre: the desktop engine's data-lgp surfaces) keeps its
        frost in the middle, made inside the filter so its rim still folds sharp; everything else is clear */
@@ -341,6 +352,7 @@
     if (o.spec !== false && !el.querySelector(':scope > .lg-spec')) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' }));
     /* observed even while the lens is off (Reduce transparency), so turning it back on later still follows resizes */
     if (ro) ro.observe(el);
+    if (vis) vis.observe(el);
     lens(el);
     return el;
   }
@@ -348,6 +360,7 @@
   function remove(el, o = {}) {
     if (!el || !el.dataset.lg) return el;
     if (ro) ro.unobserve(el);
+    if (vis) vis.unobserve(el); el._lgOff = false;
     const mz = MZ.get(el); if (mz) mz.stop();
     delete el.dataset.lg; delete el.dataset.lgk; delete el.dataset.lgd; delete el.dataset.lga; delete el.dataset.lgsz; delete el.dataset.lgp;
     el.classList.remove('lg', 'lg-press');
@@ -363,7 +376,7 @@
      it stays off under reduced motion, Smooth graphics (perf-lite), Reduce transparency, Data Saver and the Off / Blur
      levels; there the old gentle swell (or, with reduced motion, only the glow) remains. */
   const saveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (_) { return false; } };
-  const liquidOK = () => !calm() && !lite() && !saveData() && !(rtq && rtq.matches) && root.classList.contains('glass-liquid');
+  const liquidOK = () => !calm() && !lite() && !lean() && !saveData() && !(rtq && rtq.matches) && root.classList.contains('glass-liquid');
   /* a damped spring x(t) = 1 - e^(-z w t) (cos(wd t) + z w / wd sin(wd t)) as a CSS linear() easing; w in rad/s, over ms */
   const linOK = (() => { try { return CSS.supports('animation-timing-function', 'linear(0, 1)'); } catch (_) { return false; } })();
   function springEase(z, w, ms, n = 64) {
@@ -549,7 +562,7 @@
   /* dir 1: materialise (0 -> full, a small gel overshoot); dir -1: dematerialise (full -> 0, eased in, no overshoot).
      The clock starts at the first frame (a rAF time stamp can be older than the call), t is clamped to 0..1. */
   function materialize(el, ms = 380, dir = 1, done) {
-    if (!el || !el.isConnected || calm() || lite() || saveData()) { if (done) done(); return; }
+    if (!el || !el.isConnected || calm() || lite() || lean() || saveData()) { if (done) done(); return; }
     const old = MZ.get(el); if (old) old.stop();
     const sp = el.querySelector(':scope > .lg-spec');
     if (sp) sp.animate(dir > 0 ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ms * .9, easing: dir > 0 ? 'cubic-bezier(.3,.6,.3,1)' : 'cubic-bezier(.5,0,.8,.5)', fill: dir > 0 ? 'none' : 'forwards' });
@@ -585,7 +598,7 @@
      Data Saver: the surface just goes. */
   /* el: the surface (it may already be detached: a removed menu); rect: where it was on screen when it was still there */
   function dematerialize(el, rect) {
-    if (!el || calm() || lite() || saveData()) return;
+    if (!el || calm() || lite() || lean() || saveData()) return;
     const R = rect || (el.isConnected ? el.getBoundingClientRect() : null); if (!R || !R.width || !R.height) return;
     const src = el, g = src.cloneNode(true);
     g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
@@ -667,12 +680,17 @@
      glassfx.js asks again after a scroll or resize settles, or a new wallpaper). Wallpapers are read once into a tiny
      grid; anything else is the first opaque background colour under the point. Returns { L: 0..1, text: whether text
      lies under it }, or null when nothing could be read. */
-  const wallGrid = new Map();
+  const wallGrid = new Map(), wallWait = new Map();
+  /* every caller that asked while a picture was still loading is told when it can be read (not only the first one: a
+     card sampled a moment after the lock buttons would otherwise wait for a resample that never comes) */
   function wallLum(img, done) {
-    if (wallGrid.has(img)) return wallGrid.get(img);
+    if (wallGrid.has(img)) { const g = wallGrid.get(img); if (!g && done && wallWait.has(img)) wallWait.get(img).add(done); return g; }
     wallGrid.set(img, null);
     if (location.protocol === 'file:' || !/^(\/|data:image\/|[^:]*$)/.test(img) && !img.startsWith(location.origin)) return null;
+    const waiting = new Set(done ? [done] : []); wallWait.set(img, waiting);
+    done = () => { wallWait.delete(img); waiting.forEach(f => { try { f(); } catch (_) { /* a caller gone */ } }); };
     const im = new Image();
+    im.onerror = () => wallWait.delete(img);
     /* a 48 x 30 grid (area-averaged): fine enough for a 24 px menu bar, 1440 reads once per wallpaper */
     im.onload = () => { try { const W = 48, H = 30, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H); for (let i = 0; i < W * H; i++) L[i] = lum(`rgb(${d[i * 4]},${d[i * 4 + 1]},${d[i * 4 + 2]})`); wallGrid.set(img, { L, W, H, ar: im.naturalWidth / (im.naturalHeight || 1) }); if (done) done(); } catch (_) { /* unreadable */ } };
     im.src = img;
@@ -827,12 +845,14 @@
       /* Control Centre modules sit on its frost layer (.lg-ccbg: brightness .9 and a 37% dark wash over the screen) */
       if (u) pts.push(...(o.cc ? u.pts.map(L => linL(sRGB(Math.min(1, L)) * .9 * .63 + .01)) : u.pts));
     }
+    /* n: how many points could be read (0: nothing yet, a picture still loading or the card off screen or moving in; the
+       guess below is then only a placeholder, and callers that pick a tone must not trust it) */
     let a = white ? .72 : .6;
     if (pts.length) {
       const ok = x => pts.every(L => { const v = sRGB(Math.min(1, L)), L2 = linL(white ? v * (1 - x) + vt * x : v + (1 - v) * x); return white ? 1.05 / (L2 + .05) >= 5.6 : (L2 + .05) / .05 >= 5.6; });
       a = .8; for (let x = 0; x <= .8; x += .04) if (ok(x)) { a = x; break; }
     }
-    return { a, white };
+    return { a, white, n: pts.length };
   }
   let inkT = 0;
   function inkSoon(ms = 180) { clearTimeout(inkT); inkT = setTimeout(ink, ms); }

@@ -10,8 +10,8 @@
              <html> gets glass-liquid AND glass-prism, so every Liquid rule applies.
    - Saved per era as deskera.glass.<era> ('off' | 'blur' | 'liquid' | 'prism'), strictly validated on every read. With
      nothing saved, an era keeps the look it had before this setting existed (def in CFG below), so nothing changes until a
-     level is picked; the exceptions are the iPhone- and Mac-style eras, which run on Liquid glass by default (the owner's
-     choice), and i2027, the newest phone look, which runs on Prism.
+     level is picked; the exceptions are the eight iPhone- and Mac-style glass eras, which all run on Prism by default
+     (the owner's choice, Dec 2026: the Prism edge on every glass surface).
      <html> gets glass-off | glass-blur | glass-liquid (+ glass-prism), plus glass-def while the era runs on its default,
      glass-lens while lensing is really on (liquid, a Chromium browser, not Smooth graphics, not Reduce transparency or
      Increase contrast) and glass-apple while an iPhone- or Mac-style era runs the full Liquid Glass concept (CFG apple):
@@ -42,6 +42,7 @@
   const liquidish = v => v === 'liquid' || v === 'prism';
   const LG = () => window.ErrorOSGlass;
   const lite = () => root.classList.contains('perf-lite');
+  const lean = () => root.classList.contains('gfx-lean'); // app.js: lighter graphics with the glass kept (no moving light)
   const calm = () => document.body.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const eraId = () => root.dataset.era || '';
 
@@ -51,6 +52,11 @@
   const DESK = ['#taskbar', ['#start-menu', 1.6], ['#qs-panel', 1.4], ['#cal-panel', 1.4], 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]];
   const OLD = ['#taskbar', ['#start-menu', 1.6], 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]];
   const PH = ['#phonestage .p-lock-act', '#phonestage .p-dock', '#phonestage .p-search', '#phonestage .cc-mod', ['#phonestage .px-fbox', 1.4], 'body > .menu-list.phone-menu'];
+  const NEWPH = ['body > .menu-list.phone-menu', '#phonestage .iw-ht-menu', ['#phonestage .px-fbox', 1.4], '#phonestage .px-fold-ic'];
+  /* the sheets and cards that pop over an iPhone-style screen (ioswow.js: alerts such as Remove app? or Keep it in Photos?, the
+     Control Centre long-press card, the App Library category card and its folder tiles) and its toasts: Prism glass too. The
+     text-carrying ones are big (data-lgp) or panel (toasts), so they keep their own fill and frost inside the filter */
+  const SHEETS = ['#phonestage .iw-alert-card', '#phonestage .iw-ccx-card', '#phonestage .iw-catc', ['#phonestage .iw-fbox', 1.4]];
   /* per era: default level (its look before this setting) and its own lens surfaces.
      native: the era draws its own Liquid Glass at its default (2027), so the shared lenses only join once a level is picked. */
   const CFG = Object.assign(Object.create(null), {
@@ -61,20 +67,24 @@
        text flips with the wallpaper, a thicker glass dock, glass Control Centre and search, glass toolbar groups floating
        over the Files content with a scroll-edge fade, a floating glass sidebar); m2001 and m1988 on their menu bar, dock,
        menus and pop-ups in their own era look. Their windows stay content (no glass on the content layer). */
-    m2020: { def: 'liquid', apple: true, lens: [['#taskbar', 1.3], '#menubar', 'body > .menu-list', ['#qs-panel', 1.4], ['.m20-spot-box', 1.4], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6],
-      ['#windows .window.m20-fx .explorer aside', 0], '#windows .m20-fx .gx-grp', '#windows .m20-fx .dv-fxbar', '#windows .m20-fx .m20-tools'], adapt: ['#menubar', '#windows .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools)'], primary: ['#windows .m20-fx .dv-up'] },
+    m2020: { def: 'prism', apple: true, lens: [['#taskbar', 1.3], '#menubar', 'body > .menu-list', ['#qs-panel', 1.4], ['.m20-spot-box', 1.4], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6],
+      '#windows .window.m20-fx .explorer aside', '#windows .m20-fx .gx-grp', '#windows .m20-fx .dv-fxbar', '#windows .m20-fx .m20-tools',
+      '#cal-panel.gl-on :is(.notif-card, .cal-widget, .cal-card, .m20-clockw, .cal-link)', 'body > .toast'], panel: ['#windows .window.m20-fx .explorer aside', 'body > .toast'], adapt: ['#menubar', '#windows .m20-fx :is(.gx-grp, .dv-fxbar, .m20-tools)'], primary: ['#windows .m20-fx .dv-up'] },
     l2026k: { def: 'off', own: 'Solid panel and menus, frosted Setup widgets', lens: [...DESK, ['.lxk-launch', 1.6], '.lxk-run'] },
     l2026g: { def: 'off', own: 'Solid bar and menus, frosted Setup widgets', lens: ['.lxg-top', ['#qs-panel', 1.4], ['#cal-panel', 1.4], 'body > .menu-list', '.lxg-dash', '.lxg-search', '.su-layer .su-card', ['.su-panel', 1.6]] },
     /* part B: the older desktops (their bars, Start, menus and Setup widgets; windows only get frosted title bars) */
     '1995': { def: 'off', lens: OLD },
     '2001': { def: 'off', lens: OLD },
     '2007': { def: 'blur', lens: OLD },
-    m1988: { def: 'liquid', apple: true, lens: ['#menubar', ['#start-menu', 1.4], 'body > .menu-list', ['#qs-panel', 1.2], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6]] },
-    m2001: { def: 'liquid', apple: true, lens: [['#taskbar', 1.2], '#menubar', 'body > .menu-list', ['#qs-panel', 1.2], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6]] },
+    /* m1988 / m2001: black menu titles on a bar over a busy wallpaper (a one-bit dither, a deep blue): on Prism the bar is a
+       panel, so it keeps its era's light fill and frost inside the filter (the old Liquid look, 9:1 or better) with the
+       Prism rim folding round it */
+    m1988: { def: 'prism', apple: true, lens: ['#menubar', ['#start-menu', 1.4], 'body > .menu-list', ['#qs-panel', 1.2], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6]], panel: ['#menubar'] },
+    m2001: { def: 'prism', apple: true, lens: [['#taskbar', 1.2], '#menubar', 'body > .menu-list', ['#qs-panel', 1.2], ['#cal-panel', 1.2], '.su-layer .su-card', ['.su-panel', 1.6]], panel: ['#menubar'] },
     l2008: { def: 'off', lens: ['#lx08-top', '#taskbar', 'body > .menu-list', '.su-layer .su-card', ['.su-panel', 1.6]] },
     /* phones: the small and medium glass (lock buttons and cards, dock, search pill, folders, control tiles, menus).
-       Shades, app bars and tab bars only get the frost. i2025 and i2027 draw their own Liquid Glass (liquidglass.js).
-       The three older iPhone-style eras run on Liquid glass by default too (the owner's choice; Off and Blur stay one
+       Shades get the frost; app bars, tab bars and the other frosted bars get the lens too (frosted / panel below). i2025 and i2027 draw their own Liquid Glass (liquidglass.js).
+       The three older iPhone-style eras run on Prism by default too (the owner's choice; Off and Blur stay one
        tap away in Settings and a saved choice always wins): the glass replaces their translucent surfaces in place,
        their own layout and chrome stay. press: those surfaces also swell like a droplet when pressed. Surfaces inside a
        frosted overlay (folder view, Spotlight, app bars) are left out: the overlay is a backdrop root, so a lens there
@@ -86,12 +96,19 @@
     /* apple: the Liquid Glass concept (see the top). No glass on glass: the i2007 slider inside the glass lock bar and the
        i2013 toggles inside the glass Control Centre are tinted fills on that one glass (glassfx-phone.css), no lens or
        rim of their own; Clear glass (with a dimming layer) for the lock-screen buttons over the wallpaper photo; the
-       lock buttons flip light / dark with the wallpaper under them. i2027 runs on Prism by default. */
-    i2007: { def: 'liquid', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .p-lock-bottom'] },
-    i2013: { def: 'liquid', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4], '#phonestage .p-lock .p-notif'] },
-    i2017: { def: 'liquid', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif', '#phonestage .px-fold-ic'], clear: ['#phonestage .p-lock-act'], adapt: ['#phonestage .p-lock-act'] },
-    i2025: { def: 'liquid', apple: true, native: true, lens: [], clear: ['#phonestage :is(.p-lock-act, .i25-nc-act)'], adapt: ['#phonestage :is(.p-lock-act, .i25-nc-act)'], primary: ['#phonestage .iw-jbtn'] },
-    i2027: { def: 'prism', apple: true, native: true, lens: [], clear: ['#phonestage :is(.p-lock-act, .i27-nc-act)'], adapt: ['#phonestage :is(.p-lock-act, .i27-nc-act)'], primary: ['#phonestage .iw-jbtn'] },
+       lock buttons flip light / dark with the wallpaper under them. Every one of these eras runs on Prism by default.
+       frosted: surfaces that were frost only; they get the lens once they really carry a frost (scan: hasFrost).
+       panel: text bars that keep their frost inside the Prism filter whatever their size (data-lgfr, liquidglass.js). */
+    i2007: { def: 'prism', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .p-lock-bottom', '#phonestage .e7-top', '#phonestage .p-status'],
+      panel: ['#phonestage .e7-top', '#phonestage .p-status'] },
+    i2013: { def: 'prism', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .i13-fold-ic', ['#phonestage .i13-ccp', 1.4], '#phonestage .p-lock .p-notif', ['#phonestage .i13-fview', 1.4]],
+      frosted: ['#phonestage .p-appview > .p-appbar', '#phonestage .p-nav'], panel: ['#phonestage .p-appbar', '#phonestage .p-nav'] },
+    i2017: { def: 'prism', apple: true, press: true, deep: true, lens: [...PH, '#phonestage .p-lock .p-notif', '#phonestage .p-nc .p-notif', '#phonestage .px-fold-ic', '#phonestage .iw-ht-menu', ...SHEETS],
+      frosted: ['#phonestage .p-appview > .p-appbar', '#phonestage .we-card'], panel: ['#phonestage .p-appbar'], clear: ['#phonestage .p-lock-act'], adapt: ['#phonestage .p-lock-act'] },
+    /* i2025 / i2027 draw their own glass (liquidglass.js); the engine adds the glass they leave frosted: the app menu, the
+       icon quick-action menu, folders, the browser toolbar, the weather cards, the alert sheets and pop-over cards and the toasts */
+    i2025: { def: 'prism', apple: true, lens: [...NEWPH, ...SHEETS, '#phonestage .toast'], frosted: ['#phonestage .browser .toolbar', '#phonestage .we-card'], panel: ['#phonestage .browser .toolbar', '#phonestage .toast'], clear: ['#phonestage :is(.p-lock-act, .i25-nc-act)'], adapt: ['#phonestage :is(.p-lock-act, .i25-nc-act)'], primary: ['#phonestage .iw-jbtn'] },
+    i2027: { def: 'prism', apple: true, lens: [...NEWPH, ...SHEETS, '#phonestage .toast'], frosted: ['#phonestage .browser .toolbar', '#phonestage .we-card'], panel: ['#phonestage .browser .toolbar', '#phonestage .toast'], clear: ['#phonestage :is(.p-lock-act, .i27-nc-act)'], adapt: ['#phonestage :is(.p-lock-act, .i27-nc-act)'], primary: ['#phonestage .iw-jbtn'] },
     p2009: { def: 'off', lens: [...PH, '#phonestage .slide-unlock .knob', '#phonestage .p9-tab-r'] },
     p2011: { def: 'off', lens: PH },
     p2014: { def: 'off', lens: [...PH, '#phonestage .p-lock .p-notif'] },
@@ -135,7 +152,7 @@
   const live = new Set();
   let raf = 0, px = -1, py = -1, on = false, tilt = false, tx = 0, ty = 0, cx = 0, cy = 0, tiltRaf = 0;
   const fine = matchMedia('(pointer: fine)');
-  const want = () => live.size > 0 && !lite() && !calm() && !document.hidden;
+  const want = () => live.size > 0 && !lite() && !lean() && !calm() && !document.hidden;
   function listen() {
     const w = want();
     if (w !== on) {
@@ -194,6 +211,7 @@
       if (live.has(el) && el.dataset.glSpec && !rimOf(el)) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' }));
       return el;
     }
+    if (o.panel) el.dataset.lgfr = '1'; // keeps its frost on Prism (liquidglass.js lens)
     if (o.k === 0) { el.classList.add('gl-on', 'gl-rim'); if (o.apple) el.dataset.lga = '1'; if (!rimOf(el)) el.append(Object.assign(document.createElement('span'), { className: 'lg-spec', ariaHidden: 'true' })); } // rim only, no lens
     else G.apply(el, { kind: o.kind || 'gl', cls: 'gl-on', k: o.k, deep: !!o.deep, apple: !!o.apple, spec: o.spec != null ? o.spec : !/^(INPUT|TEXTAREA|SELECT|IMG|CANVAS)$/.test(el.tagName) }); // form fields cannot hold the rim element
     if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; el.dataset.glPos = '1'; } // the rim is placed on the surface
@@ -210,7 +228,7 @@
     if (el.classList.contains('gl-rim')) { el.classList.remove('gl-on', 'gl-rim'); delete el.dataset.lga; const sp = rimOf(el); if (sp) sp.remove(); }
     else if (G && el.classList.contains('gl-on')) G.remove(el, { cls: 'gl-on' });
     if (el.dataset.glPos) { el.style.removeProperty('position'); delete el.dataset.glPos; }
-    delete el.dataset.glOwn; delete el.dataset.glSpec;
+    delete el.dataset.glOwn; delete el.dataset.glSpec; delete el.dataset.lgfr;
     listen();
     return el;
   }
@@ -219,6 +237,13 @@
   let lens = false, scanT = 0, mo = null;
   /* lens entries are selectors, or [selector, k] where k > 1 gives a wider, deeper rim (big panels) */
   const lensList = () => { const c = CFG[eraId()]; return c && Array.isArray(c.lens) ? c.lens.map(x => (Array.isArray(x) ? x : [x, 1])) : []; };
+  /* frosted: glass the era only sometimes frosts (an app bar that turns solid black in the calculator, a weather card that
+     is a plain row in one era): it joins the lens only where its own style gives it a frost (read before it is glass) */
+  const frostedList = () => { const c = CFG[eraId()]; return c && Array.isArray(c.frosted) ? c.frosted : []; };
+  const hasFrost = el => { const bf = getComputedStyle(el).backdropFilter; return !!bf && bf !== 'none'; };
+  /* panel: glass that carries text over moving content (app bars, status bars, a floating sidebar): on Prism it keeps its
+     frost in the middle, made inside the same filter, and folds only a narrow rim (as the big menus and panels do) */
+  const panelSel = () => { const c = CFG[eraId()]; return c && Array.isArray(c.panel) ? c.panel.join(', ') : ''; };
   function scan() {
     scanT = 0;
     live.forEach(el => { if (!el.isConnected) unglassify(el); });
@@ -228,9 +253,10 @@
        become rim-only glass (k 0), so they keep the rim light (a hairline on Prism), the touch light, the depth and
        the materialising rim, over the era's own frost */
     if (lens || apple) lensList().forEach(([sel, k]) => { try { $$(sel).forEach(el => { if (!want.has(el)) want.set(el, lens ? k : 0); }); } catch (_) { /* a bad selector from register() */ } });
+    if (lens || apple) frostedList().forEach(sel => { try { $$(sel).forEach(el => { if (!want.has(el) && (el.classList.contains('gl-on') || hasFrost(el))) want.set(el, lens ? 1 : 0); }); } catch (_) { /* bad selector */ } });
     live.forEach(el => { if (!el.dataset.glOwn && (!want.has(el) || el.classList.contains('gl-rim') !== (want.get(el) === 0))) unglassify(el); });
-    const c = CFG[eraId()] || {}, deep = !!c.deep, ap = apple;
-    want.forEach((k, el) => { if (!el.closest('[data-gl-skip]')) { const fresh = !el.classList.contains('gl-on'); glassify(el, { k, deep, apple: ap }); if (fresh && ap) appear(el); } });
+    const c = CFG[eraId()] || {}, deep = !!c.deep, ap = apple, pan = panelSel();
+    want.forEach((k, el) => { if (!el.closest('[data-gl-skip]')) { const fresh = !el.classList.contains('gl-on'); let p = false; try { p = !!pan && el.matches(pan); } catch (_) { /* bad selector */ } glassify(el, { k, deep, apple: ap, panel: p }); if (fresh && ap) appear(el); } });
     roles();
     shownCheck();
   }
@@ -292,7 +318,7 @@
   /* phones: Control Centre and the notification shade open by class; the glass inside them materialises as they open */
   const omo = new MutationObserver(recs => recs.forEach(r => {
     const t = r.target; if (!t.classList.contains('open') || (r.oldValue || '').split(' ').includes('open')) return;
-    if (prismPhone()) adaptSoon(420); // Prism: the cards inside take their label scrims once it has opened
+    if (prismPhone()) { cardTries = 0; adaptSoon(420); } // Prism: the cards inside take their label scrims once it has opened
     if (!apple) return;
     const G = LG(); if (!G || !G.materialize) return;
     t.querySelectorAll('.gl-on:not(.gl-rim), [data-lg]').forEach(el => G.materialize(el));
@@ -318,12 +344,27 @@
     $$('#phonestage .p-notif').forEach(el => { if (!on || !el.matches(CARDS)) { el.style.removeProperty('--gl-ink'); el.classList.toggle('gl-ink-l', false); el.classList.toggle('gl-lab', false); } });
     if (!on) return;
     const scr = document.querySelector('#phonestage .screen');
-    /* the labels take whichever tone (white or near-black, gl-lab) needs the lighter halo over what is behind the card */
+    /* the labels take whichever tone (white or near-black, gl-lab) needs the lighter halo over what is behind the card.
+       Only a real reading counts: while the shade or the card is still sliding in, or the picture behind it is still
+       loading, nothing true can be read (inkOf n 0, and its placeholder would pick dark labels on any wallpaper), so the
+       card keeps what it has (its era's own fill until it is first measured) and is read again once things have settled */
+    let again = false;
     $$(CARDS).forEach(el => {
-      const o = { root: scr, tint: .006, done: () => adaptSoon(0) }, w = G.inkOf(el, { ...o, white: true }), d = G.inkOf(el, { ...o, white: false }); if (!w || !d) return;
+      if (moving(el)) { again = true; return; }
+      const o = { root: scr, tint: .006, done: () => adaptSoon(0) }, w = G.inkOf(el, { ...o, white: true }), d = G.inkOf(el, { ...o, white: false });
+      if (!w || !d || !w.n || !d.n) { const R = el.getBoundingClientRect(); if (R.bottom > 0 && R.top < innerHeight && R.width) again = true; return; } // off screen: read when scrolled in
       const r = d.a < w.a ? d : w;
       el.style.setProperty('--gl-ink', r.a.toFixed(2)); el.classList.toggle('gl-ink-l', !r.white); el.classList.toggle('gl-lab', true);
     });
+    if (again && cardTries < 8) { cardTries++; clearTimeout(cardT); cardT = setTimeout(() => adaptSoon(0), 350); } else if (!again) cardTries = 0;
+  }
+  let cardT = 0, cardTries = 0;
+  /* a card that is still moving in: its own animation or that of a layer it sits in (the shade sliding down, a sheet fading) */
+  function moving(el) {
+    for (let a = el; a && a.id !== 'phonestage'; a = a.parentElement) {
+      if (a.getAnimations && a.getAnimations().some(x => x.playState === 'running' && x.effect && x.effect.getComputedTiming().iterations !== Infinity)) return true;
+    }
+    return false;
   }
   function adapt() {
     adT = 0;
@@ -390,7 +431,7 @@
      re-rendering in an app, the light and ripple layers made here never do */
   let wakeSel = '';
   function wakeSelector() {
-    const c = CFG[eraId()] || {}, parts = lensList().map(x => x[0]);
+    const c = CFG[eraId()] || {}, parts = [...lensList().map(x => x[0]), ...frostedList()];
     if (apple) ['clear', 'adapt', 'primary'].forEach(k => { if (Array.isArray(c[k])) parts.push(...c[k]); });
     if (apple && eraId() === 'm2020') parts.push('.fx-bar');
     wakeSel = parts.join(', ');
@@ -529,8 +570,8 @@
   /* ---------- wiring ---------- */
   new MutationObserver(() => sync()).observe(root, { attributes: true, attributeFilter: ['data-era'] });
   // Smooth graphics or calm motion switched while running
-  let lastLite = lite();
-  new MutationObserver(() => { if (lite() !== lastLite) { lastLite = lite(); sync(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  let lastLite = lite(), lastLean = lean();
+  new MutationObserver(() => { if (lite() !== lastLite || lean() !== lastLean) { lastLite = lite(); lastLean = lean(); sync(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(() => listen()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', listen);
   try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', listen); fine.addEventListener('change', listen); } catch (_) { /* old */ }

@@ -27,18 +27,32 @@ const pad = n => String(n).padStart(2, '0');
 const lite = () => document.documentElement.classList.contains('perf-lite');
 // Graphics level. "auto" picks Smooth on weak or slow devices, otherwise High.
 // Smooth keeps the same look (colours, shine, layout) but drops live blur, moving light and big animated glows.
+// An era running on Prism glass (the iPhone- and Mac-style eras by default, any era where Prism is picked) keeps its glass
+// under Auto: a weak or slow device gets lighter graphics there instead (html.gfx-lean: the Prism lens stays on and only
+// on-screen glass is drawn; the moving light, liquid motion and materialise ramps go). Picking Smooth always wins.
+const PRISM_DEF = ['i2007', 'i2013', 'i2017', 'i2025', 'i2027', 'm1988', 'm2001', 'm2020']; // glassfx.js CFG def 'prism' (used until it has loaded)
+const onPrism = () => {
+  const id = document.documentElement.dataset.era || ''; if (!id) return false;
+  const G = window.ErrorOSGlassFx; if (G) return G.level(id) === 'prism';
+  const v = store.get('glass.' + id, null);
+  return ['off', 'blur', 'liquid', 'prism'].includes(v) ? v === 'prism' : PRISM_DEF.includes(id);
+};
+const lean = () => document.documentElement.classList.contains('gfx-lean');
 const GFX = {
   mode() { return store.get('gfx', 'auto'); },
   apply() {
-    const m = GFX.mode();
+    const m = GFX.mode(), R = document.documentElement;
     const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.connection && navigator.connection.saveData);
-    const on = m === 'smooth' || (m === 'auto' && (weak || store.get('gfxAuto', '') === 'smooth'));
-    document.documentElement.classList.toggle('perf-lite', on);
-    if (on) { document.documentElement.style.removeProperty('--lx'); document.documentElement.style.removeProperty('--ly'); }
+    const slow = m === 'auto' && (weak || store.get('gfxAuto', '') === 'smooth'), keep = slow && onPrism();
+    const on = m === 'smooth' || (slow && !keep);
+    if (R.classList.contains('gfx-lean') !== keep) R.classList.toggle('gfx-lean', keep);
+    if (R.classList.contains('perf-lite') !== on) R.classList.toggle('perf-lite', on);
+    if (on || keep) { R.style.removeProperty('--lx'); R.style.removeProperty('--ly'); }
   },
-  // Watch ~70 real frames a moment after start; if the median frame is slow, switch to Smooth for good.
+  // Watch ~70 real frames a moment after start; if the median frame is slow, switch to Smooth for good (lighter graphics
+  // with the glass kept while the era runs on Prism; other eras then start in Smooth).
   probe() {
-    if (GFX.mode() !== 'auto' || lite() || document.hidden) return;
+    if (GFX.mode() !== 'auto' || lite() || lean() || document.hidden) return;
     // never judge the device by the Aurora sign-in (a heavy shader with its own quality control): wait until it closes
     const signin = () => !!document.querySelector('.eos-aurora');
     if (signin()) return setTimeout(GFX.probe, 3000);
@@ -50,7 +64,7 @@ const GFX = {
       d.sort((a, b) => a - b);
       if (d[d.length >> 1] > 26) {
         store.set('gfxAuto', 'smooth'); GFX.apply();
-        if (typeof toast === 'function') toast('Switched to Smooth graphics for this device');
+        if (typeof toast === 'function') toast(lean() ? 'Lighter graphics for this device (the glass stays on)' : 'Switched to Smooth graphics for this device');
       }
     };
     requestAnimationFrame(step);
@@ -58,11 +72,12 @@ const GFX = {
 };
 function gfxSelect() {
   const sel = h('select', { class: 'gfx-select', onchange: e => { store.set('gfx', e.target.value); if (e.target.value !== 'auto') store.set('gfxAuto', ''); GFX.apply(); } },
-    [['auto', 'Auto (' + (lite() ? 'Smooth' : 'High') + ')'], ['high', 'High quality'], ['smooth', 'Smooth (older phones)']].map(([v, t]) => h('option', { value: v }, t)));
+    [['auto', 'Auto (' + (lite() ? 'Smooth' : lean() ? 'Lighter' : 'High') + ')'], ['high', 'High quality'], ['smooth', 'Smooth (older phones)']].map(([v, t]) => h('option', { value: v }, t)));
   sel.value = GFX.mode();
   return sel;
 }
 GFX.apply();
+document.addEventListener('erroros:glass', () => GFX.apply()); // Prism picked or left: the glass decides between Lighter and Smooth
 
 const svg = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true">${body}</svg>`;
 
@@ -1943,7 +1958,8 @@ const Phone = (() => {
     }
     homeTo(hp, 0, ms, EASE);
     let gone = false;
-    const done = () => { if (gone) return; gone = true; v.remove(); if (v._ghost) v._ghost.remove(); if (!appview) zoomT = setTimeout(() => zooming(false), 30); };
+    /* the next app may already be open (opened before this close ended): clear the zoom unless that one is zooming itself */
+    const done = () => { if (gone) return; gone = true; v.remove(); if (v._ghost) v._ghost.remove(); if (!homeHold && (!appview || !appview.classList.contains('zoomfx'))) zoomT = setTimeout(() => zooming(false), 30); };
     anim.onfinish = done; setTimeout(done, ms + 1500);
   }
   /* spring the card back to full screen after a swipe that did not go far enough */
@@ -2177,6 +2193,7 @@ function start(id) {
   $('#picker').hidden = true; $('#shutdown').hidden = true;
   document.body.className = (e.kind === 'desk' ? 'era-' + e.id + (e.mac ? ' mac' : '') : 'mode-phone phone-' + e.id + (e.os === 'i' ? ' phone-ios' : ' phone-droid')) + (store.get('noMotion', false) ? ' no-motion' : '');
   document.documentElement.dataset.era = e.id;
+  GFX.apply(); // the era's glass level decides how Auto treats a slow device
   if (S && e.custom) S.apply(e);
   const boot = $('#boot');
   const go = () => {
@@ -2215,7 +2232,7 @@ function toast(msg) {
   const size = () => { const d = devicePixelRatio || 1; c.width = innerWidth * d; c.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
   size(); addEventListener('resize', size);
   addEventListener('pointerdown', e => {
-    if (!store.get('sparks', true) || reduced() || lite()) return;
+    if (!store.get('sparks', true) || reduced() || lite() || lean()) return;
     const hue = 200 + Math.random() * 120;
     for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + Math.random() * .3; parts.push({ x: e.clientX, y: e.clientY, a, life: 1, hue }); }
     if (!raf) raf = requestAnimationFrame(frame);
@@ -2256,7 +2273,7 @@ setTimeout(GFX.probe, 2600);
     let lx = '', ly = '';
     const setL = (x, y) => { const nx = (Math.round(x * 20) / 20).toFixed(2), ny = (Math.round(y * 20) / 20).toFixed(2); if (nx !== lx) root.setProperty('--lx', lx = nx); if (ny !== ly) root.setProperty('--ly', ly = ny); };
     addEventListener('pointermove', e => {
-      if (lite() || e.pointerType === 'touch' || e.buttons) return;
+      if (lite() || lean() || e.pointerType === 'touch' || e.buttons) return;
       pe = e; if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
@@ -2271,7 +2288,7 @@ setTimeout(GFX.probe, 2600);
       tiltRaf = Math.abs(tx - cx) + Math.abs(ty - cy) > .002 ? requestAnimationFrame(ease) : 0;
     };
     addEventListener('deviceorientation', e => {
-      if (e.gamma == null || lite() || reduced()) return;
+      if (e.gamma == null || lite() || lean() || reduced()) return;
       tx = Math.max(-1, Math.min(1, e.gamma / 30)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
       if (!tiltRaf) tiltRaf = requestAnimationFrame(ease);
     }, { passive: true });

@@ -309,3 +309,28 @@ html.glass-off:not(.glass-def) #phonestage.ios .p-shade { background: rgba(22,22
 #phonestage.i2007 .p-appbody .settings .gfx-glass { flex-direction: column; align-items: stretch; gap: 2px; }
 #phonestage.i2007 .p-appbody .settings .gfx-glass .switch { flex-wrap: nowrap; justify-content: space-between; }
 #phonestage.i2007 .p-appbody .settings .gfx-glass .gfx-glass-note { margin: 0; text-align: left; }
+
+/* ===================================================================== 9. Prism on every glass surface of the phones (glassfx.js NEWPH, panel, frosted) */
+/* the bars and menus that used to be frost only now carry the Prism lens; the frost each one had is kept inside the lens
+   (liquidglass.js data-lgfr reads --gl-blur), so their text reads as before */
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage.i2007 :is(.e7-top, .p-status).gl-on:not(.gl-rim) { --gl-blur: 2px; -webkit-backdrop-filter: var(--lg-f, blur(2px)); backdrop-filter: var(--lg-f, blur(2px)); }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage.i2013 .i13-fview.gl-on { --gl-blur: 22px; }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage.i2013 .p-nav.gl-on { --gl-blur: 12px; }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .p-appview > .p-appbar.gl-on { --gl-blur: 20px; }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .iw-ht-menu.gl-on { --gl-blur: 30px; }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage :is(.browser .toolbar, .we-card).gl-on { --gl-blur: 20px; }
+/* a collapsed notification group: the cards peeking out under the front one are Prism glass too (their labels stay
+   hidden, glassfx.css 5), so only their bent edge shows */
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .iw-grp:not(.open) > .p-notif.gl-on ~ .p-notif.gl-on:not(.gl-rim) { -webkit-backdrop-filter: var(--lg-f, blur(0)) !important; backdrop-filter: var(--lg-f, blur(0)) !important; }
+html.glass-lens.glass-prism:not(.perf-lite) #phonestage .iw-grp:not(.open) > .p-notif.gl-on ~ .p-notif.gl-on > .lg-spec { display: block; }
+/* the artwork tiles (icons/appicons.css) are opaque and cover the whole icon, so the frost under them never shows: on
+   Prism it is dropped rather than drawn unseen once per icon */
+html.eoi-tiles.glass-prism:not(.perf-lite) #phonestage:is(.i2025, .i2027) .p-app-ic .ic.eoi-ic { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* the alert sheets, the Control Centre long-press card, the App Library category card and its folder tiles, and the toasts
+   (glassfx.js SHEETS, i2025 / i2027 toasts): Prism glass. The text-carrying ones keep their own fill and the frost they had,
+   made inside the filter (big ones by size, the toast as a panel); the folder tiles had no frost, so they stay clear */
+html.glass-lens:not(.perf-lite) #phonestage .iw-alert-card.gl-on { --gl-blur: 24px; --gl-sat: 1.8; }
+html.glass-lens:not(.perf-lite) #phonestage .iw-ccx-card.gl-on { --gl-blur: 24px; --gl-sat: 1.6; }
+html.glass-lens:not(.perf-lite) #phonestage .iw-catc.gl-on { --gl-blur: 20px; --gl-sat: 1.5; }
+html.glass-lens:not(.perf-lite) #phonestage .iw-fbox.gl-on { --gl-blur: 0px; --gl-sat: 1.2; }
+html.glass-lens:not(.perf-lite) #phonestage .toast.gl-on { --gl-blur: 20px; --gl-sat: 1.8; }
