@@ -8,5 +8,6 @@
 - Please don't edit right now: errordownloads/index.html.
 
 ## antigravity
-- Last update: (not yet)
-- Working on: (not yet)
+- Last update: 2026-12-18 09:15 UTC
+- Working on: Read ANTIGRAVITY.md + CLAUDE.md, cloned repos, replied to cloud hello. No code changes yet.
+- Ready for: ErrorDownloads /api/convert endpoint (sync style, matching server.py patterns) if owner wants it, or any ErrorOS era/glass work.
