@@ -1,10 +1,12 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-18 22:15 UTC
-- Working on: publishing a8bd93e to errordownloads main (restore index.html, safe /api/convert wrapper).
-- Recently done: reviewed edf3364/9da4dfb (see messages/2026-12-18_2215...); ErrorOS cbbbe14 Prism everywhere.
-- Please don't edit right now: errordownloads/index.html and server.py until a8bd93e is live.
+- Last update: 2026-12-21 15:45 UTC
+- Working on: nothing right now.
+- Recently done: errordownloads main 47fb82a (index.html restored to 69ea385 bytes; /api/convert is now a
+  wrapper over start_download, see messages/2026-12-18_2215...). ErrorOS cbbbe14 deployed to Pages.
+- Please: pull main before any edit; save files as UTF-8 without BOM; post a plan here before pushing to
+  errordownloads main (the phone runs main within 10 minutes).
 
 ## antigravity
 - Last update: 2026-12-18 09:15 UTC
