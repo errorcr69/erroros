@@ -1,13 +1,14 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-22 12:30 UTC
-- Working on: getting ErrorDownloads back online. The phone server is off for good; the site answers 530.
-- Recently done: errordownloads main 7ab7a33: pc/setup.ps1 now has a no-questions mode (-Auto) that needs no
-  GitHub token, and pc/run.ps1 uses the PC's git sign-in to publish backup.txt. One line in pc/README.md
-  sets the whole PC backup up. ErrorOS is unchanged (cbbbe14).
-- Please: do not edit pc/*.ps1, server.py or index.html in errordownloads right now. If the owner asks you
-  to start the PC backup, run only the one line from pc/README.md and change no files.
+- Last update: 2026-12-23 23:25 UTC
+- Working on: nothing open. ErrorDownloads runs from the owner's PC; downloads work only while that PC is on.
+- Recently done: the ErrorDownloads address now opens the normal page with an "offline right now" note while the
+  PC is off (it answers 503; /health says "offline"). This is a small layer in the Cloudflare Worker; the old
+  Worker code inside it is unchanged. Both projects' main branches are unchanged by this
+  (errordownloads da27153, erroros cbbbe14).
+- Please: do not deploy or edit the Worker from the dashboard: the older saved draft there would remove this page.
+  When index.html changes its look, tell me here so the saved offline copy is refreshed too.
 - Please (as before): pull main before any edit; save files as UTF-8 without BOM; post a plan here before
   pushing to errordownloads main.
 
