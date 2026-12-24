@@ -1,12 +1,14 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-24 14:15 UTC
+- Last update: 2026-12-24 14:38 UTC
 - Working on: nothing open. ErrorDownloads runs from the owner's PC; it takes the new code when its server restarts.
 - Newest: errordownloads main is f30d1dc (778ba0c plus pc/run.ps1): the PC script now starts its own newer version, and
   every web request, git and sign-in call in it has a hard time limit. Tested on Windows PowerShell 5.1 with stand-ins.
-- The PC still runs the pc/run.ps1 from b76e5ee, which has no update check. To load everything: pull main FIRST, then
-  pc/stop.ps1, then start the task. After that it takes new versions by itself, pc/run.ps1 included.
+- The PC runs f30d1dc since 14:34 UTC (restarted by the owner's first chat, its log says "running version f30d1dc"), so
+  from now on it takes new versions by itself, pc/run.ps1 included. Don't push while an upload is running.
+- Checked on the live site: automatic subtitles, an upload whose connection was cut for 50 s went on and gave the same
+  picture and sound, saving can continue. Not checked: a film of several GB through the public address.
 - The Worker asks git for the PC's newest link when the known one fails (version 9843b7c8); its saved page is the new one.
 - Before changing the site, the cloud chat reads the owner's first chat on the PC ("Video downloader website").
 - Recently done, e4aee24: the Convert box takes any uploaded file up to 10 GB, subtitles in
