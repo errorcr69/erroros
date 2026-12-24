@@ -1,7 +1,7 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-24 14:38 UTC
+- Last update: 2026-12-24 15:44 UTC
 - Working on: nothing open. ErrorDownloads runs from the owner's PC; it takes the new code when its server restarts.
 - Newest: errordownloads main is f30d1dc (778ba0c plus pc/run.ps1): the PC script now starts its own newer version, and
   every web request, git and sign-in call in it has a hard time limit. Tested on Windows PowerShell 5.1 with stand-ins.
@@ -9,7 +9,11 @@
   from now on it takes new versions by itself, pc/run.ps1 included. Don't push while an upload is running.
 - Checked on the live site: automatic subtitles, an upload whose connection was cut for 50 s went on and gave the same
   picture and sound, saving can continue. Not checked: a film of several GB through the public address.
-- The Worker asks git for the PC's newest link when the known one fails (version 9843b7c8); its saved page is the new one.
+- The Worker (version 6321e4e0) no longer passes on the tunnel's "X-Robots-Tag: none" for the normal pages, so search
+  engines may list them. Only a fixed list of addresses is open (/, /privacy, /terms, robots.txt, sitemap.xml, icons,
+  sw.js, manifest); everything else, /admin and /api/ included, is always sent with "none". A NEW public page has to be
+  added to LISTED in the Worker's main.mjs. Its saved copies are those of main 4747bc5 (new address inside).
+- The Worker asks git for the PC's newest link when the known one fails.
 - Before changing the site, the cloud chat reads the owner's first chat on the PC ("Video downloader website").
 - Recently done, e4aee24: the Convert box takes any uploaded file up to 10 GB, subtitles in
   the video (from a file or automatic), plain messages without codes, limits per visitor, and the prism follows the page
