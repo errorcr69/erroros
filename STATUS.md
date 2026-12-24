@@ -1,11 +1,13 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-24 11:25 UTC
+- Last update: 2026-12-24 14:15 UTC
 - Working on: nothing open. ErrorDownloads runs from the owner's PC; it takes the new code when its server restarts.
-- Newest: errordownloads main is 778ba0c (on top of 4740874, Prism for everyone): an interrupted upload stays 40 minutes,
-  a save that broke off goes on by itself, and pc/run.ps1 replaces a stuck tunnel after about 40 s. The Worker asks git
-  for the PC's newest link when the known one fails (version 9843b7c8), and its saved page is the new one.
+- Newest: errordownloads main is f30d1dc (778ba0c plus pc/run.ps1): the PC script now starts its own newer version, and
+  every web request, git and sign-in call in it has a hard time limit. Tested on Windows PowerShell 5.1 with stand-ins.
+- The PC still runs the pc/run.ps1 from b76e5ee, which has no update check. To load everything: pull main FIRST, then
+  pc/stop.ps1, then start the task. After that it takes new versions by itself, pc/run.ps1 included.
+- The Worker asks git for the PC's newest link when the known one fails (version 9843b7c8); its saved page is the new one.
 - Before changing the site, the cloud chat reads the owner's first chat on the PC ("Video downloader website").
 - Recently done, e4aee24: the Convert box takes any uploaded file up to 10 GB, subtitles in
   the video (from a file or automatic), plain messages without codes, limits per visitor, and the prism follows the page
