@@ -1,9 +1,12 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-24 08:25 UTC
+- Last update: 2026-12-24 10:45 UTC
 - Working on: nothing open. ErrorDownloads runs from the owner's PC; it takes the new code when its server restarts.
-- Recently done: errordownloads main is now e4aee24: the Convert box takes any uploaded file up to 10 GB, subtitles in
+- Newest: errordownloads main is 0a06fd0 (server.py only): finished files carry an ETag and If-Range is honoured, so a
+  browser continues a save that broke off. The PC takes it by itself while the site is idle.
+- Before changing the site, the cloud chat reads the owner's first chat on the PC ("Video downloader website").
+- Recently done, e4aee24: the Convert box takes any uploaded file up to 10 GB, subtitles in
   the video (from a file or automatic), plain messages without codes, limits per visitor, and the prism follows the page
   faster while it scrolls. The PC script now takes new code by itself every 10 minutes while nobody is using the site.
   The saved offline copy in the Cloudflare Worker shows the same page. ErrorOS main is 8fe459a on both addresses: plain
