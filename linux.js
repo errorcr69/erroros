@@ -330,7 +330,7 @@
     const t = h('div', { class: 'lx-lk-time' }), d = h('div', { class: 'lx-lk-date' });
     const tick = () => { const n = new Date(); t.textContent = n.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, ''); d.textContent = n.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); };
     tick(); const iv = setInterval(() => { if (!L.isConnected) return clearInterval(iv); tick(); }, 5000);
-    const pw = h('input', { class: 'lx-lk-pw', type: 'password', placeholder: 'Password', 'aria-label': 'Password (any password works, or just press Enter)', autocomplete: 'current-password' });
+    const pw = h('input', { class: 'lx-lk-pw', type: 'password', placeholder: 'Password', 'aria-label': 'Password (any password works, or just press Enter)', autocomplete: 'off' });
     const form = h('form', { class: 'lx-lk-form' }, h('div', { class: 'lx-lk-av', html: G.user }), h('b', { class: 'lx-lk-name' }, store.get('userName', 'User')), h('div', { class: 'lx-lk-row' }, pw, h('button', { class: 'lx-lk-go', type: 'submit', 'aria-label': 'Unlock', html: G.chevR })), h('small', { class: 'lx-lk-hint' }, 'Any password works'));
     const clock = h('div', { class: 'lx-lk-clock' }, t, d);
     const hint = h('div', { class: 'lx-lk-tap' }, innerWidth <= 700 ? 'Swipe up to unlock' : 'Click or press a key to unlock');

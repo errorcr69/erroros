@@ -404,7 +404,8 @@
       const files = $$('.file', grid), s = $('.file.sel', grid);
       const q = search.value.trim().toLowerCase();
       files.forEach(f => f.classList.toggle('w7-hide', !!q && !(f.title || '').toLowerCase().includes(q)));
-      const html = s ? (s.querySelector('svg') ? s.querySelector('svg').outerHTML : '') + `<span><b style="font-weight:400;color:#000">${s.title}</b><br>${/\.txt$/i.test(s.title) ? 'Text Document' : 'File'}</span>` : (crumbIcon[k] || '') + `<span>${files.length} item${files.length === 1 ? '' : 's'}</span>`;
+      const nameOf = s && s.title.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');   // (a file name is text, never HTML)
+      const html = s ? (s.querySelector('svg') ? s.querySelector('svg').outerHTML : '') + `<span><b style="font-weight:400;color:#000">${nameOf}</b><br>${/\.txt$/i.test(s.title) ? 'Text Document' : 'File'}</span>` : (crumbIcon[k] || '') + `<span>${files.length} item${files.length === 1 ? '' : 's'}</span>`;
       if (det.innerHTML !== html) det.innerHTML = html;
     };
     search.addEventListener('input', sync);

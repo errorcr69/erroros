@@ -406,11 +406,11 @@
     const form = mk('form', 'wow-si-form');
     // a sign-in password set in Settings (SHA-256 hex in deskera.signinPass) is checked here too
     const want = passHash(), checks = !!want && !!(window.crypto && crypto.subtle);
-    const pw = mk('input', 'wow-si-pw'); pw.type = 'password'; pw.placeholder = id === '2015' ? 'Password' : 'PIN or password'; pw.setAttribute('aria-label', want ? 'Password' : 'Password (any password works, or just press Enter)'); pw.autocomplete = 'current-password';
+    const pw = mk('input', 'wow-si-pw'); pw.type = 'password'; pw.placeholder = !want ? 'Any password works' : id === '2015' ? 'Password' : 'PIN or password'; pw.setAttribute('aria-label', want ? 'Password' : 'Password (any password works, or just press Enter)'); pw.autocomplete = 'off';
     const go = mk('button', 'wow-si-go', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'); go.type = 'submit'; go.setAttribute('aria-label', 'Sign in');
     form.append(pw, go);
     const err = mk('p', 'wow-si-err'); err.setAttribute('aria-live', 'assertive'); pw.setAttribute('aria-describedby', 'wow-si-err'); err.id = 'wow-si-err';
-    const hint = mk('button', 'wow-si-hint'); hint.type = 'button'; hint.textContent = 'Sign-in options';
+    const hint = mk('button', 'wow-si-hint'); hint.type = 'button'; hint.textContent = want ? 'Sign-in options' : 'Only a simulation: any password works. Do not type a real one.';
     hint.onclick = () => { hint.textContent = !want ? 'Any password works. Press Enter to sign in.' : checks ? 'Use the sign-in password you chose in Settings.' : 'This page cannot check your password (not a secure page), so any password works.'; pw.focus(); };
     const wel = mk('div', 'wow-si-wel', '<span class="wow-spin" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>Welcome</b>');
     box.append(av, nm, form, err, hint, wel);

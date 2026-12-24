@@ -18,8 +18,8 @@ ErrorDownloads.
 |---|---|---|
 | What | A static website (plain HTML/CSS/JS, no build) that recreates 27 desktop and phone OS "eras" in the browser with original art | A video/audio downloader: `server.py` (Python + yt-dlp + ffmpeg) with its page `index.html` |
 | Repo | `errorcr69/erroros` (public) | `errorcr69/errordownloads` (public) |
-| Live | https://erroros.pages.dev (Cloudflare Pages, direct upload) **and** https://errorcr69.github.io/erroros/ (GitHub Pages from `main`) | https://errordownloads.uhackederror.workers.dev (a Cloudflare Worker "front door" -> a Cloudflare tunnel -> the owner's old Android phone in Termux) |
-| Publish | `git push origin main` (updates github.io), then `npx wrangler pages deploy . --project-name erroros --branch main` (updates pages.dev). Always both. | `git push origin main`. The phone checks GitHub every 10 minutes, waits until nobody is downloading, pulls and restarts the server by itself (`phone/run.sh`, `UPDATE_EVERY`). Check `/health` afterwards. |
+| Live | https://erroros.pages.dev (Cloudflare Pages, direct upload) **and** https://errorcr69.github.io/erroros/ (GitHub Pages from `main`) | https://errordownloads.uhackederror.workers.dev |
+| Publish | `git push origin main` (updates github.io), then `npx wrangler pages deploy . --project-name erroros --branch main` (updates pages.dev). Always both. | Merge to `main`; the server takes it over when it restarts (see the README files in that repo). Check `/health` afterwards. |
 | Test locally | `python -m http.server 8731`, open `http://localhost:8731/index.html?era=i2027` | `python server.py` (needs yt-dlp, ffmpeg) or open `index.html` for look-only changes |
 
 ErrorOS era ids (use these, they are our own names): `1995 2001 2007 2015 2021 2027` (desktop PC looks),
@@ -98,7 +98,7 @@ version, no Apple names) -> also on the Mac-style eras -> **Prism**, from their 
 - **AI images:** check every generated image for watermarks/logos/stray text; never edit a watermark out: regenerate
   with a generator that gives clean files.
 - **Security:** never commit or print secrets (tokens, keys, ntfy topic names, the Worker's private key, `.env`
-  files, `~/.errordownloads.env` on the phone). Both repos are PUBLIC. The Worker's code lives only in Cloudflare.
+  files). Both repos are PUBLIC. The Worker's code lives only in Cloudflare.
   Code Pad's iframe stays `sandbox="allow-scripts"`. Text from URLs/share links/storage goes in as text
   (`textContent`/`.value`), never HTML. Never ask the owner to paste a password, key or token into chat.
 - **Privacy:** never put the owner's email or personal details into a repo or a request to an outside service.

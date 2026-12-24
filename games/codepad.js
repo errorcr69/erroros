@@ -74,21 +74,27 @@
   /* a tiny bridge that runs first inside the sandbox: forwards console output and errors to the parent */
   const bridge = `<script>(function(){var T=${JSON.stringify(token)};function s(l,a){try{parent.postMessage({cp:T,l:l,a:[].map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}})},'*')}catch(e){}}
 ['log','info','warn','error'].forEach(function(l){var o=console[l];console[l]=function(){s(l,arguments);o&&o.apply(console,arguments)}});
-addEventListener('error',function(e){s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});addEventListener('unhandledrejection',function(e){s('error',['Unhandled promise: '+(e.reason&&e.reason.message||e.reason)])});})();<\/script>`;
+addEventListener('error',function(e){s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});addEventListener('load',function(){s('done',[])});addEventListener('unhandledrejection',function(e){s('error',['Unhandled promise: '+(e.reason&&e.reason.message||e.reason)])});})();<\/script>`;
   function doc() { return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${bridge}<style>${code.css || ''}</style></head><body>${code.html || ''}<script>${(code.js || '').replace(/<\/script/gi, '<\\/script')}\n<\/script></body></html>`; }
   function run() {
     clearTimeout(runT); con.replaceChildren(h('div', { class: 'sys' }, `Ran at ${new Date().toLocaleTimeString()}`));
     if (frame) frame.remove();
     frame = h('iframe', { title: 'Preview', sandbox: 'allow-scripts', referrerpolicy: 'no-referrer' });
+    kit.save('running', 1);      // still set the next time Code Pad opens = this code never came to an end
     frame.srcdoc = doc(); frameBox.append(frame);
   }
   const onMsg = e => {
     if (!frame || e.source !== frame.contentWindow || !e.data || e.data.cp !== token) return;
+    if (e.data.l === 'done') { kit.save('running', 0); return; }
     const l = e.data.l, row = h('div', { class: l === 'error' ? 'err' : l === 'warn' ? 'warn' : '' }, (l === 'error' ? '✖ ' : '› ') + (e.data.a || []).join(' '));
     con.append(row); if (con.children.length > 300) con.firstChild.remove(); con.scrollTop = con.scrollHeight;
   };
   addEventListener('message', onMsg); kit.on('destroy', () => removeEventListener('message', onMsg));
   function download() { const a = h('a', { href: URL.createObjectURL(new Blob([doc().replace(bridge, '')], { type: 'text/html' })), download: 'codepad.html' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
   kit.keys(e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { run(); return true; } }, { mods: true, fields: true });
-  setTab('html'); run();
+  setTab('html');
+  if (kit.load('running', 0)) {   // an endless loop would freeze the page again: wait for the visitor
+    auto = autoCb.checked = false;
+    con.append(h('div', { class: 'warn' }, 'Your last code did not finish, so it was not started again. Fix it, then press Run.'));
+  } else run();
 };

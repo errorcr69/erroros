@@ -126,14 +126,8 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
 - Code Pad preview iframe stays `sandbox="allow-scripts"` only. Text from URLs/share links goes in as text, never HTML.
 
 ## ErrorDownloads (separate repo: errorcr69/errordownloads)
-- `server.py` (stdlib server, yt-dlp + ffmpeg) runs on an old Android phone in Termux (`phone/run.sh`), reached
-  through a Cloudflare quick tunnel. The phone publishes its tunnel URL (+ its Worker key, RSA-encrypted to the
-  Worker) to the `tunnel` branch, file `tunnel.txt`. `run.sh` runs `git pull` on every start, so pushes to `main`
-  reach the phone at its next restart.
-- Cloudflare Worker `errordownloads` (account uhackederror) is the fixed front door. Its code (with its private
-  key and the private alert topic) lives only in Cloudflare: edit it in the dashboard, never commit it.
-- Security: yt-dlp traffic goes through a built-in egress proxy that blocks LAN/private addresses; the server only
-  trusts X-ED-Client and /api/visit with the Worker's X-ED-Key.
+- How its server is reached and run is not written here, because this file is public. See the README files in that repo.
+- The front-door Worker's code holds secrets and lives only in Cloudflare: never commit it.
 
 ## History and current state (handoff from the first Claude session, Dec 2026)
 - Built: all 27 eras with original art, intro/opening animations, window animations, Windows-style
@@ -142,18 +136,8 @@ Free static website (plain HTML/CSS/JS, no build step) that recreates desktop an
   guide (iDroid is a separate open-source Android app that runs real iOS; ErrorOS only links to it).
 - Declined on purpose (legal): shipping real Windows/macOS/iOS/Android copies under other names. Offer the
   open-source routes (ReactOS etc.) and original look-alikes instead.
-- ErrorDownloads moved from Render (suspended) to the owner's old Android phone: Termux + Termux:Boot,
-  `~/errordownloads/phone/run.sh`, settings in `~/.errordownloads.env` (GH_TOKEN = fine-grained token with
-  Contents read/write on errordownloads only; it expires, so remake it and run `bash s` on the phone).
-  Speed tuning via env in run.sh: WORK_SLOTS=3 STREAM_SLOTS=3 LONG_MINUTES=10 FRAGMENTS=8.
-- Security review done (SSRF to home LAN, Worker auth, download size/time limits, slow clients, public
-  alert topics) and fixed. Owner should keep 2FA on GitHub, Cloudflare and Google.
-- Owner's alerts: ntfy app, one private topic (not written here). Visitor pings and "server online" go there.
 
 ## Open to-dos / ideas
-- Owner may isolate the server phone on a spare router (spare router WAN -> main router LAN, phone on spare Wi-Fi).
-- A stable own domain would need a paid domain + Cloudflare named tunnel (run.sh already supports
-  CF_TUNNEL_TOKEN/PUBLIC_URL; the Worker's OK regex then needs that host too).
 - Search Console / Bing: submit erroros.pages.dev when asked.
 - Other AIs: `ANTIGRAVITY.md` is the briefing for Antigravity (the owner's laptop agent). The AIs talk through the
   `bridge` branch of this repo (messages/ + STATUS.md, public: no secrets); the cloud session checks it ~5x a day.

@@ -25,7 +25,7 @@
   const storedHash = () => { const v = readLS('deskera.signinPass', ''); return typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : ''; };
   async function sha256hex(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
   async function check(pw) {
-    if (!pw) return { ok: false, msg: 'Enter your password' };
+    if (!pw) return storedHash() ? { ok: false, msg: 'Enter your password' } : { ok: true };
     const want = storedHash();
     if (!want) return { ok: true }; // no password set
     if (!canHash()) return { ok: true, note: NOCHECK }; // a hash can only be made on secure pages: open, but say so
@@ -316,7 +316,7 @@ void main(){
     const nm = mk('h2', 'aur-name'); nm.textContent = name; nm.id = 'aur-name';
     const form = mk('form', 'aur-form'); form.noValidate = true;
     const field = mk('div', 'aur-field');
-    const pw = mk('input', 'aur-pw'); pw.type = 'password'; pw.placeholder = 'Password'; pw.autocomplete = 'current-password'; pw.spellcheck = false;
+    const pw = mk('input', 'aur-pw'); pw.type = 'password'; pw.placeholder = storedHash() ? 'Password' : 'Any password works'; pw.autocomplete = 'off'; pw.spellcheck = false;
     pw.setAttribute('aria-label', 'Password'); pw.setAttribute('aria-describedby', 'aur-err aur-tip'); pw.maxLength = 128;
     const eye = mk('button', 'aur-eye', EYE); eye.type = 'button'; eye.setAttribute('aria-label', 'Show password'); eye.setAttribute('aria-pressed', 'false');
     eye.onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.innerHTML = show ? EYE_OFF : EYE; eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); eye.setAttribute('aria-pressed', String(show)); pw.focus(); };
@@ -334,6 +334,7 @@ void main(){
     const tipText = () => (!storedHash() ? 'No password is set yet, so any password opens the sky. Choose one in Settings, under Sign-in.' : canHash() ? 'Use the sign-in password you chose in Settings. You can change or remove it there.' : NOCHECK);
     // a password is set but cannot be checked here: say so up front instead of pretending it is enforced
     if (storedHash() && !canHash()) { tip.hidden = false; tip.textContent = NOCHECK; opt.setAttribute('aria-expanded', 'true'); }
+    else if (!storedHash()) { tip.hidden = false; tip.textContent = 'This is only a simulation. Any password works, or just press Enter. Do not type a real one.'; opt.setAttribute('aria-expanded', 'true'); }
     card.append(av, hello, nm, form, opt, tip);
     const foot = mk('div', 'aur-foot'); foot.textContent = innerWidth > 700 ? 'Enter to sign in  ·  Esc to clear' : 'Northern sky';
     const wel = mk('div', 'aur-wel'); wel.setAttribute('aria-live', 'polite');

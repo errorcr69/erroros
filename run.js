@@ -134,7 +134,7 @@
   }
   $('clearCache').addEventListener('click', async function () {
     try { await caches.delete(CACHE_NAME); toast('Downloaded OS images cleared.'); }
-    catch (e) { toast('Could not clear the images: ' + e.message, true); }
+    catch (e) { console.warn(e); toast('Could not clear the images. Please try again.', true); }
     refreshCacheInfo();
   });
 
@@ -149,7 +149,7 @@
     var started = performance.now();
     for (var i = 0; i < parts.length; i++) {
       var res = await fetch('os/' + parts[i], { signal: abortCtl.signal });
-      if (!res.ok) throw new Error('Download failed: ' + parts[i] + ' (HTTP ' + res.status + ')');
+      if (!res.ok) { console.warn('download', parts[i], res.status); throw new Error('download'); }
       var reader = res.body && res.body.getReader ? res.body.getReader() : null;
       if (!reader) {
         var whole = new Uint8Array(await res.arrayBuffer());
@@ -185,9 +185,10 @@
   }
 
   async function gunzip(source) {
-    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack .gz files (no DecompressionStream). Try a current Chrome, Edge, Firefox or Safari.');
+    if (typeof DecompressionStream === 'undefined') throw Object.assign(new Error('no DecompressionStream'), { plain: 'This browser cannot open .gz files. Please update it, or use a newer one.' });
     var stream = (source instanceof Blob ? source : new Blob([source])).stream().pipeThrough(new DecompressionStream('gzip'));
-    return await new Response(stream).arrayBuffer();
+    try { return await new Response(stream).arrayBuffer(); }
+    catch (e) { throw Object.assign(e instanceof Error ? e : new Error('gunzip'), { plain: 'This file could not be unpacked. It may be damaged. Try downloading it again.' }); }
   }
 
   async function sha256Ok(ab, expect) {
@@ -250,7 +251,7 @@
       catalog = await r.json();
     } catch (e) {
       $('catalog').textContent = '';
-      $('catalog').appendChild(el('p', { cls: 'msg bad', text: 'Could not load the OS catalog (' + e.message + '). You can still boot your own file below.' }));
+      $('catalog').appendChild(el('p', { cls: 'msg bad', text: 'The list of systems could not load. Check your internet and reload the page. You can still start your own file below.' }));
       return;
     }
     renderCatalog();
@@ -335,8 +336,8 @@
 
   function askMismatch(entry) {
     return new Promise(function (resolve) {
-      $('loaderTitle').textContent = 'Checksum mismatch';
-      $('loaderSub').textContent = 'The downloaded ' + entry.name + ' image does not match its SHA-256 in catalog.json. It may be damaged or changed. You can still try to boot it.';
+      $('loaderTitle').textContent = 'This download looks damaged';
+      $('loaderSub').textContent = 'The file for ' + entry.name + ' is not exactly what we expected. Downloading it again usually helps. You can still try to start it.';
       setProgress(1);
       $('loaderActions').textContent = '';
       loaderAction('Boot anyway', function () { resolve(true); }, true);
@@ -344,10 +345,11 @@
     });
   }
 
-  function bootError(e) {
+  // plain words for the visitor; the technical reason goes to the console only
+  function bootError(e, text) {
     console.error(e);
     setStatus('Error');
-    showLoader('Could not start the PC', e && e.message ? e.message : String(e));
+    showLoader('Could not start the PC', text || (e && e.plain) || (navigator.onLine === false || /fetch|network|load failed|download/i.test(e && e.message) ? 'The download stopped. Check your internet and try again.' : 'Something went wrong while starting. Please go back and try again.'));
     setProgress(0);
     loaderAction('Back to menu', backToMenu, true);
   }
@@ -381,7 +383,7 @@
   }
 
   function startEmulator(opts, seq) {
-    if (typeof V86 !== 'function') { bootError(new Error('The emulator (vendor/v86/libv86.js) did not load.')); return; }
+    if (typeof V86 !== 'function') { bootError(new Error('v86 did not load'), 'The PC could not be loaded. Please reload the page and try again.'); return; }
     var drive = opts.drive;
     var cfg = {
       wasm_path: 'vendor/v86/v86.wasm', // v86 falls back to v86-fallback.wasm itself if this fails
@@ -427,7 +429,7 @@
     });
     em.add_listener('download-error', function (e) {
       if (em !== emulator) return;
-      bootError(new Error('Could not load ' + (e && e.file_name ? e.file_name : 'an emulator file') + '.'));
+      bootError(new Error('missing: ' + (e && e.file_name)), 'A part of the PC could not be loaded. Please reload the page and try again.');
     });
     em.add_listener('emulator-ready', function () {
       if (em !== emulator || seq !== bootSeq) return;
@@ -613,7 +615,7 @@
       else if (st.requestFullscreen) await st.requestFullscreen();
       else if (st.webkitRequestFullscreen) st.webkitRequestFullscreen();
       else toast('Fullscreen is not available here.', true);
-    } catch (e) { toast('Fullscreen was blocked: ' + e.message, true); }
+    } catch (e) { console.warn(e); toast('Full screen is not allowed here.', true); }
     setFocus(true);
   });
 
@@ -631,7 +633,7 @@
       var st = await emulator.save_state();
       download(new Blob([st], { type: 'application/octet-stream' }), 'erroros-' + safeName(current.name) + '-state.bin');
       toast('State saved (' + fmtSize(st.byteLength) + '). Load it with the same OS and RAM.');
-    } catch (e) { toast('Could not save state: ' + e.message, true); }
+    } catch (e) { console.warn(e); toast('Could not save it. Please try again.', true); }
   });
   $('tbLoad').addEventListener('click', function () { $('statePick').click(); });
   $('statePick').addEventListener('change', async function () {
@@ -645,7 +647,7 @@
       setStatus('Running'); pauseBtnLabel(false);
       toast('State loaded.');
       setFocus(true);
-    } catch (e) { toast('Could not load that state: ' + e.message + '. It must come from the same OS with the same RAM.', true, 7000); }
+    } catch (e) { console.warn(e); toast('That saved state could not be opened. It must come from the same system with the same memory size.', true, 7000); }
   });
 
   $('tbShot').addEventListener('click', function () {
@@ -657,7 +659,7 @@
       fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
         download(b, 'erroros-' + safeName(current.name) + '-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.png');
       });
-    } catch (e) { toast('Could not take a screenshot: ' + e.message, true); }
+    } catch (e) { console.warn(e); toast('Could not take a picture of the screen yet. Try again when something is showing.', true); }
   });
 
   function diskBuffer(which) {

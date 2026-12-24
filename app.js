@@ -757,9 +757,9 @@ function signinSection() {
 function appAbout(el) {
   el.append(h('div', { class: 'about' },
     h('h2', {}, 'ErrorOS'),
-    h('p', {}, 'Thirty years of desktops and phones, rebuilt by hand in plain HTML, CSS and JavaScript. No sign-up, no tracking, no downloads.'),
+    h('p', {}, 'Thirty years of desktops and phones, rebuilt by hand in plain HTML, CSS and JavaScript. No sign-up, no ads, no downloads.'),
     h('p', { class: 'muted' }, 'An independent fan project. Not affiliated with, endorsed by or connected to any operating-system or phone maker. All artwork is original.'),
-    h('p', { class: 'muted' }, 'Your files are saved only in this browser.')));
+    h('p', { class: 'muted' }, 'Your files are saved only in this browser. The owner of the site gets one short note per visit (device and browser, language, time zone, the page you came from and a rough area).')));
 }
 
 /* =====================================================================
