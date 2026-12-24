@@ -4088,7 +4088,7 @@ UPLOAD_OUT = VIDEO_OUT + AUDIO_OUT + PICTURE_OUT + ("zip",)
 UP_IN = ["-protocol_whitelist", "file", "-format_whitelist", MEDIA_DEMUXERS +
          ",tiff_pipe,apng,ico,psd_pipe,jpegxl_pipe,j2k_pipe,dds_pipe,au,voc"]
 TEXT_SUBS = ("subrip", "srt", "ass", "ssa", "webvtt", "mov_text", "text")
-MKV_SOUND = ("aac", "mp3", "mp2", "ac3", "eac3", "dts", "truehd", "mlp", "flac", "opus", "vorbis", "alac", "wavpack", "tta",
+MKV_SOUND = ("aac", "mp3", "mp2", "ac3", "eac3", "dts", "truehd", "mlp", "flac", "opus", "vorbis", "alac", "wavpack", "tta", "wmav1", "wmav2",
              "pcm_u8", "pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le", "pcm_f64le", "pcm_s16be", "pcm_s24be", "pcm_s32be")
 MAX_PIXELS = 64 * 1000 * 1000    # bigger pictures would need more memory than a small server has
 VIDEO_PIXELS = 36 * 1000 * 1000  # (a video keeps many pictures in memory at once: 8K is the most)
@@ -4330,7 +4330,8 @@ def clean_subs(text, name, d, plain=False):
     raw, out = os.path.join(d, "subs-in.txt"), os.path.join(d, "subs." + ext)
     text = text.replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff")
     # no real subtitle is that long, and it would take ages to look through (ffmpeg reads a whole .srt entry again for every "<")
-    if any(len(x) > SUB_LINE for x in text.split("\n")) or (kind != "ass" and any(len(x) > SUB_LINE for x in re.split(r"\n[ \t]*\n", text))):
+    # (an .ass drawing is one long line, which is quick to read)
+    if any(len(x) > (SUB_LINE if kind != "ass" else 20 * SUB_LINE) for x in text.split("\n")) or (kind != "ass" and any(len(x) > SUB_LINE for x in re.split(r"\n[ \t]*\n", text))):
         raise UploadError("No subtitles could be read from that subtitle file.")
     with open(raw, "w", encoding="utf-8", newline="\n") as f:
         f.write(usual_ass(text) if kind == "ass" else text)
@@ -4346,7 +4347,7 @@ def clean_subs(text, name, d, plain=False):
     # ffmpeg's subtitle filter guesses a file's type from its text, so a hidden playlist could make it open other
     # files: only text that starts and is built like real subtitles goes on
     text = read_text(out)
-    if any(len(x) > 2 * SUB_LINE for x in text.split("\n")):
+    if any(len(x) > (2 if kind != "ass" else 40) * SUB_LINE for x in text.split("\n")):
         raise UploadError("No subtitles could be read from that subtitle file.")
     if ext == "ass":
         keep, on = [], False
@@ -4448,8 +4449,8 @@ def upload_plan(u, fmt, subs, burn, look, dst, progress):
             deep = name in ("flac", "alac", "wavpack", "tta", "truehd") or str(name).startswith(("pcm_s24", "pcm_s32", "pcm_f"))
             a += ["-c:a", "pcm_s24le" if deep else "pcm_s16le", "-rf64", "auto"]
             if length:      # sound that isn't packed: its size is known exactly
-                most = 1 << 20
-                most += int(length * int(s.get("sample_rate") or 48000) * int(s.get("channels") or 2) * (3 if deep else 2) * 1.01)
+                most = 8 << 20
+                most += int(length * int(s.get("sample_rate") or 48000) * int(s.get("channels") or 2) * (3 if deep else 2) * 1.05)
         if fmt != "wav" and length:
             most = max(most, int(length * (int(s.get("sample_rate") or 48000) * int(s.get("channels") or 2) * 3 if fmt == "flac" else 41000)) + (8 << 20))
         same = fmt in ("flac", "wav") or {"mp3": "mp3", "m4a": "aac", "opus": "opus"}[fmt] == name
@@ -4460,7 +4461,7 @@ def upload_plan(u, fmt, subs, burn, look, dst, progress):
     if still:
         raise UploadError("This is a picture, not a video. Pick JPG, PNG or WEBP.")
     v, codec = video[0], video[0].get("codec_name")
-    keep_v, keep_a = fits(fmt, [v], audio) if fmt != "mkv" else (True, True)
+    keep_v, keep_a = fits(fmt, [v], audio) if fmt != "mkv" else (codec not in ("apng", "svq1", "svq3"), True)
     if burn:
         keep_v = False
     if not keep_v and not length:

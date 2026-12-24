@@ -4577,7 +4577,7 @@
       // (the page being scrolled: "busy". Read no styles and build nothing new for a box already drawn, until it settles
       // (0.3 s). Every box is redrawn as often as a few ms a frame allow, so its edge doesn't trail behind the page;
       // longer in a frame that took long anyway. The start of a scroll wakes the loop, its end redraws them all. A calm device:
-      // 5 times a second, from a copy of the wallpaper 1.6 s old at most. The link box keeps its own pace)
+      // 5 times a second, from the last copy of the wallpaper (new ones only while it changes). The link box keeps its own pace)
       let scrT = -1e9, late = 0;
       // (while it scrolls a scroll event comes every frame: gaps over 25 ms mean late frames, like a late timer below)
       addEventListener('scroll', () => { const now = performance.now(), g = now - scrT; if (g < 120) late += ((g > 25 ? 1 : 0) - late) * .2; scrT = now; clearTimeout(kT); kT = setTimeout(kick, calm ? 330 : 310); if (g > 300 && live) { clearTimeout(nxT); run(); } }, { capture: true, passive: true });
@@ -4664,7 +4664,7 @@
         let px = 0;
         try {
           const ts = performance.now();
-          if (!S || t - S.t > (calm ? (busy ? 1600 : 900) : short ? Math.max(500, 150 * gk) : busy ? Math.max(300, 150 * gk) : Math.max(150, 60 * gk)) || S.iw !== innerWidth || (S.ih !== innerHeight && (!quick || t - S.t > 100))) { S = sharp(0, innerHeight); S.t = t; S.iw = innerWidth; S.ih = innerHeight; if (window.edLight) pzTint(); T = null; }
+          if (!S || t - S.t > (calm ? (busy ? (scene.children.length > 1 || S.n > 1 ? 700 : 1e6) : 900) : short ? Math.max(500, 150 * gk) : busy ? Math.max(300, 150 * gk) : Math.max(150, 60 * gk)) || S.iw !== innerWidth || (S.ih !== innerHeight && (!quick || t - S.t > 100))) { S = sharp(0, innerHeight); S.t = t; S.n = scene.children.length; S.iw = innerWidth; S.ih = innerHeight; if (window.edLight) pzTint(); T = null; }
           if (needT && !T) T = soft();
           part.snap += performance.now() - ts;
           let drawn = 0;
