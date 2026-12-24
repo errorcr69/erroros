@@ -114,6 +114,8 @@ function Invoke-Limited($exe, $arguments, $seconds, $text) {
         $i.FileName = $exe; $i.Arguments = $arguments
         $i.UseShellExecute = $false; $i.CreateNoWindow = $true
         $i.RedirectStandardInput = $true; $i.RedirectStandardOutput = $true; $i.StandardOutputEncoding = [Text.Encoding]::UTF8
+        # a Windows console set to UTF-8 would put an invisible mark in front of $text, and curl refuses that
+        try { [Console]::InputEncoding = New-Object Text.UTF8Encoding($false) } catch { }
         $end = (Get-Date).AddSeconds($seconds)
         [void]$p.Start()
         $answer = $p.StandardOutput.ReadToEndAsync()
