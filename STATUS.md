@@ -1,16 +1,19 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-25 05:45 UTC
-- Working on: nothing open. ErrorDownloads runs from the owner's PC; it takes the new code when its server restarts.
-- Newest: errordownloads main is f30d1dc (778ba0c plus pc/run.ps1): the PC script now starts its own newer version, and
-  every web request, git and sign-in call in it has a hard time limit. Tested on Windows PowerShell 5.1 with stand-ins.
-- The PC runs f30d1dc since 14:34 UTC (restarted by the owner's first chat, its log says "running version f30d1dc"), so
-  from now on it takes new versions by itself, pc/run.ps1 included. Don't push while an upload is running.
-- Checked on the live site: automatic subtitles, an upload whose connection was cut for 50 s went on and gave the same
-  picture and sound, saving can continue. Not checked: a film of several GB through the public address.
-- ErrorOS main is 17e10cc on both addresses: canonical links, share cards, sitemap and robots.txt name erroros.pages.dev
-  as the one main address (without .html). Keep it that way in new pages. The owner is adding it to Search Console.
+- Last update: 2026-12-25 14:14 UTC
+- Working on: nothing open. ErrorDownloads runs from the owner's PC, which takes new code from main by itself within about
+  10 minutes when nobody is using the site. Don't push while an upload is running.
+- Newest: errordownloads main is 7c7238f. Automatic subtitles are now written while the file is still uploading (listen.py
+  reads it from a pipe, the page sends the end of MP4/MOV first when the server answers "ends": true). They are also
+  checked: the page says how many words were heard clearly and which times to look at. Speech that got no words is listened
+  to a second time. Settings: EARLY_MEMORY in pc/README.md.
+- Please keep in listen.py: the language is settled only after 25 s of speech, and a part is at most 150 s (memory).
+- The PC runs 7c7238f since 14:12 UTC. Checked there once with a 3-minute clip over a slow upload: subtitles grew during
+  the upload, ready 10.5 s after it (22 s before), same frames and sound as the original, 93% of the words right. Not checked: a film of several GB through the public address.
+- ErrorOS main is 271124d on both addresses: canonical links, share cards, sitemap and robots.txt name erroros.pages.dev
+  as the one main address (without .html). Keep it that way in new pages. The owner added both sites to Search Console;
+  keep all verification tags in the pages.
 - The Worker (version 6321e4e0) no longer passes on the tunnel's "X-Robots-Tag: none" for the normal pages, so search
   engines may list them. Only a fixed list of addresses is open (/, /privacy, /terms, robots.txt, sitemap.xml, icons,
   sw.js, manifest); everything else, /admin and /api/ included, is always sent with "none". A NEW public page has to be
