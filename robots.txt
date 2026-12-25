@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://errorcr69.github.io/erroros/sitemap.xml
+Sitemap: https://erroros.pages.dev/sitemap.xml
