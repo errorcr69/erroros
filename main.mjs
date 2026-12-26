@@ -1,0 +1,111 @@
+// Sits in front of the existing Worker ("front") and changes nothing while the downloader answers.
+// Only when it doesn't: the page still opens (a saved copy with an "offline" note), the AI chat goes on (chat.mjs), and
+// starting something else says so in plain words instead of showing Cloudflare's error 530.
+import front from './front.mjs';
+import { chat } from './chat.mjs';
+import PAGE from './page.bin';
+import BANNER from './banner.bin';
+import PRIVACY from './privacy.bin';
+import TERMS from './terms.bin';
+
+const OFFLINE = 'The downloader is offline right now. Please try again later.';
+const PAGE_WAIT = 10000;   // the page itself: don't let a half-dead connection keep a visitor waiting longer
+const DOCS = { '/': [PAGE, BANNER], '/index.html': [PAGE, BANNER], '/privacy': [PRIVACY], '/terms': [TERMS] };
+const HEAD = {
+  'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin', 'Strict-Transport-Security': 'max-age=31536000',
+  'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self)', 'X-ED-Offline': '1',
+};
+
+// The PC's free tunnel puts "X-Robots-Tag: none" on every answer, and that keeps the whole site out of search engines.
+// Only these addresses may be listed. Everything else (/admin, /api/, /health, anything new) stays hidden, also if the
+// tunnel stops sending it.
+const LISTED = new Set(['/', '/privacy', '/terms', '/robots.txt', '/sitemap.xml', '/manifest.webmanifest', '/sw.js',
+  '/favicon.ico', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png']);
+function robots(r, path) {
+  if (LISTED.has(path)) r.headers.delete('X-Robots-Tag'); else r.headers.set('X-Robots-Tag', 'none');
+  return r;   // (only the headers: a running download goes through untouched)
+}
+
+// Requests that START something. Questions about a job that already runs (…?id=) are left alone: the page keeps asking
+// through a short break by itself, and a clear "offline" answer would make it give up a download that is still fine.
+function starts(req, url) {
+  const p = url.pathname;
+  if (p === '/api/start' || p === '/api/convert' || p === '/api/upload/new' || p === '/api/suggest' || p === '/api/chat') return true;
+  return ['/api/info', '/api/playlist', '/api/photos', '/api/subfiles', '/api/aisubs'].includes(p)
+    && url.searchParams.has('url') && !url.searchParams.has('id');
+}
+
+function reply(parts, type, status, method) {
+  return new Response(method === 'HEAD' ? null : new Blob(parts).stream(), { status, headers: { ...HEAD, 'Content-Type': type } });
+}
+
+const noAnswer = r => !r || r.status === 502 || r.status === 504 || (r.status >= 520 && r.status <= 530);
+const own = r => /json/i.test(r.headers.get('Content-Type') || '');   // the server's own error message, not Cloudflare's page
+
+const json = (body, status) => reply([JSON.stringify(body)], 'application/json; charset=utf-8', status, 'POST');
+
+// Can the owner's computer answer the chat? Asked before a question is sent there, and remembered for some seconds.
+let pc = { ok: false, until: 0 };
+async function pcChats(req, env, ctx) {
+  if (Date.now() < pc.until) return pc.ok;
+  const headers = new Headers();
+  for (const k of ['CF-Connecting-IP', 'User-Agent']) if (req.headers.has(k)) headers.set(k, req.headers.get(k));
+  const look = async () => {
+    const r = await front.fetch(new Request(new URL('/health', req.url), { headers }), env, ctx), t = r.status === 200 ? await r.text() : '';
+    return t.startsWith('ok') && !/\bchat=off\b/.test(t);
+  };
+  let timer;
+  const ok = await Promise.race([look().catch(() => false), new Promise(res => { timer = setTimeout(res, 5000, false); })]);
+  clearTimeout(timer);
+  pc = { ok, until: Date.now() + (ok ? 20000 : 10000) };
+  return ok;
+}
+
+async function chatting(req, env, ctx) {
+  let kept = null;
+  if (await pcChats(req, env, ctx)) {
+    // a normal question is kept until it is answered, so it can still be answered here if the computer goes away right now
+    const n = Number(req.headers.get('Content-Length')) || 0, small = n > 0 && n < 2e6;
+    let r = null;
+    try {
+      if (small) kept = await req.arrayBuffer();
+      r = await front.fetch(small ? new Request(req.url, { method: 'POST', headers: req.headers, body: kept }) : req, env, ctx);
+    } catch (e) {}
+    if (r && (!noAnswer(r) || own(r))) return r;
+    pc = { ok: false, until: Date.now() + 10000 };
+    if (!small) return json({ error: 'The AI lost its connection for a moment. Please press Try again.', kind: 'offline' }, 502);
+  }
+  const a = await chat(req, env, kept && new TextDecoder().decode(kept));
+  return json(a.body, a.status);
+}
+
+export default {
+  ...front,
+  async fetch(req, env, ctx) {
+    return robots(await serve(req, env, ctx), new URL(req.url).pathname);
+  },
+};
+
+async function serve(req, env, ctx) {
+  const url = new URL(req.url), read = req.method === 'GET' || req.method === 'HEAD';
+  const doc = read && Object.hasOwn(DOCS, url.pathname) ? DOCS[url.pathname] : null;
+  const health = read && url.pathname === '/health';
+  if (env.AI && req.method === 'POST' && url.pathname === '/api/chat') return chatting(req, env, ctx);
+  let r = null, problem = null, timer;
+  try {
+    const answer = Promise.resolve(front.fetch(req, env, ctx));
+    if (doc) {
+      answer.catch(() => {});   // (if it fails after we stopped waiting)
+      r = await Promise.race([answer, new Promise(res => { timer = setTimeout(res, PAGE_WAIT, null); })]);
+    } else r = await answer;
+  } catch (e) { problem = e; }
+  clearTimeout(timer);
+  if (r && (doc ? r.status < 500 : !noAnswer(r) || own(r))) return r;
+  // 503 = "not available for now": it looks the same to visitors, while search engines and the PC's own check see the truth
+  if (doc) return reply(doc, 'text/html; charset=utf-8', doc.length > 1 ? 503 : 200, req.method);
+  if (health) return reply(['offline\n'], 'text/plain; charset=utf-8', 503, req.method);
+  if (starts(req, url)) return reply([JSON.stringify({ error: OFFLINE, kind: 'offline' })], 'application/json; charset=utf-8', 502, req.method);
+  if (problem) throw problem;
+  return r;
+}

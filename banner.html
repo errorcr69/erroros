@@ -1,0 +1,38 @@
+
+<style>
+#ed-off { box-sizing: border-box; width: 100%; margin: 0 0 16px; padding: 14px 18px; border-radius: 20px; display: flex; gap: 12px; align-items: flex-start; text-align: left;
+  background: rgba(10,12,22,.86); border: 1px solid rgba(255,196,92,.6); color: #fff; font-size: 15px; line-height: 1.45; text-shadow: none; }
+#ed-off i { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #ffc45c; }
+#ed-off b { display: block; font-weight: 650; }
+#ed-off span { color: rgba(255,255,255,.86); }
+html.eb #ed-off { background: none; border: 0; margin: 0 0 16px; padding: 14px 18px; }
+#ed-off.back { border-color: rgba(75,224,160,.75); } #ed-off.back i { background: #4be0a0; }
+</style>
+<script>
+(() => {
+  const form = document.getElementById('form');
+  if (!form || document.getElementById('ed-off')) return;
+  const make = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+  const box = make('div'), words = make('div'), title = make('b', 'The downloader is offline right now'),
+    more = make('span', "The AI chat below still works, but downloads and converting don't until it's back. This page keeps checking and will tell you here.");
+  box.id = 'ed-off'; box.className = 'msg'; box.setAttribute('role', 'status');
+  words.append(title, more); box.append(make('i'), words); form.before(box);
+  let good = 0, timer = 0, asking = false;
+  async function check() {
+    clearTimeout(timer);
+    if (asking) return;
+    if (document.hidden) return;   // (asked again when the visitor comes back to this tab)
+    asking = true;
+    try { const r = await fetch('/health', { cache: 'no-store' }); good = r.ok && (await r.text()).startsWith('ok') ? good + 1 : 0; } catch (e) { good = 0; }
+    asking = false;
+    if (good < 2) { timer = setTimeout(check, good ? 3000 : 20000); return; }   // two good answers in a row: really back
+    document.removeEventListener('visibilitychange', check);
+    box.className = 'msg back'; title.textContent = 'The downloader is back'; more.textContent = 'Paste your link and press Fetch.';
+    const err = document.getElementById('error');
+    if (err && /offline right now/.test(err.textContent)) err.classList.add('hidden');
+    setTimeout(() => box.remove(), 15000);
+  }
+  document.addEventListener('visibilitychange', check);
+  timer = setTimeout(check, 5000);
+})();
+</script>
