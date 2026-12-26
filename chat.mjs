@@ -53,13 +53,19 @@ export function visitor(req) {
 
 // 60 questions a day for one visitor, so one person can't use up everybody's free amount. Only a scrambled form of the
 // address is kept, for two days. If the counter itself doesn't work, the question is answered anyway.
+// (Questions that arrive together would all read the same old number, so this helper also counts them itself, at once.)
+const mine = new Map();
 async function dayOk(env, who, now) {
   if (!env.CHAT_DAY) return true;
+  const day = new Date(now).toISOString().slice(0, 10), id = day + ' ' + who, here = (mine.get(id) || 0) + 1;   // (the free amount is new at 00:00 UTC too)
+  if (mine.size > 5000) mine.clear();
+  mine.set(id, here);
+  if (here > VISITOR_DAY) return false;
   try {
-    const day = new Date(now).toISOString().slice(0, 10);          // (the free amount is new at 00:00 UTC too)
     const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(day + ' ' + who));
     const key = day + ':' + [...new Uint8Array(sum)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
-    const n = Number(await env.CHAT_DAY.get(key)) || 0;
+    const n = Math.max(Number(await env.CHAT_DAY.get(key)) || 0, here - 1);
+    mine.set(id, Math.max(mine.get(id) || 0, n + 1));
     if (n >= VISITOR_DAY) return false;
     await env.CHAT_DAY.put(key, String(n + 1), { expirationTtl: 172800 }).catch(() => {});
   } catch (e) { console.log('chat counter', str(e && e.message).slice(0, 200)); }
@@ -86,7 +92,7 @@ async function collect(env, messages, end) {
   let room = TEXT_MAX, notes = 1500, pics = 0, pdfs = 0;
   const cut = (text, most = Infinity) => {
     const [short, used] = start(text, Math.min(room, most)); room -= used;
-    return short.length < text.length ? short + '\n(The rest was too long and was left out.)' : short;
+    return short.length < text.length ? short + '\n(The rest was too long and was left out: you have only seen the beginning. Say so when it matters for the answer.)' : short;
   };
   for (const m of messages.slice(-14).reverse()) {
     if (!m || typeof m !== 'object' || Array.isArray(m)) continue;
@@ -116,11 +122,11 @@ async function collect(env, messages, end) {
     }
     if (text) words.push(text);
     if (!words.length && !images.length) continue;
-    const joined = words.join('\n\n');
+    const joined = words.join('\n\n').toWellFormed();          // (a cut can go through the middle of an emoji)
     out.unshift({ role: me ? 'user' : 'assistant', content: images.length ? [{ type: 'text', text: joined || 'What is in this picture?' }, ...images] : joined });
   }
   while (out.length && out[0].role !== 'user') out.shift();      // the conversation must start with the visitor
-  return { msgs: out, pics: pics > 0 };
+  return { msgs: out, pics: pics > 0, used: TEXT_MAX - room };
 }
 
 export function answerText(d) {
@@ -132,12 +138,16 @@ export function answerText(d) {
   return text && one && one.finish_reason === 'length' ? text + '\n\n*(That was the longest answer I can give at once. Write "go on" for the rest.)*' : text;
 }
 
-async function think(env, messages, end) {
-  const { msgs, pics } = await collect(env, messages, end);
+async function think(env, messages, end, who, now) {
+  const { msgs, pics, used } = await collect(env, messages, end);
+  // a long text costs the AI more: it counts as up to 4 questions (saved with this visitor's next one)
+  const id = new Date(now).toISOString().slice(0, 10) + ' ' + who, more = Math.floor(used / 8000);
+  if (more && env.CHAT_DAY) mine.set(id, (mine.get(id) || 0) + more);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return fail(400, 'Please type a message.');
   const today = new Date(Date.now() + 19800000).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });   // (the date in India)
   const system = { role: 'system', content: SYSTEM + ' Today is ' + today + '.' };
   // first the good one, then the spare one, then the good one again
+  let blank = 0;                                                  // (an empty answer: one more try, not two)
   for (const model of [MODEL, SPARE, MODEL]) {
     const left = end - Date.now();
     if (left < 5000) break;
@@ -149,6 +159,7 @@ async function think(env, messages, end) {
       const text = answerText(await soon(env.AI.run(model, ask), Math.min(45000, left)));
       if (text) return { status: 200, body: { reply: text, sources: [] } };
       console.log('chat', model, 'empty answer');
+      if (blank++) break;
     } catch (e) {
       const why = str(e && e.message); console.log('chat', model, why.slice(0, 300));
       if (/\b(3036|4006)\b|daily free allocation|used up your/i.test(why)) return EMPTY_DAY();
@@ -159,9 +170,22 @@ async function think(env, messages, end) {
   return BUSY();
 }
 
-// One question from the page -> { status, body }
-export async function chat(req, env, text) {
-  const end = Date.now() + ALL_TIME;
+const TOO_BIG = () => fail(413, 'The files in this chat are too big for the AI right now (about 5 MB together, older ones count too). Press New chat and send only what you need.');
+const WRONG = () => fail(400, "That request didn't work. Please try again.");
+// the body as text, or null as soon as it is over the limit (a sender may not say how big it is)
+async function read(req) {
+  const n = Number(req.headers.get('Content-Length')) || 0;
+  if (n > MOST_BODY) return null;
+  if (n) return req.text();
+  const bits = []; let got = 0;
+  if (req.body) for await (const b of req.body) { if ((got += b.byteLength) > MOST_BODY) return null; bits.push(b); }
+  return new Blob(bits).text();
+}
+// big questions being answered right now: this helper has 128 MB for everybody, so there is room for about 20 MB of them
+const open = new Set();
+
+// One question from the page -> { status, body }. text: its body, if it was read already; began: when it arrived
+export async function chat(req, env, text, began = 0) {
   if (req.headers.get('Origin') !== new URL(req.url).origin) return fail(403, 'Please use the chat on the errordownloads page.');
   const who = visitor(req);
   if (env.CHAT_RATE) {
@@ -169,15 +193,21 @@ export async function chat(req, env, text) {
     try { calm = (await env.CHAT_RATE.limit({ key: who })).success; } catch (e) {}
     if (!calm) return fail(429, "You're sending messages very fast. Please wait a minute.");
   }
-  if (text == null) {
-    const n = Number(req.headers.get('Content-Length')) || 0;
-    if (n > MOST_BODY) return fail(413, 'Those files are too big right now. Please attach smaller ones, up to about 5 MB together.');
-    text = await req.text();
-  }
-  if (!text || text.length > MOST_BODY) return fail(413, 'Those files are too big right now. Please attach smaller ones, up to about 5 MB together.');
+  if (text == null) { try { text = await read(req); } catch (e) { return fail(400, "The message didn't arrive completely. Please press Try again."); } }
+  if (text === null || text.length > MOST_BODY) return TOO_BIG();
   let q;
-  try { q = JSON.parse(text); } catch (e) { return fail(400, "That request didn't work. Please try again."); }
-  if (!q || !Array.isArray(q.messages)) return fail(400, "That request didn't work. Please try again.");
-  if (!await dayOk(env, who, Date.now())) return fail(429, "You've asked the most questions one visitor can ask in a day. Please come back tomorrow.");
-  return think(env, q.messages, end);
+  try { q = JSON.parse(text); } catch (e) { return WRONG(); }
+  if (!q || !Array.isArray(q.messages)) return WRONG();
+  if (!q.messages.length) return fail(400, 'Please type a message.');
+  // the time starts when the message is here: a slow upload doesn't use up the AI's time
+  const now = Date.now(), end = began ? Math.max(began + ALL_TIME, now + 40000) : now + ALL_TIME, me = { size: text.length, end, who };
+  // (one visitor holds at most 12 of the 20 MB, so somebody else's photo always fits beside them)
+  let sum = me.size, own = me.size;
+  for (const o of open) if (o.end < now) open.delete(o); else { sum += o.size; if (o.who === who) own += o.size; }
+  if (me.size > 1e6 && (sum > 20e6 || own > 12e6)) return BUSY();
+  open.add(me); text = null;                              // (the place is taken before anything is waited for)
+  try {
+    if (!await dayOk(env, who, now)) return fail(429, "You've asked the most questions one visitor can ask in a day. Please come back tomorrow.");
+    return await think(env, q.messages, end, who, now);
+  } catch (e) { console.log('chat', str(e && e.message).slice(0, 200)); return WRONG(); } finally { open.delete(me); }
 }

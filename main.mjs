@@ -2,7 +2,7 @@
 // Only when it doesn't: the page still opens (a saved copy with an "offline" note), the AI chat goes on (chat.mjs), and
 // starting something else says so in plain words instead of showing Cloudflare's error 530.
 import front from './front.mjs';
-import { chat } from './chat.mjs';
+import { chat, visitor } from './chat.mjs';
 import PAGE from './page.bin';
 import BANNER from './banner.bin';
 import PRIVACY from './privacy.bin';
@@ -62,21 +62,26 @@ async function pcChats(req, env, ctx) {
   return ok;
 }
 
+// visitors whose big question just got lost on the way to the computer: for a minute theirs are answered here, if they fit
+const lost = new Map();
 async function chatting(req, env, ctx) {
-  let kept = null;
-  if (await pcChats(req, env, ctx)) {
+  let kept = null, began = 0;
+  const who = visitor(req), size = Number(req.headers.get('Content-Length')) || 0;
+  if (!(size && size <= 8e6 && lost.get(who) > Date.now()) && await pcChats(req, env, ctx)) {
+    began = Date.now();
     // a normal question is kept until it is answered, so it can still be answered here if the computer goes away right now
     const n = Number(req.headers.get('Content-Length')) || 0, small = n > 0 && n < 2e6;
     let r = null;
+    if (small) try { kept = await req.arrayBuffer(); } catch (e) { return json({ error: "The message didn't arrive completely. Please press Try again." }, 400); }
     try {
-      if (small) kept = await req.arrayBuffer();
       r = await front.fetch(small ? new Request(req.url, { method: 'POST', headers: req.headers, body: kept }) : req, env, ctx);
     } catch (e) {}
     if (r && (!noAnswer(r) || own(r))) return r;
-    pc = { ok: false, until: Date.now() + 10000 };
+    pc.until = 0;   // (the next question asks the computer again; one that fails alone doesn't count against it)
+    if (!small) { if (lost.size > 1000) lost.clear(); lost.set(who, Date.now() + 60000); }
     if (!small) return json({ error: 'The AI lost its connection for a moment. Please press Try again.', kind: 'offline' }, 502);
   }
-  const a = await chat(req, env, kept && new TextDecoder().decode(kept));
+  const a = await chat(req, env, kept && new TextDecoder().decode(kept), kept ? began : 0);
   return json(a.body, a.status);
 }
 
