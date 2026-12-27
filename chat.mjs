@@ -126,13 +126,17 @@ async function lookUp(words, ms) {
   if (old && old.until > Date.now()) return old;
   const w = encodeURIComponent(q);
   const get = () => fetch(`${WIKI}&gsrsearch=${w}&srsearch=${w}`, { headers: { 'User-Agent': 'chat-lookup/1.0 (small website helper)' }, signal: AbortSignal.timeout(ms) });
-  let r = await get().catch(e => { if (e && e.name === 'TimeoutError') throw e; return null; });
-  if (!r || r.status === 429 || r.status >= 500) {          // (too many at once, or a hiccup: once more after a moment)
-    const wait = Math.min(3000, (r && Number(r.headers.get('Retry-After')) * 1000) || 900);
+  // (Wikipedia lets one address ask only so often, and this helper shares its address with others: up to two more tries)
+  let r = null;
+  for (let go = 0; go < 3; go++) {
+    r = await get().catch(e => { if (e && e.name === 'TimeoutError') throw e; return null; });
+    if (r && r.status !== 429 && r.status < 500) break;
+    if (go === 2) break;
+    const wait = Math.min(3000, Math.max((r && Number(r.headers.get('Retry-After')) * 1000) || 0, 900 + go * 900));
     if (r && r.body) await r.body.cancel().catch(() => {});
     await new Promise(res => setTimeout(res, wait));
-    r = await get();
   }
+  if (!r) throw new Error('wikipedia: no answer');
   if (!r.ok) throw new Error('wikipedia ' + r.status);
   const d = (await r.json()).query || {}, pages = (Array.isArray(d.pages) ? d.pages : []).sort((a, b) => a.index - b.index);
   const parts = [], sources = [];
@@ -238,7 +242,7 @@ async function think(env, messages, end, who, now, say) {
       if (env.CHAT_DAY) mine.set(id, (mine.get(id) || 0) + 1);    // (a lookup costs about as much as a question)
       const got = await Promise.all(words.map(w => lookUp(w, 6000).catch(e => { console.log('chat lookup', str(e && e.message).slice(0, 200)); return null; })));
       got.forEach((g, i) => {
-        facts.push(`Looked up: ${words[i].slice(0, 150)}\n` + (g ? g.text || 'Nothing was found.' : "The lookup didn't work just now."));
+        facts.push(`Looked up: ${words[i].slice(0, 150)}\n` + (g ? g.text || 'Nothing was found.' : "The lookup didn't work just now. Say in a few words that you couldn't check it right now, then what you last knew. Your memory is older than today's date: don't say that something hasn't happened yet, or has no result, only because you don't know it."));
         for (const x of g ? g.sources : []) if (sources.length < 4 && !sources.some(y => y.url === x.url)) sources.push(x);
       });
     }
