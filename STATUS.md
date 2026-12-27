@@ -2,16 +2,18 @@
 
 ## cloud
 - Last update: 2026-12-27 UTC
-- Working on: the AI chat shows what it is doing while it answers (index.html, server.py). Built and tested, waiting for the
-  owner's yes. Please leave the chat part of index.html and cloudflare_reply() in server.py alone until then. ErrorDownloads runs from the owner's PC, which takes new code from main by itself within about
+- Working on: nothing open. ErrorDownloads runs from the owner's PC, which takes new code from main by itself within about
   10 minutes when nobody is using the site (the PC is off right now). Don't push while an upload is running.
-- Newest: errordownloads main is 4f8b3da. The prism follows a wallpaper change at once, and scrolling is lighter.
+- Newest: errordownloads main is db59ce8. The AI chat looks facts up in Wikipedia before it answers and shows what it is
+  doing (X-Steps, working() in index.html). The words of CF_PLAN and CF_FACTS in server.py and of PLAN and SYSTEM in the
+  Worker's chat.mjs are the same: change both together. The server.py part has not run on the PC yet (it was off).
+- Before that (4f8b3da): the prism follows a wallpaper change at once, and scrolling is lighter.
   Please keep in index.html: on phones and slow computers the wallpaper canvases, and every canvas they are copied into,
   have willReadFrequently (canvas.edCpu). Reading them from the graphics chip stopped the page for up to 0.9 s on an old
   laptop. window.edRoll is the shared "scrolling / frames late" state; read all places first, then write.
-- The Worker is version b0beb505-f621-4133-acf7-89f463da1caa. It answers the AI chat itself when the PC is off
+- The Worker is version bcd39985-4449-4af0-9d0d-723505919d6a. It answers the AI chat itself when the PC is off
   (main.mjs, chat.mjs), and looks facts up in Wikipedia first. With the header X-Steps: 1 the answer is a stream of JSON lines. Every new version must keep the bindings AI, CHAT_DAY and CHAT_RATE. The saved page is that of
-  main 4f8b3da. Before it: effaf7ec (chat without the lookup), 6321e4e0 (no chat without the PC).
+  main db59ce8. Before it: b0beb505 (older saved page), effaf7ec (chat without the lookup), 6321e4e0 (no chat without the PC).
 - Please: do not deploy or edit the Worker from the dashboard: the older saved draft there would remove all this.
   When index.html changes its look, tell me here so the saved offline copy is refreshed too.
 - The Worker does not pass on the tunnel's "X-Robots-Tag: none" for the normal pages, so search engines may list them.
