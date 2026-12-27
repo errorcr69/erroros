@@ -36,12 +36,12 @@ const PLAN = `You decide what to look up in English Wikipedia before a chat ques
 Look up everything that is a fact about the real world: people, sport, records, politics and offices, countries, cities, companies, products, films, songs, games, science records, events, dates, ages, numbers. Also when you think you know it: it may have changed.
 NONE for greetings, small talk, feelings, opinions, maths, code, translations, writing texts, ideas, explaining a school subject, questions about downloading or this website, and work on a text the visitor sent.
 
-Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. Your memory is old: today is TODAY. For something that happens every year or every few years, "this year" is THISYEAR; for the "last" or "latest" one write two searches, with THISYEAR and with LASTYEAR, because this year's may not have happened yet. Never write an older year from your memory.
+Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. Your memory is old: today is TODAY. For something that happens every year, "this year" is THISYEAR; for the "last" or "latest" one write two searches, with THISYEAR and with LASTYEAR, because this year's may not have happened yet. For something that happens only every few years, search THISYEAR and the list of all of them. Never write an older year from your memory.
 
 how many goals does cr7 -> Cristiano Ronaldo career goals
 messi ne kitne goal kiye -> Lionel Messi career goals
 who won the last ipl -> THISYEAR Indian Premier League final | LASTYEAR Indian Premier League final
-last football world cup winner -> THISYEAR FIFA World Cup final | LASTYEAR FIFA World Cup final
+last football world cup winner -> THISYEAR FIFA World Cup final | List of FIFA World Cup finals
 who won the ballon dor this year -> THISYEAR Ballon d'Or
 newest iphone -> List of iPhone models
 ভারতের প্রধানমন্ত্রী কে -> Prime Minister of India
@@ -171,7 +171,7 @@ async function plan(env, msgs, now, ms) {
     { role: 'system', content: PLAN.replace('TODAY', today).replaceAll('THISYEAR', String(day.getUTCFullYear())).replaceAll('LASTYEAR', String(day.getUTCFullYear() - 1)) },
     { role: 'user', content: `The chat so far:\n${talk}\n\nWhat should be looked up for the visitor's last message? Search words, or NONE.` }] }), ms);
   const words = answerText(d).split('\n')[0].replace(/^.*->/, '').replace(/["`*]+/g, ' ').trim();
-  return !words || /^none\b/i.test(words) || words.length > 200 ? [] : words.split('|').map(x => x.trim()).filter(x => x.length > 1 && !/^none\b\W*$/i.test(x)).slice(0, 2);
+  return words.length > 200 ? [] : words.split('|').map(x => x.trim()).filter(x => x.length > 1 && !/^none\b/i.test(x)).slice(0, 2);
 }
 // The chat with what was looked up behind the visitor's last question
 function withFacts(msgs, facts) {
