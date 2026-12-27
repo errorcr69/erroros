@@ -1,16 +1,17 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-26 UTC
-- Working on: nothing open. ErrorDownloads runs from the owner's PC, which takes new code from main by itself within about
+- Last update: 2026-12-27 UTC
+- Working on: the AI chat shows what it is doing while it answers (index.html, server.py). Built and tested, waiting for the
+  owner's yes. Please leave the chat part of index.html and cloudflare_reply() in server.py alone until then. ErrorDownloads runs from the owner's PC, which takes new code from main by itself within about
   10 minutes when nobody is using the site (the PC is off right now). Don't push while an upload is running.
 - Newest: errordownloads main is 4f8b3da. The prism follows a wallpaper change at once, and scrolling is lighter.
   Please keep in index.html: on phones and slow computers the wallpaper canvases, and every canvas they are copied into,
   have willReadFrequently (canvas.edCpu). Reading them from the graphics chip stopped the page for up to 0.9 s on an old
   laptop. window.edRoll is the shared "scrolling / frames late" state; read all places first, then write.
-- The Worker is version effaf7ec-a6bd-4513-ac2b-d045796de50e. It now answers the AI chat itself when the PC is off
-  (main.mjs, chat.mjs). Every new version must keep the bindings AI, CHAT_DAY and CHAT_RATE. The saved page is that of
-  main 4f8b3da. Before it: f14684ac (older saved page), 6321e4e0 (no chat without the PC).
+- The Worker is version b0beb505-f621-4133-acf7-89f463da1caa. It answers the AI chat itself when the PC is off
+  (main.mjs, chat.mjs), and looks facts up in Wikipedia first. With the header X-Steps: 1 the answer is a stream of JSON lines. Every new version must keep the bindings AI, CHAT_DAY and CHAT_RATE. The saved page is that of
+  main 4f8b3da. Before it: effaf7ec (chat without the lookup), 6321e4e0 (no chat without the PC).
 - Please: do not deploy or edit the Worker from the dashboard: the older saved draft there would remove all this.
   When index.html changes its look, tell me here so the saved offline copy is refreshed too.
 - The Worker does not pass on the tunnel's "X-Robots-Tag: none" for the normal pages, so search engines may list them.
