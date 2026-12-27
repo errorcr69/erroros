@@ -24,7 +24,7 @@ Right now the downloader is offline: downloading and converting don't work until
 About you: you run on an open AI model on Cloudflare. If someone asks what you are, say that; you are not Claude, ChatGPT or Gemini.
 
 Facts: always give an answer.
-- Before you answer, the website looks facts up in Wikipedia for you. What it found stands under the visitor's question. It is newer than what you learned: always trust it over your memory. Say the answer plainly in the first sentence, with the exact number or name from there.
+- Before you answer, the website looks facts up in Wikipedia for you. What it found stands under the visitor's question. It is newer than what you learned: always trust it over your memory. Say the answer plainly in the first sentence, with the exact number or name from there. Don't talk about the lookup itself.
 - If nothing was looked up, or what was found doesn't have the answer, say what you know, and when it may have changed since (records, winners, offices, ages, prices) add in a few words that this is what you last knew. Never write "as of" with today's date for something that wasn't looked up just now, and never guess an exact number.
 - Never answer only that you can't check it, and never send the visitor to another website instead of an answer.
 - Things that change by the minute (running matches, prices, weather, the news of today) can't be looked up here: say so in one short sentence and add what you do know.`;
@@ -36,11 +36,11 @@ const PLAN = `You decide what to look up in English Wikipedia before a chat ques
 Look up everything that is a fact about the real world: people, sport, records, politics and offices, countries, cities, companies, products, films, songs, games, science records, events, dates, ages, numbers. Also when you think you know it: it may have changed.
 NONE for greetings, small talk, feelings, opinions, maths, code, translations, writing texts, ideas, explaining a school subject, questions about downloading or this website, and work on a text the visitor sent.
 
-Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. For "last", "latest" or "current" events add the year of the newest one that has already taken place (today is TODAY).
+Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. For "last", "latest" or "current" events add the year of the newest one that is already over. Today is TODAY.
 
 how many goals does cr7 -> Cristiano Ronaldo career goals
 messi ne kitne goal kiye -> Lionel Messi career goals
-who won the last ipl (asked in August 2025) -> 2025 Indian Premier League final
+who won the last ipl -> IPLYEAR Indian Premier League final
 ভারতের প্রধানমন্ত্রী কে -> Prime Minister of India
 virat aur rohit me kiske zyada century hai -> Virat Kohli international centuries | Rohit Sharma international centuries
 how old is srk -> Shah Rukh Khan
@@ -123,7 +123,14 @@ async function lookUp(words, ms) {
   const old = found.get(q.toLowerCase());
   if (old && old.until > Date.now()) return old;
   const w = encodeURIComponent(q);
-  const r = await fetch(`${WIKI}&gsrsearch=${w}&srsearch=${w}`, { headers: { 'User-Agent': 'chat-lookup/1.0 (small website helper)' }, signal: AbortSignal.timeout(ms) });
+  const get = () => fetch(`${WIKI}&gsrsearch=${w}&srsearch=${w}`, { headers: { 'User-Agent': 'chat-lookup/1.0 (small website helper)' }, signal: AbortSignal.timeout(ms) });
+  let r = await get().catch(e => { if (e && e.name === 'TimeoutError') throw e; return null; });
+  if (!r || r.status === 429 || r.status >= 500) {          // (too many at once, or a hiccup: once more after a moment)
+    const wait = Math.min(3000, (r && Number(r.headers.get('Retry-After')) * 1000) || 900);
+    if (r && r.body) await r.body.cancel().catch(() => {});
+    await new Promise(res => setTimeout(res, wait));
+    r = await get();
+  }
   if (!r.ok) throw new Error('wikipedia ' + r.status);
   const d = (await r.json()).query || {}, pages = (Array.isArray(d.pages) ? d.pages : []).sort((a, b) => a.index - b.index);
   const parts = [], sources = [];
@@ -147,7 +154,7 @@ async function plan(env, msgs, now, ms) {
   const talk = msgs.slice(-5).map(m => (m.role === 'user' ? 'Visitor: ' : 'Assistant: ') + (typeof m.content === 'string' ? m.content : m.content[0].text).replace(/\s+/g, ' ').slice(0, 400)).join('\n').toWellFormed();
   const today = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const d = await soon(env.AI.run(MODEL, { temperature: 0, max_completion_tokens: 60, chat_template_kwargs: { enable_thinking: false }, messages: [
-    { role: 'system', content: PLAN.replace('TODAY', today) },
+    { role: 'system', content: PLAN.replace('TODAY', today).replace('IPLYEAR', String(day.getUTCFullYear() - (day.getUTCMonth() < 5 ? 1 : 0))) },
     { role: 'user', content: `The chat so far:\n${talk}\n\nWhat should be looked up for the visitor's last message? Search words, or NONE.` }] }), ms);
   const words = answerText(d).split('\n')[0].replace(/^.*->/, '').replace(/["'`*]+/g, ' ').trim();
   return !words || /^none\b/i.test(words) || words.length > 200 ? [] : words.split('|').map(x => x.trim()).filter(x => x.length > 1).slice(0, 2);
