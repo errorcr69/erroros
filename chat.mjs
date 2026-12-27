@@ -24,18 +24,32 @@ Right now the downloader is offline: downloading and converting don't work until
 About you: you run on an open AI model on Cloudflare. If someone asks what you are, say that; you are not Claude, ChatGPT or Gemini.
 
 Facts: always give an answer.
-- If the answer may have changed since you learned it (records and totals in sport, winners, who holds an office, ages, populations, new films, phones, games and events), or you are not sure of a number, a name or a date, use look_up first. It searches Wikipedia, which is up to date. Visitors write names short or wrong: cr7 is Cristiano Ronaldo.
-- Then say the answer plainly in the first sentence, with the exact number or name, and "as of" with the time when it keeps changing. What was looked up is newer than what you learned: trust it over your memory.
-- If the lookup doesn't have it, look up once more with other words, or say what you know and from when it is.
+- Before you answer, the website looks facts up in Wikipedia for you. What it found stands under the visitor's question. It is newer than what you learned: always trust it over your memory. Say the answer plainly in the first sentence, with the exact number or name from there.
+- If nothing was looked up, or what was found doesn't have the answer, say what you know, and when it may have changed since (records, winners, offices, ages, prices) add in a few words that this is what you last knew. Never write "as of" with today's date for something that wasn't looked up just now, and never guess an exact number.
 - Never answer only that you can't check it, and never send the visitor to another website instead of an answer.
 - Things that change by the minute (running matches, prices, weather, the news of today) can't be looked up here: say so in one short sentence and add what you do know.`;
 
-// What the AI may look up by itself: Wikipedia, free and without a key. Only the search words the AI writes go there.
-const LOOK = { type: 'function', function: { name: 'look_up',
-  description: 'Looks facts up in Wikipedia, which is kept up to date. Use it before you answer when the answer may have changed since you learned it, or when you are not sure of a number, a name or a date. Not for chatting, homework, writing, code or help with this site.',
-  parameters: { type: 'object', required: ['query'], properties: { query: { type: 'string',
-    description: 'A few English search words: the full name and what is asked. For "how many goals does cr7" write "Cristiano Ronaldo career goals", for "who won the last ipl" write "2026 Indian Premier League final".' } } } } };
-const LOOKS_MAX = 2, WIKI = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&action=query&generator=search&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exlimit=3&list=search&srlimit=5&srprop=snippet&redirects=1';
+// First a very short question to the same AI: does this need a lookup, and with which words? (It costs next to nothing, and
+// it is far more reliable than letting the AI decide while it answers: then it often takes an old number from its memory.)
+const PLAN = `You decide what to look up in English Wikipedia before a chat question is answered. Reply with search words only, or with NONE. No other words.
+
+Look up everything that is a fact about the real world: people, sport, records, politics and offices, countries, cities, companies, products, films, songs, games, science records, events, dates, ages, numbers. Also when you think you know it: it may have changed.
+NONE for greetings, small talk, feelings, opinions, maths, code, translations, writing texts, ideas, explaining a school subject, questions about downloading or this website, and work on a text the visitor sent.
+
+Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. For "last", "latest" or "current" events add the year of the newest one that has already taken place (today is TODAY).
+
+how many goals does cr7 -> Cristiano Ronaldo career goals
+messi ne kitne goal kiye -> Lionel Messi career goals
+who won the last ipl (asked in August 2025) -> 2025 Indian Premier League final
+ভারতের প্রধানমন্ত্রী কে -> Prime Minister of India
+virat aur rohit me kiske zyada century hai -> Virat Kohli international centuries | Rohit Sharma international centuries
+how old is srk -> Shah Rukh Khan
+write a birthday wish for my friend -> NONE
+explain photosynthesis -> NONE
+how do i download a reel -> NONE
+bhai kaise ho -> NONE`;
+// Wikipedia: free and without a key. Only the search words the AI writes go there.
+const WIKI = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&action=query&generator=search&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exlimit=3&list=search&srlimit=5&srprop=snippet&redirects=1';
 
 const str = v => v == null ? '' : String(v);
 const fail = (status, error) => ({ status, body: { error } });
@@ -126,18 +140,17 @@ async function lookUp(words, ms) {
   found.set(q.toLowerCase(), got);
   return got;
 }
-// The search words, if the AI asks for a lookup instead of answering ('' if not)
-export function asksFor(d) {
-  if (d && typeof d.result === 'object' && d.result) d = d.result;
-  const m = d && Array.isArray(d.choices) && d.choices[0] ? d.choices[0].message || {} : d || {};
-  for (const c of Array.isArray(m.tool_calls) ? m.tool_calls : []) {
-    let a = c && (c.function ? c.function.arguments : c.arguments);
-    if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = { query: /[{}]/.test(a) ? '' : a }; } }
-    if (a && a.query) return str(a.query);
-  }
-  // (now and then the call comes as words)
-  const t = str(m.content || m.response), call = /tool_call|\blook_up\s*[({]/.test(t) && t.match(/query\W{1,8}([^"<>{}]{2,150})/);
-  return call ? call[1] : '';
+// What has to be looked up for the visitor's last question -> up to two searches, [] if nothing
+async function plan(env, msgs, now, ms) {
+  const last = msgs[msgs.length - 1], day = new Date(now + 19800000);
+  if (typeof last.content !== 'string' || last.content.length > 1500) return [];      // (pictures and long texts: the answer is in there)
+  const talk = msgs.slice(-5).map(m => (m.role === 'user' ? 'Visitor: ' : 'Assistant: ') + (typeof m.content === 'string' ? m.content : m.content[0].text).replace(/\s+/g, ' ').slice(0, 400)).join('\n').toWellFormed();
+  const today = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const d = await soon(env.AI.run(MODEL, { temperature: 0, max_completion_tokens: 60, chat_template_kwargs: { enable_thinking: false }, messages: [
+    { role: 'system', content: PLAN.replace('TODAY', today) },
+    { role: 'user', content: `The chat so far:\n${talk}\n\nWhat should be looked up for the visitor's last message? Search words, or NONE.` }] }), ms);
+  const words = answerText(d).split('\n')[0].replace(/^.*->/, '').replace(/["'`*]+/g, ' ').trim();
+  return !words || /^none\b/i.test(words) || words.length > 200 ? [] : words.split('|').map(x => x.trim()).filter(x => x.length > 1).slice(0, 2);
 }
 // The chat with what was looked up behind the visitor's last question
 function withFacts(msgs, facts) {
@@ -199,7 +212,7 @@ export function answerText(d) {
   return text && one && one.finish_reason === 'length' ? text + '\n\n*(That was the longest answer I can give at once. Write "go on" for the rest.)*' : text;
 }
 
-async function think(env, messages, end, who, now) {
+async function think(env, messages, end, who, now, say) {
   const { msgs, pics, used } = await collect(env, messages, end);
   // a long text costs the AI more: it counts as up to 4 questions (saved with this visitor's next one)
   const id = new Date(now).toISOString().slice(0, 10) + ' ' + who, more = Math.floor(used / 8000);
@@ -207,31 +220,35 @@ async function think(env, messages, end, who, now) {
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return fail(400, 'Please type a message.');
   const today = new Date(Date.now() + 19800000).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });   // (the date in India)
   const system = { role: 'system', content: SYSTEM + ' Today is ' + today + '.' };
+  // what is worth looking up is looked up first
+  const facts = [], sources = [];
+  try {
+    const words = await plan(env, msgs, now, 8000);
+    if (words.length) {
+      if (say) say({ step: 'look', words });
+      if (env.CHAT_DAY) mine.set(id, (mine.get(id) || 0) + 1);    // (a lookup costs about as much as a question)
+      const got = await Promise.all(words.map(w => lookUp(w, 6000).catch(e => { console.log('chat lookup', str(e && e.message).slice(0, 200)); return null; })));
+      got.forEach((g, i) => {
+        facts.push(`Looked up: ${words[i].slice(0, 150)}\n` + (g ? g.text || 'Nothing was found.' : "The lookup didn't work just now."));
+        for (const x of g ? g.sources : []) if (sources.length < 4 && !sources.some(y => y.url === x.url)) sources.push(x);
+      });
+    }
+  } catch (e) {
+    const why = str(e && e.message); console.log('chat plan', why.slice(0, 200));
+    if (/\b(3036|4006)\b|daily free allocation|used up your/i.test(why)) return EMPTY_DAY();
+  }
+  if (say) say({ step: 'write' });
   // first the good one, then the spare one, then the good one again
   let blank = 0;                                                  // (an empty answer: one more try, not two)
-  const facts = [], sources = [];
-  let looks = 0;
-  const line = [MODEL, SPARE, MODEL];
-  for (let i = 0; i < line.length; i++) {
-    const model = line[i], left = end - Date.now();
+  for (const model of [MODEL, SPARE, MODEL]) {
+    const left = end - Date.now();
     if (left < 5000) break;
     if (model === SPARE && pics) continue;
-    const ask = { messages: [system, ...withFacts(msgs, facts)], temperature: looks ? 0.3 : 0.7 };
-    if (looks < LOOKS_MAX && left > 30000) ask.tools = [LOOK];
+    const ask = { messages: [system, ...withFacts(msgs, facts)], temperature: facts.length ? 0.3 : 0.7 };
     if (model === SPARE) ask.max_tokens = SPARE_MAX;                                     // (it thinks first, and that counts too)
     else { ask.max_completion_tokens = ANSWER_MAX; ask.chat_template_kwargs = { enable_thinking: false }; }   // thinking uses up the free amount
     try {
-      const d = await soon(env.AI.run(model, ask), Math.min(45000, left)), words = asksFor(d);
-      if (words && ask.tools) {
-        looks++; i--;                                             // (the same AI goes on with what was found)
-        if (env.CHAT_DAY) mine.set(id, (mine.get(id) || 0) + 1);  // (a lookup costs about as much as a question)
-        let got = null;
-        try { got = await lookUp(words, 6000); } catch (e) { console.log('chat lookup', str(e && e.message).slice(0, 200)); }
-        facts.push(`Search words: ${words.slice(0, 150)}\n` + (got ? got.text || 'Nothing was found.' : "The lookup didn't work just now. Answer with what you know and say from when it is."));
-        for (const x of got ? got.sources : []) if (sources.length < 4 && !sources.some(y => y.url === x.url)) sources.push(x);
-        continue;
-      }
-      const text = words ? '' : answerText(d);
+      const text = answerText(await soon(env.AI.run(model, ask), Math.min(45000, left)));
       if (text) return { status: 200, body: { reply: text, sources } };
       console.log('chat', model, 'empty answer');
       if (blank++) break;
@@ -260,7 +277,7 @@ async function read(req) {
 const open = new Set();
 
 // One question from the page -> { status, body }. text: its body, if it was read already; began: when it arrived
-export async function chat(req, env, text, began = 0) {
+export async function chat(req, env, text, began = 0, say = null) {
   if (req.headers.get('Origin') !== new URL(req.url).origin) return fail(403, 'Please use the chat on the errordownloads page.');
   const who = visitor(req);
   if (env.CHAT_RATE) {
@@ -283,6 +300,6 @@ export async function chat(req, env, text, began = 0) {
   open.add(me); text = null;                              // (the place is taken before anything is waited for)
   try {
     if (!await dayOk(env, who, now)) return fail(429, "You've asked the most questions one visitor can ask in a day. Please come back tomorrow.");
-    return await think(env, q.messages, end, who, now);
+    return await think(env, q.messages, end, who, now, say);
   } catch (e) { console.log('chat', str(e && e.message).slice(0, 200)); return WRONG(); } finally { open.delete(me); }
 }

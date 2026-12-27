@@ -81,8 +81,19 @@ async function chatting(req, env, ctx) {
     if (!small) { if (lost.size > 1000) lost.clear(); lost.set(who, Date.now() + 60000); }
     if (!small) return json({ error: 'The AI lost its connection for a moment. Please press Try again.', kind: 'offline' }, 502);
   }
-  const a = await chat(req, env, kept && new TextDecoder().decode(kept), kept ? began : 0);
-  return json(a.body, a.status);
+  const text = kept && new TextDecoder().decode(kept);
+  if (req.headers.get('X-Steps') !== '1') { const a = await chat(req, env, text, kept ? began : 0); return json(a.body, a.status); }
+  // The page wants to show what the AI is doing: one line of JSON for each step, the answer in the last one. The stream
+  // starts with the first step, so a question that is refused right away still gets its normal answer.
+  const { readable, writable } = new TransformStream(), w = writable.getWriter();
+  let open;
+  const started = new Promise(res => { open = res; });
+  const put = x => { open(null); w.write(new TextEncoder().encode(JSON.stringify(x) + '\n')).catch(() => {}); };
+  const job = chat(req, env, text, kept ? began : 0, put);
+  const early = await Promise.race([started, job]);
+  if (early) return json(early.body, early.status);
+  ctx.waitUntil(job.then(a => { put({ ...a.body, status: a.status }); return w.close(); }).catch(() => w.close().catch(() => {})));
+  return new Response(readable, { status: 200, headers: { ...HEAD, 'Content-Type': 'application/x-ndjson; charset=utf-8' } });
 }
 
 export default {
