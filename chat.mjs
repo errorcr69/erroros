@@ -36,13 +36,14 @@ const PLAN = `You decide what to look up in English Wikipedia before a chat ques
 Look up everything that is a fact about the real world: people, sport, records, politics and offices, countries, cities, companies, products, films, songs, games, science records, events, dates, ages, numbers. Also when you think you know it: it may have changed.
 NONE for greetings, small talk, feelings, opinions, maths, code, translations, writing texts, ideas, explaining a school subject, questions about downloading or this website, and work on a text the visitor sent.
 
-Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. Your memory is old: today is TODAY. For "last", "latest", "current" or "this year" write THISYEAR, never an older year from your memory.
+Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. Your memory is old: today is TODAY. For something that happens every year or every few years, "this year" is THISYEAR; for the "last" or "latest" one write two searches, with THISYEAR and with LASTYEAR, because this year's may not have happened yet. Never write an older year from your memory.
 
 how many goals does cr7 -> Cristiano Ronaldo career goals
 messi ne kitne goal kiye -> Lionel Messi career goals
-who won the last ipl -> THISYEAR Indian Premier League final
-last football world cup winner -> THISYEAR FIFA World Cup final
-newest iphone -> iPhone THISYEAR
+who won the last ipl -> THISYEAR Indian Premier League final | LASTYEAR Indian Premier League final
+last football world cup winner -> THISYEAR FIFA World Cup final | LASTYEAR FIFA World Cup final
+who won the ballon dor this year -> THISYEAR Ballon d'Or
+newest iphone -> List of iPhone models
 ভারতের প্রধানমন্ত্রী কে -> Prime Minister of India
 virat aur rohit me kiske zyada century hai -> Virat Kohli international centuries | Rohit Sharma international centuries
 how old is srk -> Shah Rukh Khan
@@ -119,26 +120,33 @@ async function pdfWords(env, data, ms) {
 const found = new Map();       // the last lookups, for 10 minutes
 const plain = html => str(html).replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 // What Wikipedia says about some search words -> { text, sources }, text '' if there is nothing
-async function lookUp(words, ms) {
+async function lookUp(words, until) {
   const q = str(words).replace(/[^\p{L}\p{M}\p{N}\s.,'&+-]/gu, ' ').replace(/\s+/g, ' ').replace(/(^| )[-+&]+/g, '$1').trim().slice(0, 150).toWellFormed();
   if (!q) return { text: '', sources: [] };
   const old = found.get(q.toLowerCase());
   if (old && old.until > Date.now()) return old;
   const w = encodeURIComponent(q);
-  const get = () => fetch(`${WIKI}&gsrsearch=${w}&srsearch=${w}`, { headers: { 'User-Agent': 'chat-lookup/1.0 (small website helper)' }, signal: AbortSignal.timeout(ms) });
-  // (Wikipedia lets one address ask only so often, and this helper shares its address with others: up to two more tries)
-  let r = null;
+  const get = () => fetch(`${WIKI}&gsrsearch=${w}&srsearch=${w}`, { headers: { 'User-Agent': 'chat-lookup/1.0 (small website helper)' }, signal: AbortSignal.timeout(Math.max(1000, until - Date.now())) });
+  // (Wikipedia lets one address ask only so often, and this helper shares its address with others: so only a short wait, up to two more tries)
+  let d = null, why = '';
   for (let go = 0; go < 3; go++) {
-    r = await get().catch(e => { if (e && e.name === 'TimeoutError') throw e; return null; });
-    if (r && r.status !== 429 && r.status < 500) break;
-    if (go === 2) break;
-    const wait = Math.min(3000, Math.max((r && Number(r.headers.get('Retry-After')) * 1000) || 0, 900 + go * 900));
-    if (r && r.body) await r.body.cancel().catch(() => {});
+    const r = await get().catch(e => { if (e && e.name === 'TimeoutError') throw e; return null; });
+    why = r ? 'wikipedia ' + r.status : 'wikipedia: no answer';
+    if (r && r.ok) {
+      d = await r.json().catch(() => null);
+      if (d && !d.error) break;
+      why = 'wikipedia: ' + str(d && d.error && d.error.code).slice(0, 80); d = null;       // (it sends most of its errors with status 200)
+    } else if (r) {
+      if (r.body) await r.body.cancel().catch(() => {});
+      if (r.status !== 429 && r.status < 500) break;
+    }
+    const wait = Math.max((r && Number(r.headers.get('Retry-After')) * 1000) || 0, 900 + go * 900);
+    if (go === 2 || wait > 3000 || Date.now() + wait > until - 1000) break;       // (it says how long to wait: often too long for a chat)
     await new Promise(res => setTimeout(res, wait));
   }
-  if (!r) throw new Error('wikipedia: no answer');
-  if (!r.ok) throw new Error('wikipedia ' + r.status);
-  const d = (await r.json()).query || {}, pages = (Array.isArray(d.pages) ? d.pages : []).sort((a, b) => a.index - b.index);
+  if (!d) throw new Error(why);
+  d = d.query || {};
+  const pages = (Array.isArray(d.pages) ? d.pages : []).sort((a, b) => a.index - b.index);
   const parts = [], sources = [];
   for (const [i, p] of pages.entries()) {
     const text = str(p.extract).replace(/\n+/g, '\n').trim();
@@ -160,10 +168,10 @@ async function plan(env, msgs, now, ms) {
   const talk = msgs.slice(-5).map(m => (m.role === 'user' ? 'Visitor: ' : 'Assistant: ') + (typeof m.content === 'string' ? m.content : m.content[0].text).replace(/\s+/g, ' ').slice(0, 400)).join('\n').toWellFormed();
   const today = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const d = await soon(env.AI.run(MODEL, { temperature: 0, max_completion_tokens: 60, chat_template_kwargs: { enable_thinking: false }, messages: [
-    { role: 'system', content: PLAN.replace('TODAY', today).replaceAll('THISYEAR', String(day.getUTCFullYear())) },
+    { role: 'system', content: PLAN.replace('TODAY', today).replaceAll('THISYEAR', String(day.getUTCFullYear())).replaceAll('LASTYEAR', String(day.getUTCFullYear() - 1)) },
     { role: 'user', content: `The chat so far:\n${talk}\n\nWhat should be looked up for the visitor's last message? Search words, or NONE.` }] }), ms);
   const words = answerText(d).split('\n')[0].replace(/^.*->/, '').replace(/["`*]+/g, ' ').trim();
-  return !words || /^none\b/i.test(words) || words.length > 200 ? [] : words.split('|').map(x => x.trim()).filter(x => x.length > 1).slice(0, 2);
+  return !words || /^none\b/i.test(words) || words.length > 200 ? [] : words.split('|').map(x => x.trim()).filter(x => x.length > 1 && !/^none\b\W*$/i.test(x)).slice(0, 2);
 }
 // The chat with what was looked up behind the visitor's last question
 function withFacts(msgs, facts) {
@@ -236,11 +244,12 @@ async function think(env, messages, end, who, now, say) {
   // what is worth looking up is looked up first
   const facts = [], sources = [];
   try {
-    const words = await plan(env, msgs, now, 8000);
+    const spare = end - 25000 - Date.now(), words = spare > 3000 ? await plan(env, msgs, now, Math.min(8000, spare)) : [];   // (the answer needs its time)
     if (words.length) {
       if (say) say({ step: 'look', words });
       if (env.CHAT_DAY) mine.set(id, (mine.get(id) || 0) + 1);    // (a lookup costs about as much as a question)
-      const got = await Promise.all(words.map(w => lookUp(w, 6000).catch(e => { console.log('chat lookup', str(e && e.message).slice(0, 200)); return null; })));
+      const until = Math.min(Date.now() + 8000, Math.max(end - 22000, Date.now() + 1500));
+      const got = await Promise.all(words.map(w => lookUp(w, until).catch(e => { console.log('chat lookup', str(e && e.message).slice(0, 200)); return null; })));
       got.forEach((g, i) => {
         facts.push(`Looked up: ${words[i].slice(0, 150)}\n` + (g ? g.text || 'Nothing was found.' : "The lookup didn't work just now. Say in a few words that you couldn't check it right now, then what you last knew. Your memory is older than today's date: don't say that something hasn't happened yet, or has no result, only because you don't know it."));
         for (const x of g ? g.sources : []) if (sources.length < 4 && !sources.some(y => y.url === x.url)) sources.push(x);

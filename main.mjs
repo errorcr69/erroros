@@ -76,6 +76,7 @@ async function chatting(req, env, ctx) {
     try {
       r = await front.fetch(small ? new Request(req.url, { method: 'POST', headers: req.headers, body: kept }) : req, env, ctx);
     } catch (e) {}
+    if (r && kept && r.status === 200 && r.body && /ndjson/.test(r.headers.get('Content-Type') || '')) return follow(r, req, env, ctx, kept, began);
     if (r && (!noAnswer(r) || own(r))) return r;
     pc.until = 0;   // (the next question asks the computer again; one that fails alone doesn't count against it)
     if (!small) { if (lost.size > 1000) lost.clear(); lost.set(who, Date.now() + 60000); }
@@ -93,6 +94,33 @@ async function chatting(req, env, ctx) {
   const early = await Promise.race([started, job]);
   if (early) return json(early.body, early.status);
   ctx.waitUntil(job.then(a => { put({ ...a.body, status: a.status }); return w.close(); }).catch(() => w.close().catch(() => {})));
+  return new Response(readable, { status: 200, headers: { ...HEAD, 'Content-Type': 'application/x-ndjson; charset=utf-8' } });
+}
+
+// The computer's steps go on to the page line by line. If the computer goes away before its answer, the question is answered
+// here, in the same stream.
+function follow(r, req, env, ctx, kept, began) {
+  const { readable, writable } = new TransformStream(), w = writable.getWriter(), enc = new TextEncoder(), dec = new TextDecoder();
+  let gone = false, answered = false;
+  const put = l => w.write(enc.encode(l + '\n')).catch(() => { gone = true; });
+  const job = async () => {
+    const rd = r.body.getReader();
+    let rest = '';
+    try {
+      while (!answered && !gone) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        const ls = (rest + dec.decode(value, { stream: true })).split('\n'); rest = ls.pop();
+        for (const l of ls) if (l) { if (!l.startsWith('{"step":')) answered = true; await put(l); }
+      }
+    } catch (e) {}
+    rd.cancel().catch(() => {});
+    if (answered || gone) return;
+    pc.until = 0;
+    const a = await chat(req, env, new TextDecoder().decode(kept), began, x => put(JSON.stringify(x)));
+    await put(JSON.stringify({ ...a.body, status: a.status }));
+  };
+  ctx.waitUntil(job().catch(() => {}).then(() => w.close()).catch(() => {}));
   return new Response(readable, { status: 200, headers: { ...HEAD, 'Content-Type': 'application/x-ndjson; charset=utf-8' } });
 }
 
