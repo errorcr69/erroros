@@ -126,7 +126,7 @@ async function lookUp(words, until) {
   const old = found.get(q.toLowerCase());
   if (old && old.until > Date.now()) return old;
   const w = encodeURIComponent(q);
-  const get = () => fetch(`${WIKI}&gsrsearch=${w}&srsearch=${w}`, { headers: { 'User-Agent': 'chat-lookup/1.0 (small website helper)' }, signal: AbortSignal.timeout(Math.max(1000, until - Date.now())) });
+  const get = () => fetch(`${WIKI}&gsrsearch=${w}&srsearch=${w}`, { headers: { 'User-Agent': 'chat-lookup/1.0 (https://errordownloads.uhackederror.workers.dev/)' }, signal: AbortSignal.timeout(Math.max(1000, until - Date.now())) });
   // (Wikipedia lets one address ask only so often, and this helper shares its address with others: so only a short wait, up to two more tries)
   let d = null, why = '';
   for (let go = 0; go < 3; go++) {
