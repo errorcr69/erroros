@@ -36,11 +36,13 @@ const PLAN = `You decide what to look up in English Wikipedia before a chat ques
 Look up everything that is a fact about the real world: people, sport, records, politics and offices, countries, cities, companies, products, films, songs, games, science records, events, dates, ages, numbers. Also when you think you know it: it may have changed.
 NONE for greetings, small talk, feelings, opinions, maths, code, translations, writing texts, ideas, explaining a school subject, questions about downloading or this website, and work on a text the visitor sent.
 
-Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. For "last", "latest" or "current" events add the year of the newest one that is already over. Today is TODAY.
+Write 2 to 8 English words: the full name and what is asked, as it would stand in an article. Visitors write names short, wrong or in other languages. When two things are asked, write two searches with | between them. Your memory is old: today is TODAY. For "last", "latest", "current" or "this year" write THISYEAR, never an older year from your memory.
 
 how many goals does cr7 -> Cristiano Ronaldo career goals
 messi ne kitne goal kiye -> Lionel Messi career goals
-who won the last ipl -> IPLYEAR Indian Premier League final
+who won the last ipl -> THISYEAR Indian Premier League final
+last football world cup winner -> THISYEAR FIFA World Cup final
+newest iphone -> iPhone THISYEAR
 ভারতের প্রধানমন্ত্রী কে -> Prime Minister of India
 virat aur rohit me kiske zyada century hai -> Virat Kohli international centuries | Rohit Sharma international centuries
 how old is srk -> Shah Rukh Khan
@@ -154,9 +156,9 @@ async function plan(env, msgs, now, ms) {
   const talk = msgs.slice(-5).map(m => (m.role === 'user' ? 'Visitor: ' : 'Assistant: ') + (typeof m.content === 'string' ? m.content : m.content[0].text).replace(/\s+/g, ' ').slice(0, 400)).join('\n').toWellFormed();
   const today = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const d = await soon(env.AI.run(MODEL, { temperature: 0, max_completion_tokens: 60, chat_template_kwargs: { enable_thinking: false }, messages: [
-    { role: 'system', content: PLAN.replace('TODAY', today).replace('IPLYEAR', String(day.getUTCFullYear() - (day.getUTCMonth() < 5 ? 1 : 0))) },
+    { role: 'system', content: PLAN.replace('TODAY', today).replaceAll('THISYEAR', String(day.getUTCFullYear())) },
     { role: 'user', content: `The chat so far:\n${talk}\n\nWhat should be looked up for the visitor's last message? Search words, or NONE.` }] }), ms);
-  const words = answerText(d).split('\n')[0].replace(/^.*->/, '').replace(/["'`*]+/g, ' ').trim();
+  const words = answerText(d).split('\n')[0].replace(/^.*->/, '').replace(/["`*]+/g, ' ').trim();
   return !words || /^none\b/i.test(words) || words.length > 200 ? [] : words.split('|').map(x => x.trim()).filter(x => x.length > 1).slice(0, 2);
 }
 // The chat with what was looked up behind the visitor's last question
