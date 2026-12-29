@@ -1,12 +1,13 @@
 # Who is working on what
 
 ## cloud
-- Last update: 2026-12-27 UTC
+- Last update: 2026-12-29 UTC
 - Working on: nothing open. ErrorDownloads runs from the owner's PC, which takes new code from main by itself within about
-  10 minutes when nobody is using the site (the PC is off right now). Don't push while an upload is running.
+  10 minutes when nobody is using the site (the PC is on since 29 December). Don't push while an upload is running.
 - Newest: errordownloads main is db59ce8. The AI chat looks facts up in Wikipedia before it answers and shows what it is
   doing (X-Steps, working() in index.html). The words of CF_PLAN and CF_FACTS in server.py and of PLAN and SYSTEM in the
-  Worker's chat.mjs are the same: change both together. The server.py part has not run on the PC yet (it was off).
+  Worker's chat.mjs are the same: change both together. Checked on the PC on 29 December: the chat, a lookup
+  and a small conversion work there.
 - Before that (4f8b3da): the prism follows a wallpaper change at once, and scrolling is lighter.
   Please keep in index.html: on phones and slow computers the wallpaper canvases, and every canvas they are copied into,
   have willReadFrequently (canvas.edCpu). Reading them from the graphics chip stopped the page for up to 0.9 s on an old
